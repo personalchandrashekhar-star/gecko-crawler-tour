@@ -206,28 +206,32 @@ const matEdgeHover = new THREE.LineBasicMaterial({
 
 function getPartInfo(rawName) {
   const n = rawName.toLowerCase();
-  if (n.includes('ujoint') || n.includes('pitch_pin') || n.includes('roll_pin')) return ['Central ±15° Roll/Pitch U-Joint', 'Zero belt twist · Conforms to Ø600 mm pipe & compound hull curves'];
-  if (n.includes('link')) return ['Articulated Spine Link Arm', 'Bridges front/rear pods across ±15° twist & 6 mm weld caps'];
-  if (n.includes('plate')) return ['Dual-Pod 6061-T6 Chassis Plates', 'Modular front/rear sub-frames · Independent articulation'];
-  if (n.includes('tire') || n.includes('mag') || n.includes('cap')) return ['Independent 4WD N52 Wheel (×4)', '100 mm OD · 210 N/wheel @ 1.5 mm paint · 4.2 mm sag on Ø600 pipe'];
-  if (n.includes('motor')) return ['Independent Geared Drive Motor (×4)', 'Direct 4WD torque — eliminates HTD-5M belt twist over rockers'];
-  if (n.includes('ip65') || n.includes('pcb')) return ['IP65 Compute Pod', 'RPi 5 + 2× Dual Drivers + BNO085 IMU + 48V→24V/5V buck'];
-  if (n.includes('ut_')) return ['Front Quick-Swap UT Probe Rail', 'Constant-force compliant rail · ASME Sec V Art. 5 probes'];
-  if (n.includes('tether') || n.includes('shackle') || n.includes('boot')) return ['Fall-Arrest & 48V Tether', 'SS316 D-shackle (5× SF) · 30 m 16 AWG loop (4.3% drop)'];
-  return ['NDT-02 Spine Part', 'OpenCASCADE articulated B-Rep solid'];
+  if (n.includes('chassis_flange') || n.includes('chassis_bulkhead') || n.includes('chassis_truss')) return ['Boxed 6061-T6 Monoblock Chassis', '256×136 mm · Triangular truss floor + machined side flanges · CG < 48 mm'];
+  if (n.includes('ip65_smoked') || n.includes('ip65_gasket') || n.includes('pcb') || n.includes('driver')) return ['Recessed IP65 Electronics Bay', 'Aluminum-backed tub + gasketed smoked PC lid · 48V→24V/5V + 4× drivers'];
+  if (n.includes('pu_tread') || n.includes('n52_magnet') || n.includes('flux_shunt') || n.includes('wheel_hub')) return ['Ø100 mm Flux-Shunted N52 Wheel (×4)', 'Ø96 mm N52 core + mild-steel shunts + bolted 2 mm 80A PU tread'];
+  if (n.includes('worm_') || n.includes('encoder_cap') || n.includes('drive_axle')) return ['Beltless 24V Worm-Gear 4WD (×4)', 'Inboard direct-drive worm-gear motor + rear encoder cap (zero belts)'];
+  if (n.includes('ptfe_wiper')) return ['Slotted PTFE Swarf Wiper (×4)', 'Self-cleaning leading-edge wiper · Clears rust scale & weld spatter'];
+  if (n.includes('ut_') || n.includes('couplant') || n.includes('gx16')) return ['Protected Front UT Probe Sled', 'Spring-gimbaled dual-element UT + couplant manifold + IP67 GX16-6'];
+  if (n.includes('bumper')) return ['Chamfered Front Anti-Snag Bumper', '6061-T6 + Delrin skid · Shields UT sled over 6 mm weld caps'];
+  if (n.includes('tether') || n.includes('shackle') || n.includes('boot')) return ['Fall-Arrest & 48V Umbilical Anchor', 'SS316 D-shackle (≥ 21 mm edge dist.) + 48V strain-relief boot'];
+  if (n.includes('bolt') || n.includes('shcs')) return ['ISO 4762 SHCS Fastener Stack', 'A4-80 stainless hex-socket cap screws'];
+  return ['NDT-02 Monoblock V2 Part', 'OpenCASCADE B-Rep solid'];
 }
 
 // Matte-satin Teenage Engineering / Anduril industrial palette (zero bling, 60 FPS)
 function buildIndustrialMaterial(name) {
   const n = name.toLowerCase();
   const base = { clippingPlanes: [clipPlane], side: THREE.DoubleSide };
-  if (n.includes('clear')) {
+  if (n.includes('clear') || n.includes('smoked')) {
     return new THREE.MeshStandardMaterial({
-      ...base, color: 0xcbd5e1, transparent: true, opacity: 0.22,
-      roughness: 0.16, metalness: 0.05, depthWrite: false
+      ...base, color: 0x334155, transparent: true, opacity: 0.36,
+      roughness: 0.18, metalness: 0.08, depthWrite: false
     });
   }
-  if (n.includes('tire') || n.includes('gasket') || n.includes('gland') || n.includes('circlip')) {
+  if (n.includes('ptfe')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0xe6eaef, roughness: 0.38, metalness: 0.02 });
+  }
+  if (n.includes('tire') || n.includes('pu_tread') || n.includes('gasket') || n.includes('gland') || n.includes('circlip')) {
     return new THREE.MeshStandardMaterial({ ...base, color: 0x181b20, roughness: 0.92, metalness: 0.02 });
   }
   if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
@@ -276,7 +280,7 @@ function applyEdgeState(line, isSolid) {
 
 const loader = new GLTFLoader();
 loader.load(
-  '../assets/ndt02_spine.glb',
+  './ndt02_v2.glb',
   (gltf) => {
     const model = gltf.scene;
     model.traverse((child) => {
