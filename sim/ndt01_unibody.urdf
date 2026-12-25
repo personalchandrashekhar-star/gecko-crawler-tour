@@ -1,0 +1,159 @@
+<?xml version="1.0"?>
+<robot name="ndt01_unibody" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Alloy-Robotics Standard URDF for ROS 2 / Gazebo Harmonic / NVIDIA Isaac Sim -->
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0.025" rpy="0 0 0"/>
+      <mass value="3.10"/>
+      <inertia ixx="0.024" ixy="0" ixz="0" iyy="0.015" iyz="0" izz="0.036"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0.0465" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.306 0.210 0.005"/>
+      </geometry>
+      <material name="alu_6061"><color rgba="0.76 0.80 0.84 1"/></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.0465" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.306 0.210 0.005"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Rear Left Drive Wheel (50W Worm Gear) -->
+  <link name="wheel_rl">
+    <inertial>
+      <mass value="0.425"/>
+      <inertia ixx="0.00022" ixy="0" ixz="0" iyy="0.00034" iyz="0" izz="0.00022"/>
+    </inertial>
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+      <material name="nitrile"><color rgba="0.08 0.09 0.11 1"/></material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+    </collision>
+  </link>
+  <joint name="joint_wheel_rl" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_rl"/>
+    <origin xyz="-0.114 0.140 0.040" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="4.5" velocity="4.7"/>
+  </joint>
+
+  <!-- Rear Right Drive Wheel (50W Worm Gear) -->
+  <link name="wheel_rr">
+    <inertial>
+      <mass value="0.425"/>
+      <inertia ixx="0.00022" ixy="0" ixz="0" iyy="0.00034" iyz="0" izz="0.00022"/>
+    </inertial>
+    <visual>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+      <material name="nitrile"><color rgba="0.08 0.09 0.11 1"/></material>
+    </visual>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+    </collision>
+  </link>
+  <joint name="joint_wheel_rr" type="continuous">
+    <parent link="base_link"/>
+    <child link="wheel_rr"/>
+    <origin xyz="-0.114 -0.140 0.040" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="4.5" velocity="4.7"/>
+  </joint>
+
+  <!-- Passive Front Articulating Rocker Axle (±10° Hard Stops) -->
+  <link name="front_rocker">
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.0003" ixy="0" ixz="0" iyy="0.00002" iyz="0" izz="0.0003"/>
+    </inertial>
+    <visual>
+      <geometry><box size="0.028 0.252 0.005"/></geometry>
+      <material name="ss304"><color rgba="0.38 0.43 0.50 1"/></material>
+    </visual>
+  </link>
+  <joint name="joint_front_rocker" type="revolute">
+    <parent link="base_link"/>
+    <child link="front_rocker"/>
+    <origin xyz="0.098 0 0.040" rpy="0 0 0"/>
+    <axis xyz="1 0 0"/>
+    <limit lower="-0.1745" upper="0.1745" effort="50" velocity="2.0"/>
+  </joint>
+
+  <!-- Front Idler Magnetic Wheels -->
+  <link name="wheel_fl">
+    <inertial>
+      <mass value="0.425"/>
+      <inertia ixx="0.00022" ixy="0" ixz="0" iyy="0.00034" iyz="0" izz="0.00022"/>
+    </inertial>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+    </collision>
+  </link>
+  <joint name="joint_wheel_fl" type="continuous">
+    <parent link="front_rocker"/>
+    <child link="wheel_fl"/>
+    <origin xyz="0 0.140 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <link name="wheel_fr">
+    <inertial>
+      <mass value="0.425"/>
+      <inertia ixx="0.00022" ixy="0" ixz="0" iyy="0.00034" iyz="0" izz="0.00022"/>
+    </inertial>
+    <collision>
+      <origin rpy="1.5708 0 0"/>
+      <geometry><cylinder radius="0.040" length="0.034"/></geometry>
+    </collision>
+  </link>
+  <joint name="joint_wheel_fr" type="continuous">
+    <parent link="front_rocker"/>
+    <child link="wheel_fr"/>
+    <origin xyz="0 -0.140 0" rpy="0 0 0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- Sensor Frames: BNO085 IMU + Quick-Swap UT Transducer Array -->
+  <link name="imu_link"/>
+  <joint name="joint_imu" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="-0.02 0 0.065" rpy="0 0 0"/>
+  </joint>
+
+  <link name="ut_array_link"/>
+  <joint name="joint_ut_array" type="fixed">
+    <parent link="base_link"/>
+    <child link="ut_array_link"/>
+    <origin xyz="0.156 0 0.006" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ROS 2 Control Interface -->
+  <ros2_control name="NDT01Hardware" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <joint name="joint_wheel_rl">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    <joint name="joint_wheel_rr">
+      <command_interface name="velocity"/>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+</robot>

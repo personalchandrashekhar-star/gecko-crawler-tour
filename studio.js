@@ -3,65 +3,25 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const CONCEPTS = {
-  unibody: {
-    title: '> NDT-01 // UNIBODY · 91/100',
-    glb: './assets/cots_v2_cad.glb',
-    step: 'cad/cots_v3_assembly.step',
-    baseMass: 4.85,
-    pullAt15: 195, // N per wheel across 1.5 mm paint (flux-shunted 76 mm cheeks)
-    wheelCount: 4,
-    treadGap: 2.0,
-    torqueLimit: 4.5,
-    powerBaseW: 110
-  },
-  spine: {
-    title: '> NDT-02 // SPINE · 84/100',
-    glb: './assets/ndt02_spine.glb',
-    step: 'cad/ndt02_spine.step',
-    baseMass: 3.4,
-    pullAt15: 48, // N per wheel (Ø50x20 mm ring N52)
-    wheelCount: 4,
-    treadGap: 3.0,
-    torqueLimit: 1.8,
-    powerBaseW: 85
-  },
-  track: {
-    title: '> NDT-03 // TRACK · 81/100',
-    glb: './assets/ndt03_track.glb',
-    step: 'cad/ndt03_track.step',
-    baseMass: 6.2,
-    pullAt15: 132.5, // ~530 N total / 4 equivalent units
-    wheelCount: 4,
-    treadGap: 1.5,
-    torqueLimit: 15.0,
-    powerBaseW: 185
-  }
-};
-
-let activeConceptKey = 'unibody';
-let activeMode = 'wire';
-
 const viewport = document.getElementById('viewport');
 const loadingEl = document.getElementById('loading');
-const brandName = document.getElementById('brand-name');
-const activeStepDl = document.getElementById('active-step-dl');
-const activeGlbDl = document.getElementById('active-glb-dl');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 1);
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.16;
+renderer.toneMappingExposure = 1.05;
 renderer.localClippingEnabled = true;
 viewport.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
 
-const camera = new THREE.PerspectiveCamera(34, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
-camera.position.set(390, 225, 420);
+const camera = new THREE.PerspectiveCamera(32, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
+camera.position.set(410, 225, 435);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -69,41 +29,95 @@ controls.dampingFactor = 0.06;
 controls.minDistance = 90;
 controls.maxDistance = 1400;
 controls.autoRotate = true;
-controls.autoRotateSpeed = 0.4;
+controls.autoRotateSpeed = 0.35;
 renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
-try {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.72;
-} catch {
-  // Fallback directional lights handle environments without PMREM
-}
+// High-contrast KeyShot studio reflections
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+scene.environmentIntensity = 0.85;
 
-scene.add(new THREE.HemisphereLight(0xf8fafc, 0x111827, 0.85));
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-keyLight.position.set(420, 620, 380);
+// Dramatic 3-point industrial studio lighting
+scene.add(new THREE.HemisphereLight(0xdce4ee, 0x0b0f14, 0.42));
+
+const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.4);
+keyLight.position.set(380, 560, 340);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.near = 60;
+keyLight.shadow.camera.far = 1500;
+keyLight.shadow.camera.left = -280;
+keyLight.shadow.camera.right = 280;
+keyLight.shadow.camera.top = 280;
+keyLight.shadow.camera.bottom = -280;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.radius = 2.5;
 scene.add(keyLight);
-const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
+
+const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.35);
 rimLight.position.set(-420, 240, -380);
 scene.add(rimLight);
 
+const kickLight = new THREE.DirectionalLight(0xcfd8e3, 0.65);
+kickLight.position.set(-280, -80, 360);
+scene.add(kickLight);
+
+// Procedural anisotropic brushed-metal bump + roughness map
+function makeBrushedMetalTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y++) {
+    const v = 104 + Math.floor(Math.random() * 48);
+    ctx.fillStyle = `rgb(${v},${v},${v})`;
+    ctx.fillRect(0, y, 512, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(3, 3);
+  return t;
+}
+const brushedTex = makeBrushedMetalTex();
+
+// Tactical floor grid (wire mode) + matte dark shadow receiver (solid mode)
 const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0d1310);
 scene.add(floorGrid);
+
+const studioFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(1400, 1400),
+  new THREE.MeshStandardMaterial({ color: 0x070a0d, roughness: 0.72, metalness: 0.25 })
+);
+studioFloor.rotation.x = -Math.PI / 2;
+studioFloor.position.y = -0.5;
+studioFloor.receiveShadow = true;
+studioFloor.visible = false;
+scene.add(studioFloor);
 
 const rigGroup = new THREE.Group();
 scene.add(rigGroup);
 
 const hullPlane = new THREE.Mesh(
   new THREE.PlaneGeometry(520, 560),
-  new THREE.MeshBasicMaterial({ color: 0x101c24, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+  new THREE.MeshStandardMaterial({
+    color: 0x111a22,
+    bumpMap: brushedTex,
+    bumpScale: 0.35,
+    roughness: 0.76,
+    metalness: 0.38,
+    side: THREE.DoubleSide
+  })
 );
 hullPlane.rotation.x = -Math.PI / 2;
-hullPlane.position.y = -2;
+hullPlane.position.y = -1.5;
+hullPlane.receiveShadow = true;
 hullPlane.visible = false;
 rigGroup.add(hullPlane);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
+
+// Instant GPU-native Phosphor wireframe
 const matWire = new THREE.MeshBasicMaterial({
   color: 0xA6D875,
   wireframe: true,
@@ -112,54 +126,71 @@ const matWire = new THREE.MeshBasicMaterial({
   clippingPlanes: [clipPlane]
 });
 
-let currentModel = null;
-let allMeshes = [];
-const solidMats = new Map();
-const loader = new GLTFLoader();
-const glbCache = new Map();
-
-function loadConcept(key) {
-  const cfg = CONCEPTS[key];
-  if (!cfg) return;
-  activeConceptKey = key;
-  brandName.textContent = cfg.title;
-  activeStepDl.href = cfg.step;
-  activeGlbDl.href = cfg.glb;
-  document.getElementById('exp-slider').value = '0';
-  document.getElementById('exp-val').textContent = '0%';
-  updatePhysics();
-
-  if (currentModel) {
-    rigGroup.remove(currentModel);
-    currentModel = null;
+// Desaturated industrial/military PBR materials (replaces cartoonish flat colors)
+function buildIndustrialMaterial(name) {
+  const n = name.toLowerCase();
+  const base = { clippingPlanes: [clipPlane], side: THREE.DoubleSide };
+  if (n.includes('clear')) {
+    return new THREE.MeshPhysicalMaterial({
+      ...base, color: 0xcbd5e1, transparent: true, opacity: 0.22,
+      roughness: 0.08, metalness: 0.08, clearcoat: 1.0, depthWrite: false
+    });
   }
-  allMeshes = [];
-  solidMats.clear();
-  loadingEl.hidden = false;
-  loadingEl.textContent = `LOADING ${key.toUpperCase()}…`;
+  if (n.includes('tire') || n.includes('gasket') || n.includes('gland') || n.includes('circlip')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x101215, roughness: 0.94, metalness: 0.04 });
+  }
+  if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
+    return new THREE.MeshStandardMaterial({
+      ...base, color: 0xc4ccd4, bumpMap: brushedTex, bumpScale: 0.14,
+      roughness: 0.28, metalness: 0.92
+    });
+  }
+  if (n.includes('cheek') || n.includes('rocker') || n.includes('motor') || n.includes('steel') || n.includes('shaft') || n.includes('coupler') || n.includes('pin')) {
+    return new THREE.MeshStandardMaterial({
+      ...base, color: 0x3d4752, bumpMap: brushedTex, bumpScale: 0.18,
+      roughness: 0.36, metalness: 0.88
+    });
+  }
+  if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('encoder') || n.includes('key')) {
+    return new THREE.MeshStandardMaterial({
+      ...base, color: 0xb8913a, bumpMap: brushedTex, bumpScale: 0.08,
+      roughness: 0.24, metalness: 0.94
+    });
+  }
+  if (n.includes('orange') || n.includes('hub') || n.includes('spring') || n.includes('collar') || n.includes('boot')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x9e3c10, roughness: 0.32, metalness: 0.65 });
+  }
+  if (n.includes('kfl') || n.includes('dovetail') || n.includes('clamp')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x114b46, roughness: 0.34, metalness: 0.62 });
+  }
+  if (n.includes('pcb')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x143d26, roughness: 0.45, metalness: 0.22 });
+  }
+  if (n.includes('terminal')) {
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x1b5c34, roughness: 0.55, metalness: 0.1 });
+  }
+  return new THREE.MeshStandardMaterial({
+    ...base, color: 0x1b2128, bumpMap: brushedTex, bumpScale: 0.12,
+    roughness: 0.46, metalness: 0.58
+  });
+}
 
-  const applyGltf = (gltf) => {
-    const model = gltf.scene.clone(true);
+const allMeshes = [];
+const solidMats = new Map();
+let activeMode = 'wire';
+
+const loader = new GLTFLoader();
+loader.load(
+  './assets/cots_v2_cad.glb',
+  (gltf) => {
+    const model = gltf.scene;
     model.traverse((child) => {
       if (!child.isMesh) return;
-      const mat = child.material.clone();
-      const n = (child.name || child.parent?.name || '').toLowerCase();
-      if (n.includes('clear') || mat.opacity < 0.85) {
-        mat.transparent = true; mat.opacity = 0.24; mat.roughness = 0.08; mat.metalness = 0.16; mat.depthWrite = false;
-      } else if (n.includes('tire') || n.includes('belt') || n.includes('gasket') || n.includes('gland')) {
-        mat.roughness = 0.88; mat.metalness = 0.06;
-      } else if (n.includes('plate') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('cooler') || n.includes('bnc')) {
-        mat.roughness = 0.22; mat.metalness = 0.90;
-      } else if (n.includes('n52') || n.includes('mag') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('cleat')) {
-        mat.roughness = 0.25; mat.metalness = 0.92;
-      } else if (n.includes('cheek') || n.includes('steel') || n.includes('rocker') || n.includes('motor')) {
-        mat.roughness = 0.30; mat.metalness = 0.84;
-      } else {
-        mat.roughness = 0.36; mat.metalness = 0.28;
-      }
-      mat.clippingPlanes = [clipPlane];
-      mat.side = THREE.DoubleSide;
+      const name = child.name || child.parent?.name || '';
+      const mat = buildIndustrialMaterial(name);
       solidMats.set(child, mat);
+      child.castShadow = true;
+      child.receiveShadow = true;
       child.material = activeMode === 'wire' ? matWire : mat;
       allMeshes.push(child);
     });
@@ -167,7 +198,6 @@ function loadConcept(key) {
     model.scale.setScalar(1000);
     model.updateMatrixWorld(true);
     rigGroup.add(model);
-    currentModel = model;
 
     const box = new THREE.Box3().setFromObject(model);
     const size = box.getSize(new THREE.Vector3());
@@ -179,7 +209,7 @@ function loadConcept(key) {
 
     const target = new THREE.Vector3(window.innerWidth > 920 ? 55 : 0, size.y * 0.48, 0);
     controls.target.copy(target);
-    camera.position.set(size.x * 1.25 + 65, size.y * 1.9, size.z * 1.15);
+    camera.position.set(size.x * 1.25 + 65, size.y * 1.85, size.z * 1.15);
     controls.update();
 
     allMeshes.forEach((m) => {
@@ -192,23 +222,18 @@ function loadConcept(key) {
     });
 
     loadingEl.hidden = true;
-  };
-
-  if (glbCache.has(key)) {
-    applyGltf(glbCache.get(key));
-  } else {
-    loader.load(
-      cfg.glb,
-      (gltf) => { glbCache.set(key, gltf); applyGltf(gltf); },
-      (xhr) => {
-        if (xhr && xhr.total > 0) loadingEl.textContent = `LOADING ${key.toUpperCase()} ${Math.min(100, Math.round((xhr.loaded / xhr.total) * 100))}%`;
-      },
-      (err) => { loadingEl.textContent = `LOAD ERROR: ${err.message || err}`; }
-    );
+  },
+  (xhr) => {
+    if (xhr && xhr.total > 0) {
+      loadingEl.textContent = `LOADING ${Math.min(100, Math.round((xhr.loaded / xhr.total) * 100))}%`;
+    }
+  },
+  (err) => {
+    loadingEl.textContent = `LOAD ERROR: ${err.message || err}`;
   }
-}
+);
 
-// --- Live Physics & Safety-Factor Solver ---
+// --- Live Physics & Safety-Factor Solver (Champion NDT-01 UNIBODY) ---
 const simGap = document.getElementById('sim-gap');
 const simPay = document.getElementById('sim-pay');
 const simTether = document.getElementById('sim-tether');
@@ -223,7 +248,6 @@ function setBar(id, valId, pct, text, status) {
 }
 
 function updatePhysics() {
-  const cfg = CONCEPTS[activeConceptKey];
   const paintGap = parseFloat(simGap.value);
   const payload = parseFloat(simPay.value);
   const tetherM = parseFloat(simTether.value);
@@ -232,22 +256,22 @@ function updatePhysics() {
   document.getElementById('lbl-pay').textContent = `${payload.toFixed(1)} kg`;
   document.getElementById('lbl-tether').textContent = `${tetherM} m`;
 
-  const m = cfg.baseMass + payload;
+  const m = 4.85 + payload;
   const W = m * 9.81;
-  const totalGap = cfg.treadGap + paintGap;
-  const Fw = cfg.pullAt15 * Math.exp(-0.32 * (paintGap - 1.5));
-  const Ftotal = cfg.wheelCount * Fw;
+  const totalGap = 2.0 + paintGap;
+  const Fw = 195 * Math.exp(-0.32 * (paintGap - 1.5));
+  const Ftotal = 4 * Fw;
   const sfSlip = (0.5 * Ftotal) / W;
   const sfPeel = (2 * Fw * 0.212) / (W * 0.055);
   const torque = ((W + 25) * 0.04) / 2;
-  const amps = (cfg.powerBaseW + payload * 12) / 48;
+  const amps = (110 + payload * 12) / 48;
   const vDrop = amps * (2 * tetherM * 0.0132);
   const vPct = (vDrop / 48) * 100;
 
-  setBar('bar-pull', 'val-pull', (Ftotal / 800) * 100, `${Math.round(Ftotal)} N`, Ftotal >= 260 ? '' : Ftotal >= 180 ? 'warn' : 'fail');
-  setBar('bar-slip', 'val-slip', (sfSlip / 7) * 100, `${sfSlip.toFixed(1)}×`, sfSlip >= 2.5 ? '' : sfSlip >= 1.8 ? 'warn' : 'fail');
-  setBar('bar-peel', 'val-peel', (sfPeel / 18) * 100, `${sfPeel.toFixed(1)}×`, sfPeel >= 3.0 ? '' : sfPeel >= 2.0 ? 'warn' : 'fail');
-  setBar('bar-torque', 'val-torque', (torque / cfg.torqueLimit) * 100, `${torque.toFixed(2)} / ${cfg.torqueLimit} N·m`, torque <= cfg.torqueLimit * 0.65 ? '' : torque <= cfg.torqueLimit * 0.9 ? 'warn' : 'fail');
+  setBar('bar-pull', 'val-pull', (Ftotal / 900) * 100, `${Math.round(Ftotal)} N`, Ftotal >= 300 ? '' : Ftotal >= 220 ? 'warn' : 'fail');
+  setBar('bar-slip', 'val-slip', (sfSlip / 8) * 100, `${sfSlip.toFixed(1)}×`, sfSlip >= 2.5 ? '' : sfSlip >= 1.8 ? 'warn' : 'fail');
+  setBar('bar-peel', 'val-peel', (sfPeel / 24) * 100, `${sfPeel.toFixed(1)}×`, sfPeel >= 3.0 ? '' : sfPeel >= 2.0 ? 'warn' : 'fail');
+  setBar('bar-torque', 'val-torque', (torque / 4.5) * 100, `${torque.toFixed(2)} / 4.5 N·m`, torque <= 3.0 ? '' : torque <= 4.0 ? 'warn' : 'fail');
   setBar('bar-vdrop', 'val-vdrop', (vPct / 10) * 100, `${vDrop.toFixed(1)} V (${vPct.toFixed(1)}%)`, vPct <= 5.0 ? '' : vPct <= 8.0 ? 'warn' : 'fail');
 
   document.getElementById('kpi-mass').textContent = `${m.toFixed(1)} kg`;
@@ -257,34 +281,29 @@ function updatePhysics() {
   document.getElementById('hud-sf').textContent = `${sfSlip.toFixed(1)}×`;
 }
 [simGap, simPay, simTether].forEach((el) => el.addEventListener('input', updatePhysics));
-
-// --- Concept Switcher ---
-const conceptBtns = document.querySelectorAll('#concepts button[data-concept]');
-conceptBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    conceptBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    loadConcept(btn.dataset.concept);
-  });
-});
+updatePhysics();
 
 // --- Viewport Mode Toggles ---
+let isWall = false;
 const modeBtns = document.querySelectorAll('#modes button[data-mode]');
 modeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     activeMode = btn.dataset.mode;
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    if (activeMode === 'wire') allMeshes.forEach((m) => { m.material = matWire; });
-    else if (activeMode === 'solid') allMeshes.forEach((m) => { m.material = solidMats.get(m); });
+    const isSolid = activeMode === 'solid';
+    studioFloor.visible = isSolid && !isWall;
+    floorGrid.visible = !isSolid && !isWall;
+    allMeshes.forEach((m) => { m.material = isSolid ? solidMats.get(m) : matWire; });
   });
 });
 
-let isWall = false;
 const wallBtn = document.getElementById('wall-btn');
 wallBtn.addEventListener('click', () => {
   isWall = !isWall;
   wallBtn.setAttribute('aria-pressed', String(isWall));
   hullPlane.visible = isWall;
-  floorGrid.visible = !isWall;
+  studioFloor.visible = !isWall && activeMode === 'solid';
+  floorGrid.visible = !isWall && activeMode !== 'solid';
 });
 
 // --- Right Rail Tabs ---
@@ -323,8 +342,6 @@ window.addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 });
-
-loadConcept('unibody');
 
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {

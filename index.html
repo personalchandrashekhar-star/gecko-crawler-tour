@@ -359,14 +359,9 @@
   <header id="topbar">
     <div id="brand">
       <span class="dot"></span>
-      <span id="brand-name">&gt; NDT-01 // UNIBODY · 91/100</span>
+      <span>&gt; NDT-01 // UNIBODY · CHAMPION</span>
       <span id="live-hud">PULL <b id="hud-pull">411 N</b> · SF <b id="hud-sf">3.9×</b> · 48V</span>
     </div>
-    <nav id="concepts" aria-label="Skunk Works concepts" style="display:flex;gap:10px;">
-      <button class="tab-btn" data-concept="unibody" aria-pressed="true">01 Unibody</button>
-      <button class="tab-btn" data-concept="spine" aria-pressed="false">02 Spine</button>
-      <button class="tab-btn" data-concept="track" aria-pressed="false">03 Track</button>
-    </nav>
     <nav id="modes" aria-label="Viewport mode">
       <button class="tab-btn" data-mode="wire" aria-pressed="true">Wire</button>
       <button class="tab-btn" data-mode="solid" aria-pressed="false">Solid</button>
@@ -464,14 +459,18 @@
       </div>
 
       <div class="sec">
-        <div class="sec-h">│ Rev 5 Fab Pack <span>OPEN CASCADE</span></div>
+        <div class="sec-h">│ Rev 5 CAD &amp; Sim Stack <span>ALLOY-GRADE</span></div>
         <div class="dl-grid">
-          <a id="active-step-dl" href="cad/cots_v3_assembly.step" download><span>Active STEP</span><strong>.STEP</strong></a>
+          <a href="cad/cots_v3_assembly.step" download><span>Assembly</span><strong>.STEP</strong></a>
           <a href="cad/cots_v3_unibody_plate.dxf" download><span>6061 Plate</span><strong>.DXF</strong></a>
           <a href="cad/cots_v3_rocker_plate.dxf" download><span>Rocker</span><strong>.DXF</strong></a>
           <a href="cad/cots_v3_fab_sheet.svg" download><span>Drawing</span><strong>.SVG</strong></a>
           <a href="cad/cots_v3_petg_parts.3mf" download><span>PETG</span><strong>.3MF</strong></a>
-          <a id="active-glb-dl" href="assets/cots_v2_cad.glb" download><span>Active GLB</span><strong>.GLB</strong></a>
+          <a href="assets/cots_v2_cad.glb" download><span>Mesh</span><strong>.GLB</strong></a>
+          <a href="sim/ndt01_unibody.xml" download><span>MuJoCo MJCF</span><strong>.XML</strong></a>
+          <a href="sim/ndt01_unibody.urdf" download><span>ROS 2 / Isaac</span><strong>.URDF</strong></a>
+          <a href="sim/run_mujoco_climb.py" download><span>Climb Sim</span><strong>.PY</strong></a>
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_crawler.py" target="_blank" rel="noopener"><span>CAD Source</span><strong>↗</strong></a>
         </div>
       </div>
 
