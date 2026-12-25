@@ -73,3 +73,20 @@
 - **Plate FEA & 5× Fall-Arrest Lug Check (`sim/plate_fea_check.py`):**
   - `5 mm` 6061-T6 (`Sy = 276 MPa`, `PLATE_W = 210 mm`, `240 mm` span, `850 N` load): Bending `58.29 MPa` (`SF = 4.74`, **PASS**); Deflection `1.624 mm` (`> 1.0 mm` gate, **FAIL** — unribbed simply-supported bound).
   - `5×` shock load (`490.50 N`) on `Ø14 mm` shackle lug (`13 mm` center-to-edge): Bearing `7.01 MPa` (`SF = 39.39`, **PASS**), Tear-out shear `8.18 MPa` (`SF = 19.48`, **PASS**), Net tension `0.50 MPa` (`SF = 551.44`, **PASS**).
+
+
+---
+
+## 6. Sprint 2 Physics & Harness Corrections
+
+- **Magnetic-Circuit Realism (`sim/magnet_flux_sweep.py` → `sim/pull_force_curve.csv`):**
+  - Applied `B_r <= 1.45 T`, `0.45` leakage/fringing factor, `1.90 T` 1018 steel cheek saturation, and `28 mm` curved-cheek line-contact pole arc.
+  - At `0.5 mm` paint (`2.5 mm` total): `B_gap = 1.1476 T`, `pull_1w = 249.44 N`, `pull_4w = 997.75 N`, `sf_slip_mu05 = 5.09`.
+  - At `1.5 mm` paint (`3.5 mm` total): `B_gap = 0.8597 T`, `pull_1w = 156.45 N`, `pull_4w = 625.78 N`, `sf_slip_mu05 = 3.19`.
+  - At `3.5 mm` paint (`5.5 mm` total): `B_gap = 0.5725 T`, `pull_1w = 83.97 N`, `pull_4w = 335.88 N`, `sf_slip_mu05 = 1.71`.
+- **Plate Deflection Fix (`sim/plate_fea_check.py`):**
+  - `(a)` Unribbed `5.0 mm` 6061-T6: `58.29 MPa`, `SF = 4.74`, `deflect = 1.624 mm` (**FAIL**).
+  - `(b)` Unribbed `6.35 mm` (1/4") 6061-T6: `36.14 MPa`, `SF = 7.64`, `deflect = 0.793 mm` (**FAIL**).
+  - `(c)` **`5.0 mm` 6061-T6 + `2× 20×20×3 mm` bolted Al L-angle side stiffeners**: `45.03 MPa`, `SF = 6.13`, `deflect = 0.149 mm` (**PASS** both `<= 0.5 mm` and `SF >= 3.0`).
+- **Wiring Harness Vector Schematic (`elec/harness_diagram.svg`):**
+  - Self-contained `6.8 KB` SVG generated from `elec/netlist.json` showing 48V Mean Well PSU, 30 m 16 AWG tether, IP65 box, 48→24/12/5V bucks, Cytron MDD10A, 2× NMRV030 motors, RPi 5, BNO085, couplant pump, and IP67 GX16 6-pin pod bus.

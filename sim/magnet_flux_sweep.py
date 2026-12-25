@@ -1,4 +1,4 @@
-"""Analytical magnetic-circuit sweep for NDT-01 UNIBODY flux-shunt wheel."""
+"""Analytical magnetic-circuit sweep for NDT-01 UNIBODY flux-shunt wheel (with saturation & leakage)."""
 
 import csv
 import math
@@ -15,6 +15,8 @@ MU_R_MAG = 1.05
 # Twin 76 mm OD x 6 mm thick 1018 steel flux-shunt cheeks
 CHEEK_OD_M = 0.076
 CHEEK_THICK_M = 0.006
+B_SAT_1018_T = 1.90
+LEAKAGE_FACTOR = 0.45  # 45% of magnet flux reaches the hull air-gap
 NITRILE_TREAD_MM = 2.0
 
 # Crawler mass for slip safety factor at mu = 0.5
@@ -30,13 +32,12 @@ def compute_wheel_pull(paint_gap_mm: float) -> tuple[float, float, float, float,
     total_gap_mm = paint_gap_mm + NITRILE_TREAD_MM
     g_m = total_gap_mm * 1e-3
 
-    # Magnet area and reluctance
+    # Magnet area and internal reluctance
     a_mag = math.pi * (MAG_OD_M / 2.0) ** 2
     r_mag = MAG_THICK_M / (MU0 * MU_R_MAG * a_mag)
 
-    # Effective pole-face area of twin 76x6 mm cheeks at the hull interface
-    # Chord length of 76 mm wheel within magnetic coupling zone (~42 mm effective)
-    l_eff_m = 0.042
+    # Curved Ø76 mm x 6 mm cheek line-contact + flux-spread effective pole area
+    l_eff_m = 0.028  # ~28 mm effective arc at hull interface
     a_pole_single = CHEEK_THICK_M * l_eff_m
     fringing = 1.0 + (g_m / CHEEK_THICK_M)
     a_gap_eff = 2.0 * a_pole_single * fringing
@@ -44,12 +45,14 @@ def compute_wheel_pull(paint_gap_mm: float) -> tuple[float, float, float, float,
     # Two series air gaps (north cheek -> hull -> south cheek)
     r_gap = (2.0 * g_m) / (MU0 * a_gap_eff)
 
-    # Magnetomotive force and flux
+    # Magnetomotive force and flux with leakage/fringing factor
     mmf = (BR_T / (MU0 * MU_R_MAG)) * MAG_THICK_M
-    flux_wb = mmf / (r_mag + r_gap)
+    flux_wb = (mmf / (r_mag + r_gap)) * LEAKAGE_FACTOR
 
-    # Flux density in gap
-    b_gap_t = flux_wb / a_gap_eff
+    # Cheek steel saturation check (1018 steel <= 1.90 T) and gap clamp (<= Br = 1.45 T)
+    b_cheek_t = min(flux_wb / (2.0 * a_pole_single), B_SAT_1018_T)
+    flux_sat_wb = b_cheek_t * (2.0 * a_pole_single)
+    b_gap_t = min(flux_sat_wb / a_gap_eff, BR_T)
 
     # Maxwell stress tensor pull force across both cheek poles
     pull_per_wheel_n = (b_gap_t**2 * a_gap_eff) / (2.0 * MU0)
