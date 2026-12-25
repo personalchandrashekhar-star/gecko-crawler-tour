@@ -1,0 +1,27 @@
+{
+  "project": "NDT-01 UNIBODY (India COTS v2)",
+  "revision": "REV-5",
+  "tether_spec": {
+    "length_m": 30,
+    "power_gauge": "16 AWG 2-core silicone",
+    "data_cable": "Cat6 shielded twisted pair (GigE)",
+    "couplant_tube": "4 mm ID / 6 mm OD silicone",
+    "safety_wire": "2 mm SS316 7x7 aircraft cable (rear D-shackle)"
+  },
+  "nets": [
+    { "net": "48V_TETHER_POS", "from": "PSU_48V+", "to": "BUCK_48_24_IN+", "awg": 16, "color": "RED", "max_a": 5.0, "fuse": "5A fast @ ground" },
+    { "net": "48V_TETHER_GND", "from": "PSU_48V-", "to": "BUCK_48_24_IN-", "awg": 16, "color": "BLK", "max_a": 5.0, "fuse": "none" },
+    { "net": "24V_MAIN_BUS", "from": "BUCK_48_24_OUT+", "to": "MDD10A_VIN", "awg": 16, "color": "RED", "max_a": 10.0, "fuse": "10A blade" },
+    { "net": "24V_PAY_GX16", "from": "24V_MAIN_BUS", "to": "GX16_PIN1", "awg": 18, "color": "ORG", "max_a": 3.0, "fuse": "3A polyfuse" },
+    { "net": "MOTOR_RL_A_B", "from": "MDD10A_M1", "to": "WORM_50W_RL", "awg": 16, "color": "BLU/WHT", "max_a": 4.5, "fuse": "driver OCP" },
+    { "net": "MOTOR_RR_A_B", "from": "MDD10A_M2", "to": "WORM_50W_RR", "awg": 16, "color": "YEL/WHT", "max_a": 4.5, "fuse": "driver OCP" },
+    { "net": "12V_PUMP", "from": "BUCK_24_12_OUT+", "to": "PUMP_12V+", "awg": 20, "color": "VIO", "max_a": 1.5, "fuse": "2A glass" },
+    { "net": "5V_RPI5", "from": "BUCK_24_5_OUT+", "to": "RPI5_5V_IN", "awg": 18, "color": "RED", "max_a": 5.0, "fuse": "5A" },
+    { "net": "I2C_IMU", "from": "RPI5_GPIO2_3", "to": "BNO085_SDA_SCL", "awg": 26, "color": "GRN/YEL", "max_a": 0.05, "fuse": "none" },
+    { "net": "RS485_PAY", "from": "MAX3485_AB", "to": "GX16_PIN3_4", "awg": 24, "color": "GRY/WHT", "max_a": 0.1, "fuse": "TVS ESD" },
+    { "net": "ENC_QUAD_L", "from": "RPI5_GPIO5_6", "to": "ENC_RL_AB", "awg": 26, "color": "BRN/WHT", "max_a": 0.05, "fuse": "none" },
+    { "net": "ENC_QUAD_R", "from": "RPI5_GPIO16_26", "to": "ENC_RR_AB", "awg": 26, "color": "PNK/WHT", "max_a": 0.05, "fuse": "none" },
+    { "net": "TRIG_SYNC", "from": "RPI5_GPIO25", "to": "GX16_PIN5", "awg": 24, "color": "CYN", "max_a": 0.02, "fuse": "none" },
+    { "net": "POD_ID_SENSE", "from": "RPI5_GPIO22", "to": "GX16_PIN6", "awg": 24, "color": "WHT", "max_a": 0.02, "fuse": "none" }
+  ]
+}

@@ -1,0 +1,44 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: ["joint_wheel_rl"]
+    right_wheel_names: ["joint_wheel_rr"]
+
+    wheel_separation: 0.280      # meters (2 * 140 mm track half-width)
+    wheel_radius: 0.040          # meters (80 mm OD flux-shunted N52 wheels)
+
+    wheel_separation_multiplier: 1.0
+    left_wheel_radius_multiplier: 1.0
+    right_wheel_radius_multiplier: 1.0
+
+    publish_rate: 50.0
+    odom_frame_id: odom
+    base_frame_id: base_link
+    pose_covariance_diagonal: [0.001, 0.001, 0.01, 0.01, 0.01, 0.02]
+    twist_covariance_diagonal: [0.002, 0.002, 0.01, 0.01, 0.01, 0.02]
+
+    enable_odom_tf: true
+    use_stamped_vel: false
+
+    linear:
+      x:
+        has_velocity_limits: true
+        max_velocity: 0.15       # 9.0 m/min target vertical climb speed
+        min_velocity: -0.15
+        has_acceleration_limits: true
+        max_acceleration: 0.40
+    angular:
+      z:
+        has_velocity_limits: true
+        max_velocity: 0.80
+        has_acceleration_limits: true
+        max_acceleration: 1.60

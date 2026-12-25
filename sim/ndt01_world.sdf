@@ -1,0 +1,67 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <world name="ndt01_vertical_hull_world">
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <light type="directional" name="shipyard_sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>4 -3 6 0 0 0</pose>
+      <diffuse>0.95 0.95 0.92 1</diffuse>
+      <specular>0.4 0.4 0.4 1</specular>
+      <direction>-0.6 0.4 -0.7</direction>
+    </light>
+
+    <!-- Dry-dock concrete floor -->
+    <model name="dock_floor">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material><ambient>0.12 0.14 0.16 1</ambient><diffuse>0.16 0.18 0.21 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Vertical ferromagnetic steel ship hull plate at X = 0 (normal +X) -->
+    <model name="steel_ship_hull">
+      <static>true</static>
+      <link name="hull_link">
+        <pose>-0.02 0 1.5 0 0 0</pose>
+        <collision name="hull_col">
+          <geometry><box><size>0.04 2.4 3.0</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.90</mu><mu2>0.90</mu2></ode></friction>
+          </surface>
+        </collision>
+        <visual name="hull_vis">
+          <geometry><box><size>0.04 2.4 3.0</size></box></geometry>
+          <material><ambient>0.09 0.14 0.20 1</ambient><diffuse>0.13 0.20 0.28 1</diffuse></material>
+        </visual>
+
+        <!-- Raised 6 mm horizontal weld seam bead at Z = 0.55 m -->
+        <collision name="weld_6mm_col">
+          <pose>0.02 0 -0.95 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.006</radius><length>2.4</length></cylinder></geometry>
+        </collision>
+        <visual name="weld_6mm_vis">
+          <pose>0.02 0 -0.95 1.5708 0 0</pose>
+          <geometry><cylinder><radius>0.006</radius><length>2.4</length></cylinder></geometry>
+          <material><ambient>0.28 0.31 0.35 1</ambient><diffuse>0.34 0.38 0.42 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
