@@ -137,3 +137,12 @@
   - Exported `18` Peenya/Bhosari shop procurement rows (ISO 4762 SHCS M4/M5/M6, ISO 7089 washers, DIN 985 nyloc nuts, KFL002 bearings, `20×20×3 mm` 6061-T6 L-angles, `1.5 mm` silicone thermal pad, Ø12 h6 keyed shafts, DIN 6799 E-clips, PG9 glands, IP67 GX16 6-pin bulkhead, SS316 D-shackle).
 - **Master CI (`sim/verify_all.py`):**
   - Integrated `cad/export_fastener_schedule.py` (`py_compile` + run); **18/18 PASSED**.
+
+
+---
+
+## 11. Day-1 Shipyard Premortem & Shop-Floor Tolerance Fixes
+
+- **30 m Tether Drag (`sim/run_mujoco_climb.py`):** Added `-18.0 N` Z-force at rear chassis lug (`[0.015, 0, -0.153] m`) via `mj_applyFT`; upgraded 2WD climb loop to PI (`kp=4.0, ki=2.0`, `±7.5 N·m`). **PASS:** `0.300 -> 0.664 m` (`0.364 m` climbed), min pull `24.1 N`, max rocker `3.31°`.
+- **500 ms Comms Deadman (`fw/ndt01_climb_node.py`):** Added `COMMS_DEADMAN_TIMEOUT_S = 0.5` (`last_heartbeat_t`) → `FAULT_COMMS_DEADMAN` (`0.0 N·m` worm-gear self-lock, `pump_pwm=0.0`), verified in `--dry-run`.
+- **Premortem & Tolerance Audit (`PREMORTEM_FIXES.md`, `cad/export_fastener_schedule.py`):** Documented all 5 shipyard killers (tether drag, comms deadman, galvanic corrosion, couplant back-siphon, ferrous swarf wipers) and fixed `KFL002→KFL001`, `M5×48→M5×60`, `M4×12→M4×16`.

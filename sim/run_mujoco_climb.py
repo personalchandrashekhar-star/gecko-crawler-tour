@@ -38,9 +38,25 @@ def main() -> None:
     detached = False
 
     steps = int(DURATION_S / model.opt.timestep)
+    tether_drag_n = -18.0  # 30 m vertical tether weight drag at rear chassis lug
+    lug_local = np.array([0.015, 0.0, -0.153])
+    err_int = [0.0, 0.0]
     for step in range(steps):
         # Clear external forces each step
         data.xfrc_applied[:] = 0.0
+        data.qfrc_applied[:] = 0.0
+
+        # Apply 30 m vertical tether weight drag (-18 N downward Z) at rear chassis lug offset
+        lug_world = data.xpos[chassis_id] + data.xmat[chassis_id].reshape(3, 3) @ lug_local
+        mujoco.mj_applyFT(
+            model,
+            data,
+            np.array([0.0, 0.0, tether_drag_n]),
+            np.zeros(3),
+            lug_world,
+            chassis_id,
+            data.qfrc_applied,
+        )
 
         # Apply distance-dependent N52 magnetic adhesion toward the vertical steel wall (-X)
         for bid in wheel_ids:
@@ -62,7 +78,8 @@ def main() -> None:
             jnt_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, f"j_{WHEEL_BODIES[idx]}")
             omega = float(data.qvel[model.jnt_dofadr[jnt_id]])
             err = omega_target - omega
-            tau = max(-7.5, min(7.5, 4.0 * err))
+            err_int[idx] = max(-2.0, min(2.0, err_int[idx] + err * model.opt.timestep))
+            tau = max(-7.5, min(7.5, 4.0 * err + 2.0 * err_int[idx]))
             data.ctrl[idx] = tau
 
         mujoco.mj_step(model, data)

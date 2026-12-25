@@ -21,6 +21,7 @@ TARGET_CLIMB_MPS = 0.15          # 9.0 m/min
 MAX_CONTINUOUS_NM = 4.5          # NMRV030 continuous rating
 MAX_BOOST_NM = 7.5               # short weld-cap crossing boost (< 11.5 N.m stall)
 MAX_PITCH_TILT_DEG = 14.0        # BNO085 detachment/peel watchdog threshold
+COMMS_DEADMAN_TIMEOUT_S = 0.5    # 500 ms comms-loss deadman watchdog
 MAX_PUMP_ML_MIN = 500.0
 
 
@@ -42,8 +43,32 @@ class ClimbController:
         self.ki = ki
         self.integral = 0.0
         self.fault_locked = False
+        self.comms_fault = False
+        self.last_heartbeat_t = 0.0
 
-    def step(self, target_mps: float, measured_mps: float, pitch_err_deg: float, dt: float) -> dict:
+    def step(
+        self,
+        target_mps: float,
+        measured_mps: float,
+        pitch_err_deg: float,
+        dt: float,
+        now_s: float | None = None,
+        heartbeat_rx: bool = True,
+    ) -> dict:
+        t_now = time.monotonic() if now_s is None else now_s
+        if heartbeat_rx:
+            self.last_heartbeat_t = t_now
+        elif (t_now - self.last_heartbeat_t) > COMMS_DEADMAN_TIMEOUT_S:
+            self.comms_fault = True
+
+        if self.comms_fault:
+            # Comms-loss deadman: cut motor torque to 0.0 N.m (worm gears self-lock) & stop pump
+            return {
+                "torque_nm": 0.0,
+                "pump_pwm": 0.0,
+                "status": "FAULT_COMMS_DEADMAN",
+            }
+
         if abs(pitch_err_deg) > MAX_PITCH_TILT_DEG:
             self.fault_locked = True
 
@@ -82,13 +107,22 @@ def run_dry_run(log_path: Path) -> None:
         v_meas = 0.03 if 0.8 <= t <= 1.05 else 0.145
         # Simulated minor tilt staying safe (< 14 deg)
         pitch_err = 3.2 if 0.8 <= t <= 1.05 else 0.4
-        out = ctrl.step(TARGET_CLIMB_MPS, v_meas, pitch_err, dt)
+        out = ctrl.step(TARGET_CLIMB_MPS, v_meas, pitch_err, dt, now_s=t, heartbeat_rx=True)
         y_m += v_meas * dt
         thick_mm = 12.2 - (2.4 if 0.55 <= t <= 0.70 else 0.0)
         rows.append((t, 0.0, round(y_m, 4), v_meas, pitch_err, out["torque_nm"], out["pump_pwm"], thick_mm, out["status"]))
 
+    # Verify 500 ms comms-loss deadman watchdog cuts motors & pump
+    deadman_out = ctrl.step(TARGET_CLIMB_MPS, 0.14, 0.5, dt, now_s=2.6, heartbeat_rx=False)
+    assert (
+        deadman_out["status"] == "FAULT_COMMS_DEADMAN"
+        and deadman_out["torque_nm"] == 0.0
+        and deadman_out["pump_pwm"] == 0.0
+    )
+
     # Verify watchdog triggers cleanly on >14 deg peel event
-    fault_out = ctrl.step(TARGET_CLIMB_MPS, 0.14, 18.5, dt)
+    ctrl_peel = ClimbController()
+    fault_out = ctrl_peel.step(TARGET_CLIMB_MPS, 0.14, 18.5, dt, now_s=0.1, heartbeat_rx=True)
     assert fault_out["status"] == "FAULT_DETACH_HOLD" and fault_out["torque_nm"] == 0.0
 
     log_path.parent.mkdir(parents=True, exist_ok=True)
