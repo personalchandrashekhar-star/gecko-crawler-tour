@@ -2,25 +2,25 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// --- First-Principles Indian COTS Prototype BOM (INR) ---
+// --- First-Principles & Patent-Safe Indian COTS v2 BOM (INR) ---
 const BOM = [
-  { name: '5 mm 6061-T6 Aluminum Unibody Plate', vendor: 'Local laser/waterjet fab / IndiaMART · cut + pockets', price: 1600 },
-  { name: '4× N52 Neodymium Magnetic Wheels', vendor: 'IndiaMART / magnet dealer · 2 drive + 2 rocker idler', price: 8800 },
-  { name: '2× 24V High-Torque Planetary Motors w/ Encoders', vendor: 'Robu.in / Evelta · rear 2WD differential drive', price: 4800 },
-  { name: 'Raspberry Pi 5 (4 GB) + Cooler + 64 GB SD', vendor: 'Robu.in / Silverline · single SBC control & ROS 2', price: 6800 },
-  { name: 'Cytron MDD10A Dual Driver + Buck + BNO085 IMU', vendor: 'Robu.in / Evelta · no redundant ESP32 bridge', price: 3400 },
-  { name: '24V 10A Mean Well PSU + 20 m Umbilical Tether', vendor: 'SP Road / local electrical · power + Cat6 + tube', price: 3600 },
+  { name: '5 mm 6061-T6 Unibody Plate + Shackle Lug', vendor: 'Local laser/waterjet fab / IndiaMART · chamfered pockets', price: 1700 },
+  { name: '4× Flux-Shunted Axial N52 Magnetic Wheels', vendor: 'IndiaMART · steel cheek plates + N52 disc + nitrile sleeve', price: 9000 },
+  { name: '2× 24V Self-Locking Worm-Gear Motors w/ Enc.', vendor: 'Robu.in / Evelta · power-loss brake hold (2WD)', price: 5400 },
+  { name: 'Raspberry Pi 5 (4 GB) + Cooler + 64 GB SD', vendor: 'Robu.in / Silverline · ROS 2 & telemetry host', price: 6800 },
+  { name: 'Cytron MDD10A + 48V→24V/5V Buck + BNO085 IMU', vendor: 'Robu.in / Evelta · no redundant ESP32 bridge', price: 3800 },
+  { name: '48V 6A Mean Well PSU + 30 m Tether + Arrest Wire', vendor: 'SP Road · low-loss power + Cat6 + water + safety wire', price: 4300 },
   { name: '12V Peristaltic Pump + IP67 GX16 + IP65 Box', vendor: 'Robu.in / Lamington Road · waterproof plug-in', price: 2200 },
-  { name: 'Pod A: Starter UT Probe + Pulser Front-End', vendor: 'IndiaMART / NDT vendor · spring-loaded gimbal', price: 6500 },
+  { name: 'Pod A: Starter UT Probe + Pulser Front-End', vendor: 'IndiaMART / NDT vendor · ASME Sec V spring gimbal', price: 6500 },
   { name: 'Pod B: 1080p Wide-Angle USB Cam + LED Bar', vendor: 'Robu.in / Evelta · low-light visual inspection', price: 1800 }
 ];
 
 const COTS_PARTS = [
-  { num: 1, title: '5 mm 6061-T6 Unibody Plate', tag: 'Chassis', desc: 'Single waterjet-cut plate with lightening pockets and an integrated rear tether lug replaces 2020 extrusions and 12 loose corner brackets.' },
-  { num: 2, title: '2WD Rear Drive + Front Rocker Axle', tag: 'Mobility', desc: 'Two geared motors drive rear N52 wheels while the passive front rocker pivots ±12° on a stainless center pin to stay flat over weld caps.' },
-  { num: 3, title: 'Tethered 24V + RPi 5 + MDD10A Core', tag: 'Compute', desc: 'Zero onboard battery risk or ESP32 bridge. One IP65 box houses the RPi 5, dual Cytron MDD10A driver, 24V→5V buck, and BNO085 IMU.' },
-  { num: 4, title: 'Peristaltic Couplant Pump', tag: 'Acoustics', desc: 'Compact 12V dosing pump pushes couplant water through a 4 mm silicone line to keep UT echo coupling stable on rough steel.' },
-  { num: 5, title: '2-Bolt Dovetail + IP67 GX16 Plug', tag: 'Nexxis bay', desc: 'Hardened mechanical dovetail clamp paired with a threaded IP67 GX16 aviation connector survives water spray and vibration.' }
+  { num: 1, title: '5 mm 6061-T6 Unibody + Shackle Lug', tag: 'Chassis', desc: 'Single waterjet plate with lightening pockets and an integrated stainless D-shackle for secondary fall-arrest wire on vertical hulls.' },
+  { num: 2, title: 'Flux-Shunted Axial N52 Wheels (Patent-Safe)', tag: 'Mobility', desc: 'Machined steel cheek plates sandwich a flat axial N52 magnet disc with nitrile sleeves—clear of Gecko staggered-ring and elastomer-embedded claims.' },
+  { num: 3, title: 'Self-Locking Worm-Gear 2WD + Front Rocker', tag: 'Drive', desc: 'Rear right-angle worm gearboxes physically lock on power loss; passive front stainless rocker pivots ±12° over weld caps.' },
+  { num: 4, title: '48V Ground Tether + RPi 5 + MDD10A Core', tag: 'Power/MCU', desc: '48V DC cuts tether cable weight & voltage drop over 30–50 m hulls; local buck drops to 24V/5V inside one IP65 polycarbonate box.' },
+  { num: 5, title: '2-Bolt Dovetail + IP67 GX16 Bay', tag: 'Nexxis bay', desc: 'Generic machined dovetail clamp + threaded IP67 GX16 aviation connector enables fast swaps across UT, RVI, and MFL pods.' }
 ];
 
 // Populate BOM table
@@ -50,6 +50,95 @@ COTS_PARTS.forEach((p) => {
   partsListEl.appendChild(d);
 });
 
+// --- Procedural Real-to-Sim PBR Textures ---
+function makeBrushedAluTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const x = c.getContext('2d');
+  x.fillStyle = '#c4ced9';
+  x.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y++) {
+    const shade = 184 + Math.floor(Math.random() * 26);
+    x.fillStyle = `rgb(${shade},${shade + 6},${shade + 12})`;
+    x.fillRect(0, y, 256, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const hullCanvas = document.createElement('canvas');
+hullCanvas.width = 512;
+hullCanvas.height = 512;
+const hctx = hullCanvas.getContext('2d');
+
+function drawWeatheredHull(scanProgress = 0) {
+  // Deep marine hull blue-slate coat
+  hctx.fillStyle = '#1f364d';
+  hctx.fillRect(0, 0, 512, 512);
+
+  // Plate grain & subtle mottling
+  for (let i = 0; i < 65; i++) {
+    const rx = (i * 73) % 512;
+    const ry = (i * 137) % 512;
+    const rw = 40 + (i % 5) * 20;
+    const rh = 18 + (i % 4) * 14;
+    hctx.fillStyle = i % 3 === 0 ? 'rgba(138,68,38,0.16)' : 'rgba(255,255,255,0.035)';
+    hctx.fillRect(rx, ry, rw, rh);
+  }
+
+  // Horizontal & vertical weld seams
+  hctx.fillStyle = 'rgba(15,23,42,0.58)';
+  hctx.fillRect(0, 224, 512, 10);
+  hctx.fillRect(250, 0, 10, 512);
+  hctx.fillStyle = 'rgba(180,92,48,0.38)';
+  hctx.fillRect(0, 234, 512, 6);
+
+  // Rust drip streaks near seam
+  for (let x = 32; x < 490; x += 64) {
+    const g = hctx.createLinearGradient(x, 232, x, 298);
+    g.addColorStop(0, 'rgba(154,68,34,0.55)');
+    g.addColorStop(1, 'rgba(154,68,34,0)');
+    hctx.fillStyle = g;
+    hctx.fillRect(x, 232, 12, 66);
+  }
+
+  // Live UT C-scan thickness swath during playback
+  if (scanProgress > 0.01) {
+    const swathH = Math.min(512, scanProgress * 512);
+    const grad = hctx.createLinearGradient(168, 0, 344, 0);
+    grad.addColorStop(0, 'rgba(14,165,233,0.55)');
+    grad.addColorStop(0.5, 'rgba(34,197,94,0.55)');
+    grad.addColorStop(1, 'rgba(14,165,233,0.55)');
+    hctx.fillStyle = grad;
+    hctx.fillRect(172, 512 - swathH, 168, swathH);
+
+    const pits = [
+      { x: 226, y: 360, r: 24, c: 'rgba(239,68,68,0.88)' },
+      { x: 288, y: 240, r: 30, c: 'rgba(249,115,22,0.86)' },
+      { x: 242, y: 145, r: 20, c: 'rgba(239,68,68,0.82)' }
+    ];
+    for (const p of pits) {
+      if (p.y > 512 - swathH) {
+        const pg = hctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.r);
+        pg.addColorStop(0, p.c);
+        pg.addColorStop(1, 'rgba(249,115,22,0)');
+        hctx.fillStyle = pg;
+        hctx.beginPath();
+        hctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        hctx.fill();
+      }
+    }
+  }
+}
+drawWeatheredHull(0);
+const hullTex = new THREE.CanvasTexture(hullCanvas);
+hullTex.colorSpace = THREE.SRGBColorSpace;
+
+const aluTex = makeBrushedAluTex();
+
 // --- Three.js Scene ---
 const canvas = document.getElementById('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -62,47 +151,55 @@ renderer.toneMappingExposure = 1.08;
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-scene.environmentIntensity = 0.55;
+scene.environmentIntensity = 0.6;
 
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-camera.position.set(4.0, 2.4, 4.2);
+camera.position.set(4.0, 2.35, 4.15);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
-controls.minDistance = 2.0;
-controls.maxDistance = 11.5;
+controls.minDistance = 1.8;
+controls.maxDistance = 12;
 controls.target.set(0, 0.34, 0.12);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0xdbe4ee, 0.95));
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xc8d4e3, 0.95));
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
 keyLight.position.set(5, 8.5, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
-keyLight.shadow.camera.left = -4; keyLight.shadow.camera.right = 4;
-keyLight.shadow.camera.top = 4; keyLight.shadow.camera.bottom = -4;
+keyLight.shadow.camera.left = -4.5; keyLight.shadow.camera.right = 4.5;
+keyLight.shadow.camera.top = 4.5; keyLight.shadow.camera.bottom = -4.5;
 keyLight.shadow.bias = -0.0003;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.72);
+const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.8);
 rimLight.position.set(-5, 3.5, -5);
 scene.add(rimLight);
 
 // Materials
-const matAlu6061 = new THREE.MeshStandardMaterial({ color: 0xbcc7d4, roughness: 0.25, metalness: 0.88 });
-const matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x26313f, roughness: 0.35, metalness: 0.78 });
+const matAlu6061 = new THREE.MeshStandardMaterial({
+  map: aluTex, bumpMap: aluTex, bumpScale: 0.012,
+  color: 0xd0dae5, roughness: 0.28, metalness: 0.88
+});
+const matSteelCheek = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.92 });
+const matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x26313f, roughness: 0.36, metalness: 0.78 });
 const matTeal = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.34, metalness: 0.24 });
-const matOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.18 });
-const matRubber = new THREE.MeshStandardMaterial({ color: 0x161c24, roughness: 0.86, metalness: 0.05 });
-const matPCB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
-const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.86 });
-const matCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.2 });
-const matClear = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.48 });
+const matOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.2 });
+const matRubber = new THREE.MeshStandardMaterial({ color: 0x151b22, roughness: 0.88, metalness: 0.04 });
+const matPCB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.44, metalness: 0.16 });
+const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.86 });
+const matCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.58, roughness: 0.2 });
+const matClear = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.12, metalness: 0.14, transparent: true, opacity: 0.44 });
 const matLens = new THREE.MeshStandardMaterial({ color: 0x070d16, roughness: 0.04, metalness: 0.96 });
-const matMflRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.25 });
-const matPocket = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.5 });
+const matMflRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.26 });
+const matPocket = new THREE.MeshStandardMaterial({ color: 0x3f4c5d, roughness: 0.55, metalness: 0.52 });
 
-// Shadow catcher floor
+// World group (allows rotating robot + steel hull cleanly to true 90° vertical wall climb!)
+const simWorld = new THREE.Group();
+scene.add(simWorld);
+
+// Soft studio shadow catcher (horizontal mode)
 const shadowFloor = new THREE.Mesh(
   new THREE.PlaneGeometry(12, 12),
   new THREE.ShadowMaterial({ opacity: 0.14 })
@@ -112,19 +209,28 @@ shadowFloor.position.y = 0.001;
 shadowFloor.receiveShadow = true;
 scene.add(shadowFloor);
 
-// Optional steel plate shown during inspection playback
+// Weathered marine steel hull plate
 const steelPlate = new THREE.Mesh(
-  new THREE.BoxGeometry(5.6, 0.2, 5.6),
-  new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.65 })
+  new THREE.BoxGeometry(5.6, 0.24, 5.6),
+  new THREE.MeshStandardMaterial({ map: hullTex, bumpMap: hullTex, bumpScale: 0.025, roughness: 0.62, metalness: 0.58 })
 );
-steelPlate.position.y = -0.1;
+steelPlate.position.y = -0.12;
 steelPlate.receiveShadow = true;
 steelPlate.visible = false;
-scene.add(steelPlate);
+simWorld.add(steelPlate);
 
-// --- Build First-Principles Unibody 2WD + Rocker Crawler ---
+// Raised horizontal weld seam bead across steel hull
+const weldBead = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.028, 0.028, 5.6, 10),
+  new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.72, metalness: 0.65 })
+);
+weldBead.rotation.z = Math.PI / 2;
+weldBead.position.set(0, 0.005, 0.32);
+steelPlate.add(weldBead);
+
+// --- Build Patent-Safe First-Principles COTS v2 Crawler ---
 const robot = new THREE.Group();
-scene.add(robot);
+simWorld.add(robot);
 
 const groups = {};
 function makeGroup(id, explodeOffset) {
@@ -135,7 +241,7 @@ function makeGroup(id, explodeOffset) {
   return g;
 }
 
-// 1. Single 5 mm 6061-T6 Aluminum Unibody Plate with Lightening Pockets & Tether Lug
+// 1. Single 5 mm 6061-T6 Unibody Plate + Stainless Fall-Arrest Shackle
 const gFrame = makeGroup('frame', [0, 0.52, 0]);
 {
   const plate = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.075, 1.98), matAlu6061);
@@ -144,65 +250,93 @@ const gFrame = makeGroup('frame', [0, 0.52, 0]);
   plate.receiveShadow = true;
   gFrame.add(plate);
 
-  // Subtle recessed lightening pocket markings on top surface
+  // Lightening pockets
   for (const px of [-0.52, 0.52]) {
     for (const pz of [-0.38, 0.38]) {
-      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.015, 0.42), matPocket);
-      pocket.position.set(px, 0.385, pz);
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.016, 0.44), matPocket);
+      pocket.position.set(px, 0.386, pz);
       gFrame.add(pocket);
     }
   }
 
-  // Folded side motor-mount tabs (rear)
+  // Rear motor-mount tabs
   for (const sx of [-0.75, 0.75]) {
-    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.32), matAlu6061);
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.34), matAlu6061);
     tab.position.set(sx, 0.28, -0.74);
     tab.castShadow = true;
     gFrame.add(tab);
   }
 
-  // Integrated rear tether strain-relief lug + umbilical boot
-  const lug = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.10, 0.22), matDarkSteel);
+  // Rear tether lug + orange strain-relief boot + stainless D-shackle for fall-arrest wire
+  const lug = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.22), matDarkSteel);
   lug.position.set(0, 0.36, -1.06);
   gFrame.add(lug);
 
-  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 0.22, 16), matOrange);
+  const shackle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.018, 10, 20, Math.PI * 1.4), matAlu6061);
+  shackle.rotation.x = Math.PI / 2;
+  shackle.rotation.z = -Math.PI * 0.2;
+  shackle.position.set(-0.22, 0.36, -1.16);
+  gFrame.add(shackle);
+
+  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.088, 0.22, 16), matOrange);
   boot.rotation.x = Math.PI / 2;
-  boot.position.set(0, 0.36, -1.24);
+  boot.position.set(0.04, 0.36, -1.24);
   gFrame.add(boot);
 
+  // 48V umbilical tether
   const curve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0, 0.36, -1.34),
-    new THREE.Vector3(0, 0.28, -1.78),
+    new THREE.Vector3(0.04, 0.36, -1.34),
+    new THREE.Vector3(0.04, 0.28, -1.78),
     new THREE.Vector3(0.24, 0.14, -2.28),
     new THREE.Vector3(0.55, 0.05, -2.75)
   ]);
-  const tether = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.04, 10, false), matRubber);
+  const tether = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.036, 10, false), matRubber);
   tether.castShadow = true;
   gFrame.add(tether);
+
+  // Thin stainless steel fall-arrest wire parallel to tether
+  const wireCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.22, 0.36, -1.22),
+    new THREE.Vector3(-0.26, 0.25, -1.75),
+    new THREE.Vector3(-0.14, 0.12, -2.28),
+    new THREE.Vector3(-0.08, 0.04, -2.75)
+  ]);
+  const wire = new THREE.Mesh(new THREE.TubeGeometry(wireCurve, 18, 0.011, 6, false), matSteelCheek);
+  gFrame.add(wire);
 }
 
-// 2. 2WD Rear Differential Drive + Passive Front Articulating Rocker Axle
+// 2. Flux-Shunted Axial N52 Magnetic Wheels + Self-Locking Worm-Gear 2WD + Front Rocker
 const gWheels = makeGroup('wheels', [0, -0.1, 0]);
 const wheelMeshes = [];
 const rockerGroup = new THREE.Group();
 rockerGroup.position.set(0, 0.30, 0.74);
 gWheels.add(rockerGroup);
 
-function buildWheel(wx, wy, wz, isDrive) {
+function buildFluxShuntedWheel(wx, wy, wz, isDrive) {
   const wg = new THREE.Group();
   wg.position.set(wx, wy, wz);
 
-  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 28), matRubber);
+  // Grooved black nitrile grip sleeve
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 32), matRubber);
   tire.rotation.z = Math.PI / 2;
   tire.castShadow = true;
   wg.add(tire);
 
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.24, 24), matAlu6061);
-  hub.rotation.z = Math.PI / 2;
-  wg.add(hub);
+  // Solid axial N52 neodymium magnet core disc (patent-safe COTS geometry)
+  const magDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.09, 24), matCopper);
+  magDisc.rotation.z = Math.PI / 2;
+  wg.add(magDisc);
 
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.26, 16), isDrive ? matOrange : matTeal);
+  // Twin steel flux-shunt cheek plates flanking the magnet disc
+  for (const cx of [-0.075, 0.075]) {
+    const cheek = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.055, 28), matSteelCheek);
+    cheek.rotation.z = Math.PI / 2;
+    cheek.position.x = cx;
+    wg.add(cheek);
+  }
+
+  // Colored anodized center hub cap (orange = powered 2WD, teal = rocker idler)
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.255, 16), isDrive ? matOrange : matTeal);
   cap.rotation.z = Math.PI / 2;
   wg.add(cap);
 
@@ -210,37 +344,43 @@ function buildWheel(wx, wy, wz, isDrive) {
   return wg;
 }
 
-// Rear 2WD powered wheels + 2x 24V planetary geared motors with encoders
+// Rear 2WD powered wheels + self-locking right-angle worm-gearboxes
 for (const sx of [-1, 1]) {
-  gWheels.add(buildWheel(sx * 1.02, 0.32, -0.74, true));
+  gWheels.add(buildFluxShuntedWheel(sx * 1.02, 0.32, -0.74, true));
 
-  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.34, 16), matDarkSteel);
-  motor.rotation.z = Math.PI / 2;
-  motor.position.set(sx * 0.56, 0.27, -0.74);
+  // Right-angle worm gearbox block (holds position on power loss!)
+  const gbox = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.16, 0.18), matDarkSteel);
+  gbox.position.set(sx * 0.72, 0.30, -0.74);
+  gbox.castShadow = true;
+  gWheels.add(gbox);
+
+  // Motor barrel perpendicular (along Z)
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.28, 16), matSteelCheek);
+  motor.rotation.x = Math.PI / 2;
+  motor.position.set(sx * 0.56, 0.27, -0.60);
   gWheels.add(motor);
 
-  const enc = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.075, 12), matCopper);
-  enc.rotation.z = Math.PI / 2;
-  enc.position.set(sx * 0.36, 0.27, -0.74);
+  const enc = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.065, 12), matCopper);
+  enc.rotation.x = Math.PI / 2;
+  enc.position.set(sx * 0.56, 0.27, -0.44);
   gWheels.add(enc);
 }
 
-// Front passive articulating rocker beam + center stainless pivot pin + 2 idler wheels
+// Front passive articulating rocker beam + stainless center pivot pin
 {
   const beam = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.09, 0.14), matDarkSteel);
   beam.castShadow = true;
   rockerGroup.add(beam);
 
-  const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 16), matCopper);
+  const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 16), matAlu6061);
   pivotPin.rotation.x = Math.PI / 2;
-  pivotPin.position.set(0, 0, 0);
   rockerGroup.add(pivotPin);
 
-  rockerGroup.add(buildWheel(-1.02, 0.02, 0, false));
-  rockerGroup.add(buildWheel( 1.02, 0.02, 0, false));
+  rockerGroup.add(buildFluxShuntedWheel(-1.02, 0.02, 0, false));
+  rockerGroup.add(buildFluxShuntedWheel( 1.02, 0.02, 0, false));
 }
 
-// 3. Single Compact IP65 Electronics Box (RPi 5 + Cytron MDD10A + BNO085 — NO Battery)
+// 3. IP65 Clear-Lid Electronics Box (RPi 5 + Cytron MDD10A + 48V→24V/5V Buck + BNO085)
 const gElectronics = makeGroup('electronics', [0, 1.08, -0.08]);
 {
   const boxBase = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.055, 0.92), matDarkSteel);
@@ -251,7 +391,6 @@ const gElectronics = makeGroup('electronics', [0, 1.08, -0.08]);
   boxLid.position.set(0, 0.55, -0.18);
   gElectronics.add(boxLid);
 
-  // Raspberry Pi 5 SBC + aluminum active cooler
   const pi = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.32), matPCB);
   pi.position.set(-0.18, 0.465, -0.22);
   gElectronics.add(pi);
@@ -260,19 +399,17 @@ const gElectronics = makeGroup('electronics', [0, 1.08, -0.08]);
   cooler.position.set(-0.20, 0.515, -0.22);
   gElectronics.add(cooler);
 
-  // Single Cytron MDD10A dual-channel motor driver
   const mdd10a = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.40), matDarkSteel);
   mdd10a.position.set(0.22, 0.475, -0.18);
   gElectronics.add(mdd10a);
 
-  // BNO085 9-Axis IMU breakout
   const imu = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.14), matTeal);
   imu.position.set(-0.16, 0.465, 0.08);
   gElectronics.add(imu);
 
-  // 24V -> 5V buck converter status strip
-  const buck = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.04, 0.12), matCopper);
-  buck.position.set(0.22, 0.47, 0.12);
+  // 48V -> 24V/5V industrial buck converter
+  const buck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.05, 0.14), matCopper);
+  buck.position.set(0.22, 0.475, 0.12);
   gElectronics.add(buck);
 }
 
@@ -289,7 +426,7 @@ const gPump = makeGroup('pump', [-0.6, 0.42, 0.32]);
   gPump.add(pump);
 }
 
-// 5. Hardened 2-Bolt Aluminum Dovetail Clamp + Waterproof IP67 GX16 Aviation Connector
+// 5. Hardened 2-Bolt Aluminum Dovetail Clamp + IP67 GX16 Aviation Connector
 const gRail = makeGroup('rail', [0, 0.14, 0.68]);
 {
   const dovetail = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.11, 0.18), matTeal);
@@ -297,14 +434,12 @@ const gRail = makeGroup('rail', [0, 0.14, 0.68]);
   dovetail.castShadow = true;
   gRail.add(dovetail);
 
-  // 2 captive hex clamp bolts
   for (const bx of [-0.42, 0.42]) {
     const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 6), matAlu6061);
     bolt.position.set(bx, 0.43, 1.06);
     gRail.add(bolt);
   }
 
-  // Threaded IP67 GX16 aviation connector (replaces fragile pogo pins)
   const gx16 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16), matAlu6061);
   gx16.rotation.x = Math.PI / 2;
   gx16.position.set(0, 0.42, 1.08);
@@ -365,7 +500,7 @@ podRVI.visible = false;
   }
 }
 
-// Pod C: MFL Weld Inspection Pod (Optional Add-on)
+// Pod C: MFL Weld Inspection Pod
 const podMFL = new THREE.Group();
 podMFL.visible = false;
 {
@@ -388,7 +523,7 @@ gPayloadMount.add(podUT, podRVI, podMFL);
 const pods = { ut: podUT, rvi: podRVI, mfl: podMFL };
 
 // Crisp CAD Edge Outlines + Blueprint Swap Support
-const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.32 });
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.30 });
 const bpMat = new THREE.MeshBasicMaterial({ color: 0x0c2d57, transparent: true, opacity: 0.55, depthWrite: false });
 const origMats = new Map();
 robot.traverse((obj) => {
@@ -406,6 +541,9 @@ let isExploded = false;
 let isUnderside = false;
 let isBlueprint = false;
 let isScanning = false;
+let isWallMode = false;
+let isRenderView = false;
+let scanProgress = 0;
 
 function showNotice(msg) {
   const el = document.getElementById('notice');
@@ -464,6 +602,28 @@ document.getElementById('explode').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-pressed', String(isExploded));
 });
 
+document.getElementById('wall-mode').addEventListener('click', (e) => {
+  isWallMode = !isWallMode;
+  e.currentTarget.setAttribute('aria-pressed', String(isWallMode));
+  if (isWallMode) {
+    steelPlate.visible = true;
+    shadowFloor.visible = false;
+    flyTo([4.1, 1.4, 3.8], [0, 0.25, 0.2]);
+    showNotice('90° Vertical Hull Mode · Worm-gear hold + rocker');
+  } else {
+    steelPlate.visible = isScanning && !isUnderside;
+    shadowFloor.visible = !isBlueprint && !isUnderside;
+    flyTo([4.0, 2.35, 4.15], [0, 0.34, 0.12]);
+  }
+});
+
+const renderWrap = document.getElementById('hero-render-wrap');
+document.getElementById('render-toggle').addEventListener('click', (e) => {
+  isRenderView = !isRenderView;
+  e.currentTarget.setAttribute('aria-pressed', String(isRenderView));
+  if (renderWrap) renderWrap.hidden = !isRenderView;
+});
+
 document.getElementById('turn').addEventListener('click', (e) => {
   isUnderside = !isUnderside;
   e.currentTarget.setAttribute('aria-pressed', String(isUnderside));
@@ -471,11 +631,11 @@ document.getElementById('turn').addEventListener('click', (e) => {
     shadowFloor.visible = false;
     steelPlate.visible = false;
     flyTo([2.4, -2.3, 3.0], [0, 0.2, 0.3]);
-    showNotice('Underside · 2WD rear motors & front rocker pivot');
+    showNotice('Underside · Flux-shunted N52 wheels & worm-gear 2WD');
   } else {
-    shadowFloor.visible = !isBlueprint;
-    steelPlate.visible = isScanning;
-    flyTo([4.0, 2.4, 4.2], [0, 0.34, 0.12]);
+    shadowFloor.visible = !isBlueprint && !isWallMode;
+    steelPlate.visible = isScanning || isWallMode;
+    flyTo([4.0, 2.35, 4.15], [0, 0.34, 0.12]);
   }
 });
 
@@ -483,7 +643,7 @@ document.getElementById('play').addEventListener('click', (e) => {
   isScanning = !isScanning;
   e.currentTarget.setAttribute('aria-pressed', String(isScanning));
   e.currentTarget.querySelector('span').textContent = isScanning ? 'Pause inspection' : 'Play inspection';
-  steelPlate.visible = isScanning && !isUnderside;
+  steelPlate.visible = (isScanning || isWallMode) && !isUnderside;
 });
 
 document.getElementById('blueprint').addEventListener('click', (e) => {
@@ -498,8 +658,8 @@ document.getElementById('blueprint').addEventListener('click', (e) => {
   } else {
     origMats.forEach((orig, m) => { m.material = orig; });
     edgeMat.color.setHex(0x0f172a);
-    edgeMat.opacity = 0.32;
-    shadowFloor.visible = !isUnderside;
+    edgeMat.opacity = 0.30;
+    shadowFloor.visible = !isUnderside && !isWallMode;
   }
 });
 
@@ -512,11 +672,13 @@ document.getElementById('minus').addEventListener('click', () => {
 function resetView() {
   isUnderside = false;
   isExploded = false;
+  isWallMode = false;
   document.getElementById('turn').setAttribute('aria-pressed', 'false');
   document.getElementById('explode').setAttribute('aria-pressed', 'false');
+  document.getElementById('wall-mode').setAttribute('aria-pressed', 'false');
   shadowFloor.visible = !isBlueprint;
   steelPlate.visible = isScanning;
-  flyTo([4.0, 2.4, 4.2], [0, 0.34, 0.12]);
+  flyTo([4.0, 2.35, 4.15], [0, 0.34, 0.12]);
 }
 document.getElementById('home').addEventListener('click', resetView);
 document.getElementById('brand-reset').addEventListener('click', (e) => { e.preventDefault(); resetView(); });
@@ -524,7 +686,7 @@ document.getElementById('brand-reset').addEventListener('click', (e) => { e.prev
 document.getElementById('share').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(window.location.href);
-    showNotice('COTS prototype link copied');
+    showNotice('COTS v2 prototype link copied');
   } catch {
     showNotice('Copy the URL from your address bar');
   }
@@ -559,22 +721,28 @@ function animate() {
     if (camAnim.t >= 1) camAnim = null;
   }
 
+  // Smooth tilt into 90° vertical wall-climbing posture
+  const targetTilt = isWallMode ? -Math.PI / 2 : 0;
+  simWorld.rotation.x = THREE.MathUtils.lerp(simWorld.rotation.x, targetTilt, dt * 4.5);
+
   Object.values(groups).forEach((g) => {
     const off = isExploded ? g.userData.explode : [0, 0, 0];
     g.position.lerp(new THREE.Vector3(...off), dt * 6);
   });
 
-  // Animate front payload rail slide-in on hot-swap
+  // Animate front payload slide-in on hot-swap
   swapAnim = Math.max(0, swapAnim - dt * 2.8);
   const baseZ = isExploded ? 1.18 : 0;
   const baseY = isExploded ? 0.14 : 0;
   gPayloadMount.position.lerp(new THREE.Vector3(0, baseY, baseZ + Math.sin(swapAnim * Math.PI * 0.5) * 0.85), dt * 10);
 
-  // Subtle articulating rocker motion over simulated weld caps during playback
   if (isScanning) {
+    scanProgress = (scanProgress + dt * 0.14) % 1;
+    drawWeatheredHull(scanProgress);
+    hullTex.needsUpdate = true;
     wheelMeshes.forEach((w) => { w.rotation.x += dt * 2.2; });
     robot.position.z = Math.sin(t * 0.8) * 0.55;
-    rockerGroup.rotation.z = Math.sin(t * 1.9) * 0.07;
+    rockerGroup.rotation.z = Math.sin(t * 1.9) * 0.08;
   } else {
     robot.position.z = THREE.MathUtils.lerp(robot.position.z, 0, dt * 4);
     rockerGroup.rotation.z = THREE.MathUtils.lerp(rockerGroup.rotation.z, 0, dt * 4);

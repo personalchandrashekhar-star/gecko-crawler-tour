@@ -41,7 +41,7 @@
     <div class="intro">
       <div class="eyebrow"><i></i>Interactive 3D design study</div>
       <h1>TOKA 4 Magnetic Crawler</h1>
-      <p>Benchmarking Gecko Robotics' TOKA 4 to build a rugged, simplified Indian NDT crawler (₹39.5k COTS v1) for ship hulls, tanks, and boilers.</p>
+      <p>Benchmarking Gecko Robotics' TOKA 4 to build a patent-safe, simplified Indian NDT crawler (₹41.5k COTS v2) for ship hulls, tanks, and boilers.</p>
     </div>
 
     <div id="volume">
@@ -117,6 +117,9 @@
       </div>
     </div>
     <div id="brief" hidden>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;background:#0b111a;">
+        <img src="assets/toka4-hero.jpg" alt="Photorealistic TOKA 4 style magnetic wall-climbing inspection crawler on a vertical steel tank" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;">
+      </div>
       <div class="brief-card mission">
         <div style="display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.35);padding:2px 7px;border-radius:999px;margin-bottom:8px;">Working draft · inputs from Varun &amp; agent welcome</div>
         <div class="brief-kicker">Why we're building this</div>
@@ -143,10 +146,10 @@
           </thead>
           <tbody>
             <tr><td>Envelope</td><td>32" × 20" × 6"</td><td>6061 Unibody + Rocker</td></tr>
-            <tr><td>Drive</td><td>4WD Magnetic</td><td>2WD Rear + Rocker Idler</td></tr>
-            <tr><td>Power</td><td>Tethered DC</td><td>Tethered 24V 10A PSU</td></tr>
+            <tr><td>Drive</td><td>4WD Magnetic</td><td>Worm-Gear 2WD + Rocker</td></tr>
+            <tr><td>Power</td><td>Tethered DC</td><td>48V Tether + Buck</td></tr>
             <tr><td>Payload</td><td>32-ch AUT bar</td><td>GX16 UT / RVI / MFL</td></tr>
-            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹39,500</strong> build</td></tr>
+            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹41,500</strong> build</td></tr>
             <tr><td>Codes</td><td>API 653 / ASME V</td><td>+ IRS / UR Z / MIP</td></tr>
           </tbody>
         </table>
@@ -166,19 +169,19 @@
 
       <div class="brief-card">
         <div class="bom-head">
-          <div class="brief-kicker" style="margin:0;">Indian COTS BOM (9 items)</div>
-          <strong class="bom-total">₹39,500</strong>
+          <div class="brief-kicker" style="margin:0;">Indian COTS v2 BOM (9 items)</div>
+          <strong class="bom-total">₹41,500</strong>
         </div>
         <table class="bom-mini" aria-label="Itemized Indian COTS Bill of Materials">
           <tbody>
-            <tr><td>5 mm 6061-T6 Aluminum Unibody Plate<small>Local laser/waterjet fab / IndiaMART</small></td><td class="num">₹1,600</td></tr>
-            <tr><td>4× N52 Neodymium Magnetic Wheels<small>IndiaMART · 2 drive + 2 rocker idler</small></td><td class="num">₹8,800</td></tr>
-            <tr><td>2× 24V Planetary Motors w/ Encoders<small>Robu.in / Evelta · rear 2WD drive</small></td><td class="num">₹4,800</td></tr>
+            <tr><td>5 mm 6061-T6 Unibody Plate + Lug<small>Local laser/waterjet fab / IndiaMART</small></td><td class="num">₹1,700</td></tr>
+            <tr><td>4× Flux-Shunted Axial N52 Wheels<small>IndiaMART · steel cheeks + nitrile sleeve</small></td><td class="num">₹9,000</td></tr>
+            <tr><td>2× 24V Worm-Gear Motors w/ Encoders<small>Robu.in / Evelta · power-loss brake hold</small></td><td class="num">₹5,400</td></tr>
             <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · single SBC</small></td><td class="num">₹6,800</td></tr>
-            <tr><td>Cytron MDD10A + Buck + BNO085 IMU<small>Robu.in / Evelta · no ESP32 bridge</small></td><td class="num">₹3,400</td></tr>
-            <tr><td>24V 10A Mean Well PSU + 20 m Tether<small>SP Road · power + Cat6 + water tube</small></td><td class="num">₹3,600</td></tr>
+            <tr><td>Cytron MDD10A + 48V Buck + BNO085<small>Robu.in / Evelta · no ESP32 bridge</small></td><td class="num">₹3,800</td></tr>
+            <tr><td>48V 6A Mean Well PSU + 30 m Tether<small>SP Road · low-loss + arrest wire</small></td><td class="num">₹4,300</td></tr>
             <tr><td>12V Peristaltic Pump + GX16 + IP65 Box<small>Robu.in / Lamington Road</small></td><td class="num">₹2,200</td></tr>
-            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor · gimbal</small></td><td class="num">₹6,500</td></tr>
+            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor · ASME Sec V</small></td><td class="num">₹6,500</td></tr>
             <tr><td>Pod B: 1080p Wide-Angle Cam + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹1,800</td></tr>
           </tbody>
         </table>

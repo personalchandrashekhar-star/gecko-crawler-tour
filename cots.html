@@ -134,6 +134,17 @@
       margin-bottom: 6px;
     }
 
+    #hero-render-wrap {
+      position: absolute;
+      inset: 0;
+      background: #0b111a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9;
+    }
+    #hero-render-wrap[hidden] { display: none !important; }
+
     @media (max-width: 900px) {
       #payload-bar { bottom: 10px; max-width: calc(100% - 16px); overflow-x: auto; }
     }
@@ -171,13 +182,18 @@
 <main>
   <section id="stage" aria-label="3D COTS crawler explorer">
     <div class="intro">
-      <div class="eyebrow"><i></i>6061 Unibody · 2WD Rocker · Tethered 24V · IP67 GX16</div>
+      <div class="eyebrow"><i></i>COTS v2 · Patent-Safe · 48V Tether · Worm-Gear 2WD</div>
       <h1>Indian COTS NDT Crawler</h1>
-      <p>First-principles ₹39.5k prototype: deleted extrusions, front motors, battery, ESP32, and pogo pins so every remaining part is rugged and field-serviceable.</p>
+      <p>Real-to-sim remake: brushed 6061 unibody, flux-shunted axial N52 wheels, self-locking worm gears, 48V tether, fall-arrest shackle, and IP67 GX16 payload bay.</p>
     </div>
 
     <div id="volume">
-      <canvas tabindex="0" id="view" aria-label="3D model of Indian COTS magnetic crawler prototype. Drag to rotate, scroll to zoom, swap payloads below."></canvas>
+      <canvas tabindex="0" id="view" aria-label="3D model of Indian COTS v2 magnetic crawler prototype. Drag to rotate, scroll to zoom, swap payloads below."></canvas>
+
+      <div id="hero-render-wrap" hidden>
+        <img id="hero-render" src="assets/cots-hero.jpg" alt="Photorealistic COTS v2 magnetic wall-climbing NDT crawler on a weathered steel ship hull" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div style="position:absolute;left:18px;bottom:68px;background:rgba(15,23,42,0.82);color:#f8fafc;border:1px solid rgba(255,255,255,0.16);padding:7px 13px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:0.04em;backdrop-filter:blur(8px);">Real-to-Sim Photorealistic Concept · COTS v2 Unibody</div>
+      </div>
 
       <div id="payload-bar" role="group" aria-label="Quick-swap payload bay">
         <span class="pb-label">Payload</span>
@@ -204,6 +220,14 @@
           <svg viewBox="0 0 24 24"><path d="m12 2 8 4-8 4-8-4ZM4 10l6 3v8l-6-3ZM20 10l-6 3v8l6-3Z"/></svg>
           <span>Explode</span>
         </button>
+        <button id="wall-mode" title="Tilt crawler onto 90° vertical steel hull" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M5 3v18M11 8h8v8h-8zM8 12h3"/></svg>
+          <span>Vertical Wall</span>
+        </button>
+        <button id="render-toggle" title="Toggle photorealistic concept render" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/></svg>
+          <span>Photoreal Render</span>
+        </button>
       </div>
       <div class="hint">Hot-swap front dovetail payloads · Drag to rotate · Scroll to zoom</div>
     </div>
@@ -218,10 +242,10 @@
     <div id="bom-pane" style="flex:1;overflow-y:auto;padding:12px;">
       <div class="bom-summary">
         <div>
-          <div class="k">First-Principles V1</div>
-          <div style="font-size:11px;color:#cbd5e1;">9 COTS line items · Local India</div>
+          <div class="k">Patent-Safe COTS v2</div>
+          <div style="font-size:11px;color:#cbd5e1;">9 COTS line items · 48V + Worm 2WD</div>
         </div>
-        <div class="v">₹39,500</div>
+        <div class="v">₹41,500</div>
       </div>
       <table class="bom-table" aria-label="Indian COTS Bill of Materials">
         <thead>
@@ -236,9 +260,9 @@
 
     <div id="std-pane" hidden style="flex:1;overflow-y:auto;padding:12px;">
       <div class="std-card">
-        <span class="std-badge">First Principles · Delete &amp; Harden</span>
-        <h4>Deleted for Robustness (5 Cuts)</h4>
-        <p><strong>1. Extrusions →</strong> Single 5 mm 6061-T6 unibody plate (no loose brackets).<br><strong>2. Front 2 motors →</strong> Passive rocker axle over weld caps.<br><strong>3. Onboard battery →</strong> Ground 24V 10A PSU via tether.<br><strong>4. ESP32 bridge →</strong> Single RPi 5 + Cytron MDD10A.<br><strong>5. Pogo pins →</strong> 2-bolt dovetail + IP67 GX16 plug.</p>
+        <span class="std-badge">Patent-Safe FTO &amp; 48V Upgrade</span>
+        <h4>Why COTS v2 Stays Clear &amp; Safe</h4>
+        <p><strong>1. Flux-Shunted Axial N52 Wheels →</strong> Avoids Gecko staggered-ring (<code>WO2018102112A1</code>) &amp; elastomer-embedded claims (<code>WO2020185719A2</code>).<br><strong>2. Self-Locking Worm-Gear 2WD →</strong> Holds position on vertical steel during power loss.<br><strong>3. 48V Tether + Shackle →</strong> Low voltage drop over 30 m hulls + secondary fall-arrest wire.</p>
       </div>
       <div class="std-card">
         <span class="std-badge">Nexxis-Style Modularity</span>
