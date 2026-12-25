@@ -8,36 +8,15 @@ const backendLabel = document.getElementById('backend-label');
 const statsEl = document.getElementById('stats');
 const loadingEl = document.getElementById('loading');
 
-async function createRenderer() {
-  if ('gpu' in navigator) {
-    try {
-      const adapter = await navigator.gpu.requestAdapter();
-      if (adapter) {
-        const wg = await import('three/webgpu');
-        const r = new wg.WebGPURenderer({ antialias: true });
-        await r.init();
-        r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        r.toneMapping = THREE.ACESFilmicToneMapping;
-        r.toneMappingExposure = 1.15;
-        return { r, isWebGPU: true, name: 'WEBGPU' };
-      }
-    } catch (err) {
-      console.warn('WebGPU fallback to WebGL2:', err);
-    }
-  }
-  const r = new THREE.WebGLRenderer({ antialias: true });
-  r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.12;
-  r.localClippingEnabled = true;
-  return { r, isWebGPU: false, name: 'WEBGL2' };
-}
-
-const { r: renderer, isWebGPU, name: gpuName } = await createRenderer();
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setClearColor(0x000000, 1);
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.14;
+renderer.localClippingEnabled = true;
 viewport.appendChild(renderer.domElement);
-backendLabel && (backendLabel.textContent = `// REV 5 · ${gpuName}`);
+if (backendLabel) backendLabel.textContent = '// REV 5 · WEBGL2';
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -54,7 +33,6 @@ controls.autoRotate = true;
 controls.autoRotateSpeed = 0.45;
 renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
-// Environment & lighting for Solid PBR mode
 try {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -71,31 +49,21 @@ const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
 rimLight.position.set(-420, 240, -380);
 scene.add(rimLight);
 
-// Subtle pitch-black technical floor crosshair lines (Phonon aesthetic)
 const floorGrid = new THREE.GridHelper(680, 34, 0x262626, 0x141414);
 scene.add(floorGrid);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
 
-// Phonon AI hidden-line occlusion material (matte pure black + razor-sharp white feature edges)
-const matWireOcc = new THREE.MeshBasicMaterial({
-  color: 0x030303,
-  polygonOffset: true,
-  polygonOffsetFactor: 1,
-  polygonOffsetUnits: 1
-});
-const matWireEdge = new THREE.LineBasicMaterial({
+// Instant GPU-native white wireframe material (zero main-thread EdgesGeometry stall!)
+const matWire = new THREE.MeshBasicMaterial({
   color: 0xffffff,
+  wireframe: true,
   transparent: true,
-  opacity: 0.90
+  opacity: 0.62,
+  clippingPlanes: [clipPlane]
 });
-
-if (!isWebGPU) {
-  matWireOcc.clippingPlanes = [clipPlane];
-}
 
 const allMeshes = [];
-const allEdges = [];
 const solidMats = new Map();
 const modelCenter = new THREE.Vector3(0, 46, 0);
 
@@ -113,7 +81,6 @@ loader.load(
       const idx = child.geometry.index;
       tris += idx ? idx.count / 3 : (child.geometry.attributes.position?.count || 0) / 3;
 
-      // Build tuned PBR material for "Solid" mode
       const mat = child.material.clone();
       const n = (child.name || child.parent?.name || '').toLowerCase();
       if (n.includes('clear') || mat.opacity < 0.85) {
@@ -138,23 +105,15 @@ loader.load(
         mat.roughness = 0.36;
         mat.metalness = 0.28;
       }
-      if (!isWebGPU) {
-        mat.clippingPlanes = [clipPlane];
-        mat.side = THREE.DoubleSide;
-      }
+      mat.clippingPlanes = [clipPlane];
+      mat.side = THREE.DoubleSide;
       solidMats.set(child, mat);
 
-      // Default to Phonon AI pitch-black + white wireframe presentation mode
-      child.material = matWireOcc;
+      // Default to instant GPU-native pitch-black + white wireframe presentation
+      child.material = matWire;
       allMeshes.push(child);
-
-      const edges = new THREE.EdgesGeometry(child.geometry, 24);
-      const line = new THREE.LineSegments(edges, matWireEdge);
-      child.add(line);
-      allEdges.push(line);
     });
 
-    // Restore OpenCASCADE meters back to exact CAD millimeters
     model.scale.setScalar(1000);
     model.updateMatrixWorld(true);
     scene.add(model);
@@ -181,16 +140,22 @@ loader.load(
       m.userData.explodeDir = dir.normalize().multiplyScalar(0.14);
     });
 
-    if (statsEl) statsEl.textContent = `REV 5 // ${solids} SOLIDS // ${Math.round(tris).toLocaleString()} TRIS // 380×310×115 MM`;
+    if (statsEl) statsEl.textContent = `REV 5 // ${solids} SOLIDS // ${Math.round(tris).toLocaleString()} TRIS`;
     loadingEl.hidden = true;
   },
-  undefined,
+  (xhr) => {
+    if (xhr && xhr.total > 0) {
+      const pct = Math.min(100, Math.round((xhr.loaded / xhr.total) * 100));
+      loadingEl.textContent = `LOADING ${pct}%`;
+    } else if (xhr) {
+      loadingEl.textContent = `LOADING ${(xhr.loaded / 1048576).toFixed(1)} MB`;
+    }
+  },
   (err) => {
     loadingEl.textContent = `LOAD ERROR: ${err.message || err}`;
   }
 );
 
-// Minimalist mode toggles (Wireframe / Solid / Render)
 const modeBtns = document.querySelectorAll('#modes button[data-mode]');
 const renderOverlay = document.getElementById('render-overlay');
 
@@ -200,16 +165,13 @@ modeBtns.forEach((btn) => {
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     renderOverlay.hidden = mode !== 'render';
     if (mode === 'wire') {
-      allMeshes.forEach((m) => { m.material = matWireOcc; });
-      allEdges.forEach((l) => { l.visible = true; });
+      allMeshes.forEach((m) => { m.material = matWire; });
     } else if (mode === 'solid') {
       allMeshes.forEach((m) => { m.material = solidMats.get(m); });
-      allEdges.forEach((l) => { l.visible = false; });
     }
   });
 });
 
-// Slide-over drawer
 const drawer = document.getElementById('drawer');
 const drawerBtn = document.getElementById('drawer-btn');
 function setDrawer(open) {
@@ -220,7 +182,6 @@ drawerBtn.addEventListener('click', () => setDrawer(drawer.hidden));
 document.getElementById('drawer-close').addEventListener('click', () => setDrawer(false));
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) setDrawer(false); });
 
-// Explode slider
 const expSlider = document.getElementById('exp-slider');
 const expVal = document.getElementById('exp-val');
 expSlider.addEventListener('input', () => {
@@ -233,7 +194,6 @@ expSlider.addEventListener('input', () => {
   });
 });
 
-// Section cut slider
 const clipSlider = document.getElementById('clip-slider');
 const clipVal = document.getElementById('clip-val');
 clipSlider.addEventListener('input', () => {
@@ -253,8 +213,7 @@ window.addEventListener('resize', () => {
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 });
 
-function animate() {
+renderer.setAnimationLoop(() => {
   controls.update();
   renderer.render(scene, camera);
-}
-renderer.setAnimationLoop(animate);
+});

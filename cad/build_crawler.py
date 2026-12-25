@@ -568,7 +568,7 @@ def main() -> None:
     export_step(assembly, str(step_asm))
 
     glb_path = ASSETS_DIR / "cots_v2_cad.glb"
-    export_gltf(assembly, str(glb_path), binary=True)
+    export_gltf(assembly, str(glb_path), binary=True, linear_deflection=0.8, angular_deflection=0.45)
 
     threemf_path = CAD_DIR / "cots_v3_petg_parts.3mf"
     mesher = Mesher()
