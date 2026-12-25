@@ -28,7 +28,7 @@
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
       <span>2D Sheet</span>
     </button>
-    <a href="cots.html" title="Open Indian COTS Modular Prototype v1" style="text-decoration:none;color:#0f766e;border:1px solid #99f6e4;background:#f0fdfa;border-radius:10px;padding:7px 11px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;">COTS India v1</a>
+    <a class="header-pill" href="cots.html" title="Open Indian COTS Modular Prototype v1">COTS India v1 →</a>
     <button id="share" aria-label="Share this view">
       <svg viewBox="0 0 24 24"><path d="M8 10l8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4.5" r="3"/><circle cx="18" cy="19.5" r="3"/></svg>
       <span>Share</span>
@@ -41,7 +41,7 @@
     <div class="intro">
       <div class="eyebrow"><i></i>Interactive 3D design study</div>
       <h1>TOKA 4 Magnetic Crawler</h1>
-      <p>A wall-climbing inspection robot using 32 ultrasonic transducers for Rapid Ultrasonic Gridding (RUG) of steel boilers, tanks, and hulls.</p>
+      <p>Benchmarking Gecko Robotics' TOKA 4 to build an indigenous, modular-payload Indian NDT crawler (₹55.5k COTS v1) for ship hulls, tanks, and boilers.</p>
     </div>
 
     <div id="volume">
@@ -99,6 +99,7 @@
     <nav aria-label="Explorer mode">
       <button id="parts-tab" aria-pressed="true">Parts guide</button>
       <button id="tour-tab" aria-pressed="false">How it works</button>
+      <button id="brief-tab" aria-pressed="false">Why &amp; BOM</button>
     </nav>
     <div id="parts">
       <div id="list"></div>
@@ -114,6 +115,67 @@
         <button id="tour-prev">Previous</button>
         <button id="tour-next" class="primary">Next step</button>
       </div>
+    </div>
+    <div id="brief" hidden>
+      <div class="brief-card mission">
+        <div class="brief-kicker">Why we're building this</div>
+        <h3>Replace scaffolding &amp; diver risk with modular wall-climbing NDT</h3>
+        <p>Manual hull, tank, and boiler spot checks require dry-docking, rope access, or divers—slow, hazardous, and sparse. Our goal is a low-profile magnetic crawler with a Nexxis-style quick-swap dovetail bay so one ₹55.5k carrier runs UT thickness, RVI camera, and MFL weld payloads.</p>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-kicker">Benchmark vs. Our Prototype</div>
+        <table class="cmp-table" aria-label="Gecko TOKA 4 versus India COTS v1 comparison">
+          <thead>
+            <tr><th>Metric</th><th>TOKA 4 Ref</th><th>India COTS v1</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Envelope</td><td>32" × 20" × 6"</td><td>2020/2040 T-slot</td></tr>
+            <tr><td>Payload</td><td>32-ch AUT bar</td><td>Swap UT / RVI / MFL</td></tr>
+            <tr><td>Compute</td><td>Proprietary DAQ</td><td>RPi 5 + ESP32 + IMU</td></tr>
+            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹55,500</strong> build</td></tr>
+            <tr><td>Codes</td><td>API 653 / ASME V</td><td>+ IRS / UR Z / MIP</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-kicker">Indian Navy &amp; NDT Standards</div>
+        <div class="pill-row">
+          <span>iDEX / SPRINT</span>
+          <span>MIP</span>
+          <span>ISO 9712</span>
+          <span>ASME Sec V</span>
+          <span>API 653</span>
+          <span>IRS / IACS UR Z</span>
+        </div>
+      </div>
+
+      <div class="brief-card">
+        <div class="bom-head">
+          <div class="brief-kicker" style="margin:0;">Indian COTS BOM (12 items)</div>
+          <strong class="bom-total">₹55,500</strong>
+        </div>
+        <table class="bom-mini" aria-label="Itemized Indian COTS Bill of Materials">
+          <tbody>
+            <tr><td>2020/2040 T-Slot Extrusions &amp; L-Brackets<small>Robu.in / IndiaMART / local fab</small></td><td class="num">₹3,200</td></tr>
+            <tr><td>4× N52 Neodymium Magnetic Wheels<small>IndiaMART / magnet vendor · Ø60–75 mm</small></td><td class="num">₹8,800</td></tr>
+            <tr><td>4× 24V Planetary Motors w/ Encoders<small>Robu.in / Evelta · metal gearbox</small></td><td class="num">₹9,200</td></tr>
+            <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · ROS 2 host</small></td><td class="num">₹6,800</td></tr>
+            <tr><td>2× BTS7960 43A Drivers + 24V→5V Buck<small>Evelta / Robu.in</small></td><td class="num">₹1,650</td></tr>
+            <tr><td>BNO085 9-Axis IMU + ESP32 Bridge<small>Evelta / Robu.in</small></td><td class="num">₹2,650</td></tr>
+            <tr><td>24V 6000mAh Li-Ion Pack + XT60/XT30<small>Local battery builder / Robu.in</small></td><td class="num">₹5,500</td></tr>
+            <tr><td>12V Peristaltic Couplant Pump + Tank<small>Robu.in / Amazon.in · 4 mm tube</small></td><td class="num">₹1,400</td></tr>
+            <tr><td>Quick-Swap Dovetail Rail + PETG + Pogo<small>Local 3D print · XT30 / RS485</small></td><td class="num">₹1,800</td></tr>
+            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor</small></td><td class="num">₹9,500</td></tr>
+            <tr><td>Pod B: Dual 1080p USB Cams + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹2,800</td></tr>
+            <tr><td>20 m Braided Tether + IP54 Enclosure<small>SP Road / Lamington Road</small></td><td class="num">₹2,200</td></tr>
+          </tbody>
+        </table>
+        <p class="bom-foot">Optional Pod C (MFL Weld Array w/ Hall sensors &amp; yoke): +₹6,500–₹14,000.</p>
+      </div>
+
+      <a class="cta-cots" href="cots.html">Explore 3D COTS v1 &amp; Swap Payloads →</a>
     </div>
   </aside>
 </main>

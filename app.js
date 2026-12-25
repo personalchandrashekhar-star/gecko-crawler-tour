@@ -855,24 +855,33 @@ function setTourStep(idx) {
 // Tabs
 const partsTab = document.getElementById('parts-tab');
 const tourTab = document.getElementById('tour-tab');
+const briefTab = document.getElementById('brief-tab');
 const partsPane = document.getElementById('parts');
 const tourPane = document.getElementById('tour');
+const briefPane = document.getElementById('brief');
+
+function setActiveTab(name) {
+  partsTab.setAttribute('aria-pressed', String(name === 'parts'));
+  tourTab.setAttribute('aria-pressed', String(name === 'tour'));
+  briefTab.setAttribute('aria-pressed', String(name === 'brief'));
+  partsPane.hidden = name !== 'parts';
+  tourPane.hidden = name !== 'tour';
+  briefPane.hidden = name !== 'brief';
+  if (name !== 'tour') stepPillEl.hidden = true;
+}
 
 function openPartsTab() {
-  partsTab.setAttribute('aria-pressed', 'true');
-  tourTab.setAttribute('aria-pressed', 'false');
-  partsPane.hidden = false;
-  tourPane.hidden = true;
-  stepPillEl.hidden = true;
+  setActiveTab('parts');
 }
 
 partsTab.addEventListener('click', openPartsTab);
 tourTab.addEventListener('click', () => {
-  partsTab.setAttribute('aria-pressed', 'false');
-  tourTab.setAttribute('aria-pressed', 'true');
-  partsPane.hidden = true;
-  tourPane.hidden = false;
+  setActiveTab('tour');
   setTourStep(currentTour);
+});
+briefTab.addEventListener('click', () => {
+  setActiveTab('brief');
+  history.replaceState(null, '', '#brief');
 });
 
 document.getElementById('tour-prev').addEventListener('click', () => setTourStep(currentTour - 1));
@@ -995,16 +1004,15 @@ document.getElementById('share').addEventListener('click', async () => {
   }
 });
 
-// Deep-link support on load (#aut-bar or #tour-3)
+// Deep-link support on load (#aut-bar, #tour-3, or #brief)
 if (location.hash) {
   const h = location.hash.slice(1);
-  if (h.startsWith('tour-')) {
+  if (h === 'brief') {
+    setActiveTab('brief');
+  } else if (h.startsWith('tour-')) {
     const idx = parseInt(h.replace('tour-', ''), 10) - 1;
     if (!isNaN(idx)) {
-      partsTab.setAttribute('aria-pressed', 'false');
-      tourTab.setAttribute('aria-pressed', 'true');
-      partsPane.hidden = true;
-      tourPane.hidden = false;
+      setActiveTab('tour');
       setTourStep(idx);
     }
   } else if (PARTS.some((p) => p.id === h)) {
