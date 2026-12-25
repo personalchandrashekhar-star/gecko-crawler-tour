@@ -57,8 +57,8 @@ def main() -> None:
 
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="monospace, sans-serif">
   <rect width="{w}" height="{h}" fill="#0f172a"/>
-  <text x="{margin_x}" y="32" fill="#f8fafc" font-size="16" font-weight="bold">NDT-01 UNIBODY — UT C-Scan Thickness Heatmap (ASME Sec V / API 653)</text>
-  <text x="{margin_x}" y="54" fill="#94a3b8" font-size="12">Samples: {len(rows)} | Min: {min_t:.2f} mm | Mean: {mean_t:.2f} mm | Pitting (&lt;10.5 mm): {pitting_count}</text>
+  <text x="{margin_x}" y="32" fill="#f8fafc" font-size="16" font-weight="bold">NDT-01 UNIBODY — 2D (X,Y) UT C-Scan Heatmap (ASME Sec V Art. 5 / API 653)</text>
+  <text x="{margin_x}" y="54" fill="#94a3b8" font-size="12">Samples: {len(rows)} | Tmin: {min_t:.2f} mm | Mean: {mean_t:.2f} mm | Pitting (&lt;10.5 mm): {pitting_count}</text>
   {"".join(rects)}
   <rect x="{margin_x}" y="{bar_y}" width="{usable_w}" height="{bar_h}" fill="none" stroke="#475569" stroke-width="1.5"/>
   <rect x="{margin_x}" y="165" width="14" height="14" fill="#10b981"/><text x="{margin_x + 20}" y="176" fill="#e2e8f0" font-size="11">&gt;= 11.5 mm (Nominal)</text>

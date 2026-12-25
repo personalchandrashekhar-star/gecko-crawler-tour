@@ -86,13 +86,19 @@ class ClimbController:
         tau = max(-MAX_BOOST_NM, min(MAX_BOOST_NM, raw_tau))
 
         # Scale peristaltic couplant flow proportionally to linear climb speed
-        pump_pwm = max(0.0, min(1.0, abs(measured_mps) / TARGET_CLIMB_MPS)) if abs(target_mps) > 0.01 else 0.0
+        # Echo-gated PID boost: if backwall echo is weak, bump couplant PWM by +15%
+        base_pwm = max(0.0, min(1.0, abs(measured_mps) / TARGET_CLIMB_MPS)) if abs(target_mps) > 0.01 else 0.0
+        pump_pwm = min(1.0, base_pwm + 0.15) if (base_pwm > 0.0 and not getattr(self, "_echo_ok", True)) else base_pwm
         status = "WELD_BOOST" if abs(tau) > MAX_CONTINUOUS_NM else "CLIMB_OK"
         return {
             "torque_nm": round(tau, 3),
             "pump_pwm": round(pump_pwm, 3),
             "status": status,
         }
+
+    def set_echo_ok(self, echo_ok: bool) -> None:
+        """Update backwall UT echo status for echo-gated couplant control."""
+        self._echo_ok = echo_ok
 
 
 def run_dry_run(log_path: Path) -> None:

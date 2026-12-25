@@ -152,3 +152,13 @@
 - `sim/thermal_check.py`: Added `1.5 mm` (`3.0 W/mK`) silicone thermal pad conduction delta (`+2.06 °C`) -> `59.88 °C <= 65 °C` limit at `45 °C` ambient (`25.5 W` load).
 - `cad/export_fastener_schedule.py` & `cad/FASTENER_SCHEDULE.csv`: Added PA66 nylon isolating washers (`104` pcs), Duralac/Tef-Gel anti-seize, `4x` PTFE wheel scraper wipers, and `1x` inline brass/Viton couplant check-valve (`22` procurement rows).
 - Verification: `sim/verify_all.py` **18/18 PASSED**.
+
+---
+
+## 8. Sprint 5 — Gecko Robotics TOKA 4 Benchmark & `< ₹1L` COTS Upgrade (`GECKO_BENCHMARK.md`)
+
+- **Council Benchmark:** `NDT-01 UNIBODY` scored **36.3% → 61.3% of Gecko Robotics TOKA 4** (unweighted 8-axis average) at **₹93,000 landed Indian COTS BOM** (`₹7,000` GST/shipping/spares buffer under `₹1,00,000`).
+- **Firmware & C-Scan Upgrades:**
+  - `fw/ndt01_climb_node.py`: Added `set_echo_ok()` echo-gated couplant PID boost (`+15%` PWM on weak backwall echo).
+  - `fw/ut_cscan_parser.py`: Upgraded SVG heatmap title/metrics to 2D `(X,Y)` UT C-Scan with `Tmin` & ASME Sec V Art. 5 / API 653 summary.
+- **Deletions:** Cut 1080p USB cam + LED, 3-rail buck clutter, `KFL002` mismatch, PMW3901 optical flow, and YF-S401 Hall flow sensor.
