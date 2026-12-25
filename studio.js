@@ -1,38 +1,31 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const viewport = document.getElementById('viewport');
 const loadingEl = document.getElementById('loading');
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setClearColor(0x000000, 1);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setClearColor(0x06080c, 1);
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.24;
+renderer.toneMappingExposure = 1.08;
 renderer.localClippingEnabled = true;
 viewport.appendChild(renderer.domElement);
 
 function makeStudioBackdropTex() {
   const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
+  c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(256, 236, 24, 256, 256, 360);
-  g.addColorStop(0, '#182028');
-  g.addColorStop(0.55, '#0c1116');
-  g.addColorStop(1, '#040608');
+  const g = ctx.createRadialGradient(128, 118, 12, 128, 128, 180);
+  g.addColorStop(0, '#0d1117');
+  g.addColorStop(1, '#06080c');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 256, 256);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -40,11 +33,9 @@ function makeStudioBackdropTex() {
 
 const studioBackdropTex = makeStudioBackdropTex();
 const blackBg = new THREE.Color(0x000000);
-const studioFog = new THREE.Fog(0x06080b, 850, 2100);
 
 const scene = new THREE.Scene();
 scene.background = studioBackdropTex;
-scene.fog = studioFog;
 
 const camera = new THREE.PerspectiveCamera(28, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
 camera.position.set(410, 225, 435);
@@ -58,93 +49,35 @@ controls.autoRotate = true;
 controls.autoRotateSpeed = 0.35;
 renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
-// Custom KeyShot Studio Softbox Environment
-function buildStudioEnv(pmremGen) {
-  const envScene = new THREE.Scene();
-  const domeGeo = new THREE.SphereGeometry(50, 24, 16);
-  const domeMat = new THREE.MeshBasicMaterial({ color: 0x070a0e, side: THREE.BackSide });
-  envScene.add(new THREE.Mesh(domeGeo, domeMat));
-
-  const panels = [];
-  const addPanel = (w, h, hex, intensity, pos, rotX = null) => {
-    const geo = new THREE.PlaneGeometry(w, h);
-    const col = new THREE.Color(hex).multiplyScalar(intensity);
-    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(...pos);
-    if (rotX !== null) mesh.rotation.x = rotX;
-    else mesh.lookAt(0, 0, 0);
-    envScene.add(mesh);
-    panels.push(geo, mat);
-  };
-
-  addPanel(36, 12, 0xffffff, 4.5, [0, 22, 0], Math.PI / 2); // overhead wide softbox strip
-  addPanel(18, 18, 0xfff2e0, 3.8, [20, 12, 18]);           // front-right warm key softbox
-  addPanel(24, 8,  0x8ecae6, 4.2, [-22, 10, -18]);         // back-left cool steel-blue rim strip
-  addPanel(20, 6,  0xdbe7f4, 2.6, [-20, 2, 20]);           // low front-left grazing kick panel
-
-  const rt = pmremGen.fromScene(envScene, 0.04);
-  domeGeo.dispose();
-  domeMat.dispose();
-  panels.forEach((d) => d.dispose());
-  return rt.texture;
-}
-
+// Instant, soft studio reflections (zero CDN fetch, zero disco bling)
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = buildStudioEnv(pmrem);
-scene.environmentIntensity = 1.45;
+const roomEnv = new RoomEnvironment();
+scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+roomEnv.dispose();
+scene.environmentIntensity = 0.55;
 
-// Upgrade asynchronously to real photographic studio HDRI (Poly Haven CC0)
-new RGBELoader()
-  .setCrossOrigin('anonymous')
-  .load(
-    'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',
-    (hdrTex) => {
-      const envMap = pmrem.fromEquirectangular(hdrTex).texture;
-      hdrTex.dispose();
-      scene.environment = envMap;
-      scene.environmentIntensity = 1.45;
-    },
-    undefined,
-    () => {} // keep procedural softbox envMap seamlessly on offline/CDN failure
-  );
+// Clean 3-point soft industrial lighting (1024px shadow map for locked 60 FPS)
+scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x0f172a, 0.65));
 
-// Dramatic 3-point industrial studio lighting
-scene.add(new THREE.HemisphereLight(0xdce4ee, 0x0b0f14, 0.42));
-
-const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.4);
-keyLight.position.set(380, 560, 340);
+const keyLight = new THREE.DirectionalLight(0xfff4e8, 1.85);
+keyLight.position.set(360, 520, 320);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(4096, 4096);
-keyLight.shadow.camera.near = 60;
-keyLight.shadow.camera.far = 1500;
+keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.camera.near = 80;
+keyLight.shadow.camera.far = 1400;
 keyLight.shadow.camera.left = -280;
 keyLight.shadow.camera.right = 280;
 keyLight.shadow.camera.top = 280;
 keyLight.shadow.camera.bottom = -280;
-keyLight.shadow.bias = -0.0004;
-keyLight.shadow.radius = 2.5;
+keyLight.shadow.bias = -0.0005;
+keyLight.shadow.radius = 2;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0x93c5fd, 1.35);
-rimLight.position.set(-420, 240, -380);
+const rimLight = new THREE.DirectionalLight(0xa5c8ff, 0.75);
+rimLight.position.set(-400, 240, -340);
 scene.add(rimLight);
 
-const kickLight = new THREE.DirectionalLight(0xcfd8e3, 0.65);
-kickLight.position.set(-280, -80, 360);
-scene.add(kickLight);
-
-const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-const prepTex = (canvas, repeatX = 1, repeatY = 1, isColor = false) => {
-  const t = new THREE.CanvasTexture(canvas);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(repeatX, repeatY);
-  t.anisotropy = maxAniso;
-  if (isColor) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-};
-
-// Box-projected UVs for build123d GLB meshes (which ship without UV attributes)
+// Lightweight procedural PCB texture + box-projected UVs for build123d GLBs
 function generateBoxUVs(geo, scale = 12.0) {
   if (!geo.attributes.normal) geo.computeVertexNormals();
   const pos = geo.attributes.position;
@@ -163,174 +96,40 @@ function generateBoxUVs(geo, scale = 12.0) {
   geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
 }
 
-// Procedural anisotropic brushed-metal albedo + bump + roughness maps
-function makeBrushedMetalMaps(baseRgb = [194, 202, 210], roughBase = 78, roughSpan = 56) {
-  const cMap = document.createElement('canvas'); cMap.width = 512; cMap.height = 512;
-  const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
-  const cRough = document.createElement('canvas'); cRough.width = 512; cRough.height = 512;
-  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d'), xR = cRough.getContext('2d');
-  for (let y = 0; y < 512; y++) {
-    const streak = Math.sin(y * 0.65) * 0.35 + (Math.random() - 0.5) * 1.4;
-    const d = Math.round(streak * 14);
-    const mr = Math.max(0, Math.min(255, baseRgb[0] + d));
-    const mg = Math.max(0, Math.min(255, baseRgb[1] + d));
-    const mb = Math.max(0, Math.min(255, baseRgb[2] + d));
-    xM.fillStyle = `rgb(${mr},${mg},${mb})`;
-    xM.fillRect(0, y, 512, 1);
-
-    const b = Math.max(0, Math.min(255, 128 + d * 2));
-    xB.fillStyle = `rgb(${b},${b},${b})`;
-    xB.fillRect(0, y, 512, 1);
-
-    const r = Math.max(0, Math.min(255, Math.round(roughBase + (Math.random() * 0.65 + (streak + 1) * 0.18) * roughSpan)));
-    xR.fillStyle = `rgb(${r},${r},${r})`;
-    xR.fillRect(0, y, 512, 1);
-  }
-  // Subtle micro-scratches for realistic machined wear
-  for (let i = 0; i < 42; i++) {
-    const y = Math.random() * 512;
-    const x = Math.random() * 512;
-    const len = 30 + Math.random() * 140;
-    xM.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.09)';
-    xM.fillRect(x, y, len, 1);
-    xB.fillStyle = 'rgba(40,40,40,0.22)';
-    xB.fillRect(x, y, len, 1);
-  }
-  return {
-    map: prepTex(cMap, 2, 2, true),
-    bump: prepTex(cBump, 2, 2, false),
-    rough: prepTex(cRough, 2, 2, false)
-  };
-}
-
-// Knurled / siped 80A polyurethane rubber tread
-function makeRubberTreadMaps() {
-  const cMap = document.createElement('canvas'); cMap.width = 256; cMap.height = 256;
-  const cBump = document.createElement('canvas'); cBump.width = 256; cBump.height = 256;
-  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d');
-  xM.fillStyle = '#14171b'; xM.fillRect(0, 0, 256, 256);
-  xB.fillStyle = '#808080'; xB.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 9000; i++) {
-    const x = Math.random() * 256, y = Math.random() * 256;
-    const v = 16 + Math.floor(Math.random() * 20);
-    xM.fillStyle = `rgb(${v},${v + 1},${v + 2})`;
-    xM.fillRect(x, y, 2, 2);
-    const bv = 90 + Math.floor(Math.random() * 76);
-    xB.fillStyle = `rgb(${bv},${bv},${bv})`;
-    xB.fillRect(x, y, 2, 2);
-  }
-  // Fine diagonal traction sipes
-  xM.strokeStyle = 'rgba(0,0,0,0.55)'; xM.lineWidth = 3;
-  xB.strokeStyle = '#202020'; xB.lineWidth = 4;
-  for (let y = -256; y < 512; y += 28) {
-    xM.beginPath(); xM.moveTo(0, y); xM.lineTo(256, y + 64); xM.stroke();
-    xB.beginPath(); xB.moveTo(0, y); xB.lineTo(256, y + 64); xB.stroke();
-  }
-  return {
-    map: prepTex(cMap, 2, 2, true),
-    bump: prepTex(cBump, 2, 2, false)
-  };
-}
-
-// Industrial PCB solder-mask + copper traces + SMD pads
-function makePcbMap() {
+function makePcbTex() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0f3a24'; ctx.fillRect(0, 0, 256, 256);
-  ctx.strokeStyle = '#1b5e38'; ctx.lineWidth = 2;
-  for (let i = 12; i < 256; i += 18) {
+  ctx.fillStyle = '#14442b'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#1f6a40'; ctx.lineWidth = 2;
+  for (let i = 14; i < 256; i += 18) {
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(96, i); ctx.lineTo(120, i + 10); ctx.lineTo(256, i + 10); ctx.stroke();
   }
-  ctx.fillStyle = '#c2a44c';
-  for (let x = 20; x < 240; x += 28) {
-    for (let y = 20; y < 240; y += 32) {
+  ctx.fillStyle = '#c9a24b';
+  for (let x = 22; x < 240; x += 28) {
+    for (let y = 22; y < 240; y += 32) {
       ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
     }
   }
-  return prepTex(c, 2, 2, true);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(2, 2);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
+const pcbTex = makePcbTex();
 
-// Matte weathered shipyard steel deck (eliminates bright reflective baby-blue floor glare)
-function makeDeckMaps() {
-  const cMap = document.createElement('canvas'); cMap.width = 512; cMap.height = 512;
-  const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
-  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d');
-  xM.fillStyle = '#0d1115'; xM.fillRect(0, 0, 512, 512);
-  xB.fillStyle = '#808080'; xB.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 24000; i++) {
-    const x = Math.random() * 512, y = Math.random() * 512;
-    const w = 1 + Math.random() * 4;
-    const v = 10 + Math.floor(Math.random() * 14);
-    xM.fillStyle = `rgb(${v},${v + 3},${v + 6})`;
-    xM.fillRect(x, y, w, w);
-    const b = 104 + Math.floor(Math.random() * 48);
-    xB.fillStyle = `rgb(${b},${b},${b})`;
-    xB.fillRect(x, y, w, w);
-  }
-  // Subtle rolled-steel plate weld seams
-  xM.strokeStyle = 'rgba(0,0,0,0.55)'; xM.lineWidth = 2;
-  xM.strokeRect(0, 0, 512, 512);
-  xM.beginPath(); xM.moveTo(0, 256); xM.lineTo(512, 256); xM.stroke();
-  xB.strokeStyle = '#383838'; xB.lineWidth = 3;
-  xB.strokeRect(0, 0, 512, 512);
-  return {
-    map: prepTex(cMap, 16, 16, true),
-    bump: prepTex(cBump, 16, 16, false)
-  };
-}
-
-const aluMaps = makeBrushedMetalMaps([196, 204, 212], 74, 58);
-const steelMaps = makeBrushedMetalMaps([66, 76, 86], 94, 62);
-const brassMaps = makeBrushedMetalMaps([192, 152, 66], 62, 48);
-const rubberMaps = makeRubberTreadMaps();
-const pcbTex = makePcbMap();
-const deckMaps = makeDeckMaps();
-const brushedTex = aluMaps.bump;
-
-// Tactical floor grid (wire mode) + matte weathered shipyard steel deck & contact shadow (solid mode)
+// Tactical floor grid (blueprint mode) + soft radial contact shadow (solid mode)
 const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0d1310);
 floorGrid.visible = false;
 scene.add(floorGrid);
-
-const floorMat = new THREE.MeshStandardMaterial({
-  map: deckMaps.map,
-  bumpMap: deckMaps.bump,
-  bumpScale: 0.35,
-  color: 0xffffff,
-  roughness: 0.88,
-  metalness: 0.16,
-  transparent: true,
-  depthWrite: true
-});
-floorMat.customProgramCacheKey = () => 'ndt-floor-fade';
-floorMat.onBeforeCompile = (shader) => {
-  shader.vertexShader = shader.vertexShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vFloorPos;')
-    .replace(
-      '#include <worldpos_vertex>',
-      '#include <worldpos_vertex>\nvFloorPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
-    );
-  shader.fragmentShader = shader.fragmentShader
-    .replace('#include <common>', '#include <common>\nvarying vec3 vFloorPos;')
-    .replace(
-      '#include <dithering_fragment>',
-      'float _rFade = smoothstep(950.0, 260.0, length(vFloorPos.xz));\ngl_FragColor.a *= _rFade;\n#include <dithering_fragment>'
-    );
-};
-const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), floorMat);
-studioFloor.rotation.x = -Math.PI / 2;
-studioFloor.position.y = -0.5;
-studioFloor.receiveShadow = true;
-studioFloor.visible = true;
-scene.add(studioFloor);
 
 function makeContactShadowTex() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 124);
-  g.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
-  g.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+  const g = ctx.createRadialGradient(128, 128, 14, 128, 128, 124);
+  g.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+  g.addColorStop(0.55, 'rgba(0, 0, 0, 0.28)');
   g.addColorStop(1, 'rgba(0, 0, 0, 0)');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 256, 256);
@@ -343,11 +142,11 @@ const contactShadow = new THREE.Mesh(
     map: makeContactShadowTex(),
     transparent: true,
     depthWrite: false,
-    opacity: 0.88
+    opacity: 0.92
   })
 );
 contactShadow.rotation.x = -Math.PI / 2;
-contactShadow.position.y = 0.2;
+contactShadow.position.y = -0.4;
 contactShadow.scale.set(480, 480, 1);
 contactShadow.visible = true;
 scene.add(contactShadow);
@@ -358,11 +157,9 @@ scene.add(rigGroup);
 const hullPlane = new THREE.Mesh(
   new THREE.PlaneGeometry(520, 560),
   new THREE.MeshStandardMaterial({
-    color: 0x111a22,
-    bumpMap: brushedTex,
-    bumpScale: 0.35,
-    roughness: 0.76,
-    metalness: 0.38,
+    color: 0x1a2430,
+    roughness: 0.80,
+    metalness: 0.18,
     side: THREE.DoubleSide
   })
 );
@@ -374,7 +171,7 @@ rigGroup.add(hullPlane);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
 
-// Crisp black-and-white CAD Blueprint mode (two-tier edge density removes noisy wheel blobs)
+// Clean black-and-white Blueprint mode (two-tier edge density)
 const matBlueprintOcc = new THREE.MeshBasicMaterial({
   color: 0x050709,
   polygonOffset: true,
@@ -395,9 +192,9 @@ const matEdgeDetail = new THREE.LineBasicMaterial({
   clippingPlanes: [clipPlane]
 });
 const matEdgeSolidCrease = new THREE.LineBasicMaterial({
-  color: 0x050709,
+  color: 0x0b0e12,
   transparent: true,
-  opacity: 0.20,
+  opacity: 0.18,
   clippingPlanes: [clipPlane]
 });
 const matEdgeHover = new THREE.LineBasicMaterial({
@@ -419,98 +216,41 @@ function getPartInfo(rawName) {
   return ['NDT-01 Assembly Part', 'OpenCASCADE Rev 6 B-Rep solid'];
 }
 
-// Custom GLSL world-space micro-grain + grazing-angle Schlick Fresnel specular rim
-function patchMetalShader(mat, rimHex, rimStrength) {
-  const rimCol = new THREE.Color(rimHex);
-  mat.customProgramCacheKey = () => `ndt-metal-${rimHex}-${rimStrength}`;
-  mat.onBeforeCompile = (shader) => {
-    shader.uniforms.uRimColor = { value: rimCol };
-    shader.uniforms.uRimStrength = { value: rimStrength };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;')
-      .replace(
-        '#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * objectNormal);'
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\nfloat _ndtHash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }'
-      )
-      .replace(
-        '#include <dithering_fragment>',
-        `vec3 _vDir = normalize(cameraPosition - vWPos);
-        vec3 _nDir = normalize(vWNrm);
-        float _fres = pow(1.0 - max(dot(_nDir, _vDir), 0.0), 3.6);
-        float _grain = (_ndtHash3(floor(vWPos * 0.85)) - 0.5) * 0.022;
-        gl_FragColor.rgb += uRimColor * _fres * uRimStrength + vec3(_grain);
-        #include <dithering_fragment>`
-      );
-  };
-  return mat;
-}
-
-// Desaturated industrial/military PBR materials (replaces cartoonish flat colors)
+// Matte-satin Teenage Engineering / Anduril industrial palette (zero bling, 60 FPS)
 function buildIndustrialMaterial(name) {
   const n = name.toLowerCase();
   const base = { clippingPlanes: [clipPlane], side: THREE.DoubleSide };
   if (n.includes('clear')) {
-    return new THREE.MeshPhysicalMaterial({
+    return new THREE.MeshStandardMaterial({
       ...base, color: 0xcbd5e1, transparent: true, opacity: 0.22,
-      roughness: 0.08, metalness: 0.08, clearcoat: 1.0, depthWrite: false
+      roughness: 0.16, metalness: 0.05, depthWrite: false
     });
   }
   if (n.includes('tire') || n.includes('gasket') || n.includes('gland') || n.includes('circlip')) {
-    return new THREE.MeshStandardMaterial({
-      ...base, map: rubberMaps.map, bumpMap: rubberMaps.bump, bumpScale: 0.0022,
-      color: 0xffffff, roughness: 0.90, metalness: 0.05
-    });
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x181b20, roughness: 0.92, metalness: 0.02 });
   }
   if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
-    return patchMetalShader(new THREE.MeshPhysicalMaterial({
-      ...base, map: aluMaps.map, bumpMap: aluMaps.bump, bumpScale: 0.0012, roughnessMap: aluMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.90,
-      clearcoat: 0.22, clearcoatRoughness: 0.28, envMapIntensity: 1.55
-    }), 0xdbeafe, 0.26);
+    return new THREE.MeshStandardMaterial({ ...base, color: 0xcfd6de, roughness: 0.46, metalness: 0.32 });
   }
   if (n.includes('cheek') || n.includes('rocker') || n.includes('motor') || n.includes('steel') || n.includes('shaft') || n.includes('coupler') || n.includes('pin')) {
-    return patchMetalShader(new THREE.MeshPhysicalMaterial({
-      ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0015, roughnessMap: steelMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.88,
-      clearcoat: 0.18, clearcoatRoughness: 0.34, envMapIntensity: 1.55
-    }), 0x93c5fd, 0.22);
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x323b46, roughness: 0.62, metalness: 0.25 });
   }
   if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('encoder') || n.includes('key')) {
-    return patchMetalShader(new THREE.MeshPhysicalMaterial({
-      ...base, map: brassMaps.map, bumpMap: brassMaps.bump, bumpScale: 0.001, roughnessMap: brassMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.94,
-      clearcoat: 0.26, clearcoatRoughness: 0.22, envMapIntensity: 1.55
-    }), 0xfde68a, 0.28);
+    return new THREE.MeshStandardMaterial({ ...base, color: 0xc9a24b, roughness: 0.42, metalness: 0.50 });
   }
   if (n.includes('orange') || n.includes('hub') || n.includes('spring') || n.includes('collar') || n.includes('boot')) {
-    return new THREE.MeshPhysicalMaterial({
-      ...base, bumpMap: steelMaps.bump, bumpScale: 0.0008, color: 0xa44114,
-      roughness: 0.34, metalness: 0.58,
-      clearcoat: 0.38, clearcoatRoughness: 0.24, envMapIntensity: 1.55
-    });
+    return new THREE.MeshStandardMaterial({ ...base, color: 0xd95f18, roughness: 0.52, metalness: 0.06 });
   }
   if (n.includes('kfl') || n.includes('dovetail') || n.includes('clamp')) {
-    return new THREE.MeshPhysicalMaterial({
-      ...base, bumpMap: steelMaps.bump, bumpScale: 0.001, color: 0x13544e,
-      roughness: 0.36, metalness: 0.62,
-      clearcoat: 0.30, clearcoatRoughness: 0.26, envMapIntensity: 1.55
-    });
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x1b6b63, roughness: 0.50, metalness: 0.14 });
   }
   if (n.includes('pcb')) {
-    return new THREE.MeshStandardMaterial({ ...base, map: pcbTex, color: 0xffffff, roughness: 0.42, metalness: 0.22 });
+    return new THREE.MeshStandardMaterial({ ...base, map: pcbTex, color: 0xffffff, roughness: 0.58, metalness: 0.08 });
   }
   if (n.includes('terminal')) {
-    return new THREE.MeshStandardMaterial({ ...base, color: 0x1b5c34, roughness: 0.55, metalness: 0.1 });
+    return new THREE.MeshStandardMaterial({ ...base, color: 0x20683c, roughness: 0.64, metalness: 0.05 });
   }
-  return new THREE.MeshStandardMaterial({
-    ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0012,
-    color: 0x4b5563, roughness: 0.52, metalness: 0.52
-  });
+  return new THREE.MeshStandardMaterial({ ...base, color: 0x2a313a, roughness: 0.62, metalness: 0.18 });
 }
 
 const allMeshes = [];
@@ -524,8 +264,13 @@ function isDensePart(rawName) {
 }
 
 function applyEdgeState(line, isSolid) {
-  line.visible = !isSolid;
-  if (!isSolid) line.material = line.userData.baseMat;
+  if (isSolid) {
+    line.visible = !line.userData.isDense;
+    line.material = matEdgeSolidCrease;
+  } else {
+    line.visible = true;
+    line.material = line.userData.baseMat;
+  }
 }
 
 const loader = new GLTFLoader();
@@ -567,7 +312,7 @@ loader.load(
     model.position.y -= box.min.y;
     model.updateMatrixWorld(true);
 
-    // 3D 48V Umbilical Tether + Fall-Arrest Safety Wire anchored to CAD rear boot & shackle
+    // 3D 48V Umbilical Tether + Fall-Arrest Safety Wire
     const findNamedCenter = (substr, fallback) => {
       const m = allMeshes.find((obj) => (obj.name || obj.parent?.name || '').toLowerCase().includes(substr));
       if (!m) return fallback.clone();
@@ -605,13 +350,12 @@ loader.load(
       new THREE.Vector3(bootPos.x + 28, 6.5, bootPos.z + rearSign * 340)
     ]);
     const umbilicalMat = new THREE.MeshStandardMaterial({
-      color: 0xd95f18, roughness: 0.42, metalness: 0.12, clippingPlanes: [clipPlane]
+      color: 0xd95f18, roughness: 0.52, metalness: 0.06, clippingPlanes: [clipPlane]
     });
-    const tetherMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(umbilicalCurve, 48, 7.0, 14, false),
-      umbilicalMat
+    registerTetherPart(
+      new THREE.Mesh(new THREE.TubeGeometry(umbilicalCurve, 44, 7.0, 12, false), umbilicalMat),
+      'tether_umbilical_cable', umbilicalMat, false
     );
-    registerTetherPart(tetherMesh, 'tether_umbilical_cable', umbilicalMat, false);
 
     const safetyCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(shacklePos.x, shacklePos.y, shacklePos.z + rearSign * 2),
@@ -622,18 +366,17 @@ loader.load(
       new THREE.Vector3(bootPos.x + 18, 5.2, bootPos.z + rearSign * 340)
     ]);
     const safetyMat = new THREE.MeshStandardMaterial({
-      color: 0xd2dbe4, roughness: 0.25, metalness: 0.90, clippingPlanes: [clipPlane]
+      color: 0xc2cbd4, roughness: 0.44, metalness: 0.45, clippingPlanes: [clipPlane]
     });
-    const safetyMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(safetyCurve, 40, 2.6, 8, false),
-      safetyMat
+    registerTetherPart(
+      new THREE.Mesh(new THREE.TubeGeometry(safetyCurve, 36, 2.6, 8, false), safetyMat),
+      'tether_safety_wire', safetyMat, true
     );
-    registerTetherPart(safetyMesh, 'tether_safety_wire', safetyMat, true);
 
     const tieMat = new THREE.MeshStandardMaterial({
-      color: 0x11151a, roughness: 0.72, metalness: 0.1, clippingPlanes: [clipPlane]
+      color: 0x181b20, roughness: 0.85, metalness: 0.04, clippingPlanes: [clipPlane]
     });
-    const tieGeo = new THREE.TorusGeometry(9.6, 1.8, 8, 24);
+    const tieGeo = new THREE.TorusGeometry(9.6, 1.8, 8, 20);
     [0.25, 0.55, 0.82].forEach((t, idx) => {
       const pU = umbilicalCurve.getPoint(t);
       const pS = safetyCurve.getPoint(t);
@@ -678,7 +421,7 @@ loader.load(
   }
 );
 
-// --- Live Physics & Safety-Factor Solver (Champion NDT-01 UNIBODY) ---
+// --- Live Physics & Safety-Factor Solver (NDT-01 UNIBODY) ---
 const simGap = document.getElementById('sim-gap');
 const simPay = document.getElementById('sim-pay');
 const simTether = document.getElementById('sim-tether');
@@ -737,8 +480,6 @@ modeBtns.forEach((btn) => {
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     const isSolid = activeMode === 'solid';
     scene.background = isSolid ? studioBackdropTex : blackBg;
-    scene.fog = isSolid ? studioFog : null;
-    studioFloor.visible = isSolid && !isWall;
     contactShadow.visible = isSolid && !isWall;
     floorGrid.visible = !isSolid && !isWall;
     allMeshes.forEach((m) => { m.material = isSolid ? solidMats.get(m) : matBlueprintOcc; });
@@ -755,7 +496,6 @@ wallBtn.addEventListener('click', () => {
   isWall = !isWall;
   wallBtn.setAttribute('aria-pressed', String(isWall));
   hullPlane.visible = isWall;
-  studioFloor.visible = !isWall && activeMode === 'solid';
   contactShadow.visible = !isWall && activeMode === 'solid';
   floorGrid.visible = !isWall && activeMode !== 'solid';
 });
@@ -791,7 +531,7 @@ const closeLightbox = () => { lightbox.hidden = true; lightboxImg.removeAttribut
 lightbox.addEventListener('click', closeLightbox);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lightbox.hidden) closeLightbox(); });
 
-// --- Intuitive Hover Tooltip Raycasting ---
+// --- Hover Tooltip Raycasting ---
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 const tooltip = document.getElementById('part-tooltip');
@@ -867,101 +607,17 @@ document.getElementById('clip-slider').addEventListener('input', (e) => {
   else { clipPlane.constant = v; document.getElementById('clip-val').textContent = `${v}mm`; }
 });
 
-// Real-time KeyShot Post-Processing (GTAO contact AO + subtle specular bloom + ACES output)
-const initW = viewport.clientWidth || window.innerWidth;
-const initH = Math.max(viewport.clientHeight || window.innerHeight, 1);
-const composer = new EffectComposer(renderer);
-composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-composer.setSize(initW, initH);
-composer.addPass(new RenderPass(scene, camera));
-
-const gtaoPass = new GTAOPass(scene, camera, initW, initH);
-gtaoPass.output = GTAOPass.OUTPUT.Default;
-gtaoPass.blendIntensity = 0.72;
-gtaoPass.updateGtaoMaterial({
-  radius: 18,
-  distanceExponent: 1.8,
-  thickness: 24,
-  scale: 1.1,
-  samples: 16
-});
-composer.addPass(gtaoPass);
-
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.16, 0.35, 0.92);
-composer.addPass(bloomPass);
-
-// Custom GLSL Cinematic Grade Shader (edge CA + contrast S-curve + vignette + anti-banding film grain)
-const CinematicGradeShader = {
-  uniforms: {
-    tDiffuse: { value: null },
-    uTime: { value: 0.0 }
-  },
-  vertexShader: /* glsl */`
-    varying vec2 vUv;
-    void main() {
-      vUv = uv;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: /* glsl */`
-    uniform sampler2D tDiffuse;
-    uniform float uTime;
-    varying vec2 vUv;
-
-    float rand(vec2 co) {
-      return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
-    }
-
-    void main() {
-      vec2 centered = vUv - 0.5;
-      float dist = length(centered) * 1.4142;
-
-      // Subtle edge-only radial chromatic aberration (zero blur at center)
-      float ca = 0.00055 * smoothstep(0.15, 0.95, dist);
-      vec2 offset = normalize(centered + vec2(1e-5)) * ca;
-      float r = texture2D(tDiffuse, vUv + offset).r;
-      float g = texture2D(tDiffuse, vUv).g;
-      float b = texture2D(tDiffuse, vUv - offset).b;
-      vec3 col = vec3(r, g, b);
-
-      // Gentle filmic contrast S-curve + lifted midtone micro-contrast
-      vec3 x = clamp(col, 0.0, 4.0);
-      vec3 s = x * x * (3.0 - 2.0 * min(x, vec3(1.0)));
-      col = mix(col, s, 0.16);
-
-      // Smooth radial cinematic vignette
-      float vig = mix(0.68, 1.0, smoothstep(0.95, 0.28, dist));
-      col *= vig;
-
-      // Ultra-fine film grain to kill 8-bit dark gradient banding
-      float grain = (rand(vUv * 512.0 + fract(uTime) * 13.7) - 0.5) * 0.008;
-      col = max(col + vec3(grain), vec3(0.0));
-
-      gl_FragColor = vec4(col, 1.0);
-    }
-  `
-};
-const gradePass = new ShaderPass(CinematicGradeShader);
-composer.addPass(gradePass);
-composer.addPass(new OutputPass());
-
 window.addEventListener('resize', () => {
   const w = viewport.clientWidth;
   const h = Math.max(viewport.clientHeight, 1);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
-  composer.setSize(w, h);
-  gtaoPass.setSize(w, h);
-  bloomPass.setSize(w, h);
 });
 
 const clock = new THREE.Clock();
-let shaderTime = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
-  shaderTime += dt;
-  gradePass.uniforms.uTime.value = shaderTime;
   if (camAnim) {
     camAnim.t = Math.min(1, camAnim.t + dt * 2.6);
     const k = 1 - Math.pow(1 - camAnim.t, 3);
@@ -970,6 +626,5 @@ renderer.setAnimationLoop(() => {
   }
   rigGroup.rotation.x = THREE.MathUtils.lerp(rigGroup.rotation.x, isWall ? -Math.PI / 2 : 0, dt * 5);
   controls.update();
-  if (activeMode === 'solid') composer.render();
-  else renderer.render(scene, camera);
+  renderer.render(scene, camera);
 });
