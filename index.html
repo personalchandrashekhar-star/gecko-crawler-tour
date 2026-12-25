@@ -133,8 +133,34 @@
       background: var(--accent);
       border: none;
     }
-    #controls input[type="range"] { width: 82px; }
-    .ctrl strong { color: var(--amber); min-width: 38px; text-align: right; font-weight: 600; }
+    #controls input[type="range"] { width: 74px; }
+    .ctrl strong { color: var(--amber); min-width: 34px; text-align: right; font-weight: 600; }
+    .cam-pills { display: flex; gap: 6px; padding-right: 12px; border-right: 1px solid rgba(82, 97, 109, 0.45); }
+    .cam-pills button {
+      font: inherit; font-size: 9.8px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--dim); background: transparent; border: none; padding: 3px 4px; cursor: pointer;
+    }
+    .cam-pills button:hover { color: var(--accent); }
+
+    #part-tooltip {
+      position: fixed;
+      bottom: 64px;
+      left: 18px;
+      z-index: 22;
+      background: rgba(4, 8, 10, 0.88);
+      backdrop-filter: blur(12px);
+      border-left: 2px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 10.8px;
+      color: var(--label);
+      pointer-events: none;
+      max-width: 420px;
+    }
+    #part-tooltip strong { color: var(--accent); display: block; margin-bottom: 2px; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; }
+    #part-tooltip[hidden] { display: none !important; }
 
     /* Subtle corner targeting reticle ticks (Anduril touch) */
     .reticle {
@@ -369,7 +395,18 @@
     </nav>
   </header>
 
+  <div id="part-tooltip" hidden>
+    <strong id="tt-title">Hover any part</strong>
+    <span id="tt-spec">Real OpenCASCADE B-Rep assembly</span>
+  </div>
+
   <div id="controls">
+    <div class="cam-pills" role="group" aria-label="Camera views">
+      <button data-cam="iso">Iso</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="side">Side</button>
+      <button data-cam="under">Under</button>
+    </div>
     <div class="ctrl">
       <span>Explode</span>
       <input id="exp-slider" type="range" min="0" max="100" value="0" step="2">

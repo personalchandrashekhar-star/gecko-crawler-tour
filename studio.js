@@ -117,20 +117,44 @@ rigGroup.add(hullPlane);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
 
-// Crisp black-and-white CAD Blueprint mode (pure-black occlusion + white B-Rep feature edges only)
+// Crisp black-and-white CAD Blueprint mode (two-tier edge density removes noisy wheel blobs)
 const matBlueprintOcc = new THREE.MeshBasicMaterial({
-  color: 0x030303,
+  color: 0x050709,
   polygonOffset: true,
   polygonOffsetFactor: 1,
   polygonOffsetUnits: 1,
   clippingPlanes: [clipPlane]
 });
-const matBlueprintEdge = new THREE.LineBasicMaterial({
+const matEdgePrimary = new THREE.LineBasicMaterial({
   color: 0xffffff,
   transparent: true,
-  opacity: 0.92,
+  opacity: 0.90,
   clippingPlanes: [clipPlane]
 });
+const matEdgeDetail = new THREE.LineBasicMaterial({
+  color: 0xd0d7de,
+  transparent: true,
+  opacity: 0.34,
+  clippingPlanes: [clipPlane]
+});
+const matEdgeHover = new THREE.LineBasicMaterial({
+  color: 0xA6D875,
+  transparent: true,
+  opacity: 1.0,
+  clippingPlanes: [clipPlane]
+});
+
+function getPartInfo(rawName) {
+  const n = rawName.toLowerCase();
+  if (n.includes('unibody_plate') || n.includes('stiffener')) return ['6061-T6 Truss Unibody', '5 mm plate + 2× 20×20×3 mm L-angles · 0.149 mm defl · SF 6.13'];
+  if (n.includes('wheel') || n.includes('tire') || n.includes('cheek') || n.includes('n52') || n.includes('hub')) return ['Flux-Shunted N52 Wheel (×4)', '76 mm steel cheeks · 2 mm tread · 156.5 N/wheel @ 1.5 mm paint'];
+  if (n.includes('worm') || n.includes('motor') || n.includes('kfl') || n.includes('coupler') || n.includes('encoder')) return ['50W NMRV030 Worm Drive', 'Self-locking on power loss · 4.5 N·m rated / 11.5 N·m stall'];
+  if (n.includes('rocker')) return ['Front SS Rocker Axle', '±10° hard-stop compliance over 6 mm weld beads · KFL001 pivot'];
+  if (n.includes('ip65') || n.includes('elec') || n.includes('rpi') || n.includes('cytron') || n.includes('buck') || n.includes('thermal')) return ['IP65 Compute Bay', 'RPi 5 + Cytron MDD10A + 48V→24V buck · 57.8°C plate heatsink'];
+  if (n.includes('ut_') || n.includes('dovetail') || n.includes('gx16') || n.includes('coil') || n.includes('bnc')) return ['Quick-Swap UT Pod (GX16)', '2-bolt dovetail · IP67 6-pin GX16 · 8× ASME Sec V probes'];
+  if (n.includes('shackle') || n.includes('tether') || n.includes('boot')) return ['Fall-Arrest & 48V Tether', 'SS316 D-shackle (5× SF) · 30 m 16 AWG loop (4.3% drop)'];
+  return ['NDT-01 Assembly Part', 'OpenCASCADE Rev 6 B-Rep solid'];
+}
 
 // Desaturated industrial/military PBR materials (replaces cartoonish flat colors)
 function buildIndustrialMaterial(name) {
@@ -186,6 +210,11 @@ const allEdges = [];
 const solidMats = new Map();
 let activeMode = 'wire';
 
+function isDensePart(rawName) {
+  const n = rawName.toLowerCase();
+  return /tire|cheek|bolt|shcs|nut|washer|spring|coil|transducer|bnc|circlip|fin|gland|pin|key/.test(n);
+}
+
 const loader = new GLTFLoader();
 loader.load(
   './assets/cots_v2_cad.glb',
@@ -201,10 +230,12 @@ loader.load(
       child.material = activeMode === 'wire' ? matBlueprintOcc : mat;
       allMeshes.push(child);
 
-      const edges = new THREE.EdgesGeometry(child.geometry, 32);
-      const line = new THREE.LineSegments(edges, matBlueprintEdge);
+      const edges = new THREE.EdgesGeometry(child.geometry, isDensePart(name) ? 50 : 35);
+      const line = new THREE.LineSegments(edges, isDensePart(name) ? matEdgeDetail : matEdgePrimary);
+      line.userData.baseMat = isDensePart(name) ? matEdgeDetail : matEdgePrimary;
       line.visible = activeMode === 'wire';
       child.add(line);
+      child.userData.edgeLine = line;
       allEdges.push(line);
     });
 
@@ -335,6 +366,62 @@ tabBtns.forEach((btn) => {
   });
 });
 
+// --- Intuitive Hover Tooltip Raycasting ---
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+const tooltip = document.getElementById('part-tooltip');
+const ttTitle = document.getElementById('tt-title');
+const ttSpec = document.getElementById('tt-spec');
+let hoveredEdge = null;
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (!allMeshes.length) return;
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(allMeshes, false);
+  if (hoveredEdge) {
+    hoveredEdge.material = hoveredEdge.userData.baseMat;
+    hoveredEdge = null;
+  }
+  if (hits.length) {
+    const obj = hits[0].object;
+    const [title, spec] = getPartInfo(obj.name || obj.parent?.name || '');
+    ttTitle.textContent = title;
+    ttSpec.textContent = spec;
+    tooltip.hidden = false;
+    if (obj.userData.edgeLine && activeMode === 'wire') {
+      hoveredEdge = obj.userData.edgeLine;
+      hoveredEdge.material = matEdgeHover;
+    }
+  } else {
+    tooltip.hidden = true;
+  }
+});
+renderer.domElement.addEventListener('pointerleave', () => {
+  tooltip.hidden = true;
+  if (hoveredEdge) { hoveredEdge.material = hoveredEdge.userData.baseMat; hoveredEdge = null; }
+});
+
+// --- 1-Click Camera View Presets ---
+const CAM_PRESETS = {
+  iso:   [410, 225, 435],
+  top:   [55, 580, 12],
+  side:  [520, 75, 0],
+  under: [230, -290, 270]
+};
+let camAnim = null;
+document.querySelectorAll('.cam-pills button[data-cam]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = CAM_PRESETS[btn.dataset.cam];
+    if (p) {
+      controls.autoRotate = false;
+      camAnim = { start: camera.position.clone(), end: new THREE.Vector3(...p), t: 0 };
+    }
+  });
+});
+
 // --- Explode & Section Cut ---
 document.getElementById('exp-slider').addEventListener('input', (e) => {
   const pct = parseFloat(e.target.value) / 100.0;
@@ -360,6 +447,12 @@ window.addEventListener('resize', () => {
 const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 2.6);
+    const k = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.start, camAnim.end, k);
+    if (camAnim.t >= 1) camAnim = null;
+  }
   rigGroup.rotation.x = THREE.MathUtils.lerp(rigGroup.rotation.x, isWall ? -Math.PI / 2 : 0, dt * 5);
   controls.update();
   renderer.render(scene, camera);
