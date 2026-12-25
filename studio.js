@@ -110,33 +110,174 @@ const kickLight = new THREE.DirectionalLight(0xcfd8e3, 0.65);
 kickLight.position.set(-280, -80, 360);
 scene.add(kickLight);
 
-// Procedural anisotropic brushed-metal bump + roughness map
-function makeBrushedMetalTex() {
-  const c = document.createElement('canvas');
-  c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#808080';
-  ctx.fillRect(0, 0, 512, 512);
-  for (let y = 0; y < 512; y++) {
-    const v = 104 + Math.floor(Math.random() * 48);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(0, y, 512, 1);
-  }
-  const t = new THREE.CanvasTexture(c);
+const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+const prepTex = (canvas, repeatX = 1, repeatY = 1, isColor = false) => {
+  const t = new THREE.CanvasTexture(canvas);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 3);
+  t.repeat.set(repeatX, repeatY);
+  t.anisotropy = maxAniso;
+  if (isColor) t.colorSpace = THREE.SRGBColorSpace;
   return t;
-}
-const brushedTex = makeBrushedMetalTex();
+};
 
-// Tactical floor grid (wire mode) + subtle dark reflective floor & contact shadow (solid mode)
+// Box-projected UVs for build123d GLB meshes (which ship without UV attributes)
+function generateBoxUVs(geo, scale = 12.0) {
+  if (!geo.attributes.normal) geo.computeVertexNormals();
+  const pos = geo.attributes.position;
+  const nrm = geo.attributes.normal;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const nx = Math.abs(nrm.getX(i)), ny = Math.abs(nrm.getY(i)), nz = Math.abs(nrm.getZ(i));
+    let u = 0, v = 0;
+    if (nx >= ny && nx >= nz) { u = z; v = y; }
+    else if (ny >= nx && ny >= nz) { u = x; v = z; }
+    else { u = x; v = y; }
+    uvs[i * 2] = u * scale;
+    uvs[i * 2 + 1] = v * scale;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+}
+
+// Procedural anisotropic brushed-metal albedo + bump + roughness maps
+function makeBrushedMetalMaps(baseRgb = [194, 202, 210], roughBase = 78, roughSpan = 56) {
+  const cMap = document.createElement('canvas'); cMap.width = 512; cMap.height = 512;
+  const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
+  const cRough = document.createElement('canvas'); cRough.width = 512; cRough.height = 512;
+  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d'), xR = cRough.getContext('2d');
+  for (let y = 0; y < 512; y++) {
+    const streak = Math.sin(y * 0.65) * 0.35 + (Math.random() - 0.5) * 1.4;
+    const d = Math.round(streak * 14);
+    const mr = Math.max(0, Math.min(255, baseRgb[0] + d));
+    const mg = Math.max(0, Math.min(255, baseRgb[1] + d));
+    const mb = Math.max(0, Math.min(255, baseRgb[2] + d));
+    xM.fillStyle = `rgb(${mr},${mg},${mb})`;
+    xM.fillRect(0, y, 512, 1);
+
+    const b = Math.max(0, Math.min(255, 128 + d * 2));
+    xB.fillStyle = `rgb(${b},${b},${b})`;
+    xB.fillRect(0, y, 512, 1);
+
+    const r = Math.max(0, Math.min(255, Math.round(roughBase + (Math.random() * 0.65 + (streak + 1) * 0.18) * roughSpan)));
+    xR.fillStyle = `rgb(${r},${r},${r})`;
+    xR.fillRect(0, y, 512, 1);
+  }
+  // Subtle micro-scratches for realistic machined wear
+  for (let i = 0; i < 42; i++) {
+    const y = Math.random() * 512;
+    const x = Math.random() * 512;
+    const len = 30 + Math.random() * 140;
+    xM.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.09)';
+    xM.fillRect(x, y, len, 1);
+    xB.fillStyle = 'rgba(40,40,40,0.22)';
+    xB.fillRect(x, y, len, 1);
+  }
+  return {
+    map: prepTex(cMap, 2, 2, true),
+    bump: prepTex(cBump, 2, 2, false),
+    rough: prepTex(cRough, 2, 2, false)
+  };
+}
+
+// Knurled / siped 80A polyurethane rubber tread
+function makeRubberTreadMaps() {
+  const cMap = document.createElement('canvas'); cMap.width = 256; cMap.height = 256;
+  const cBump = document.createElement('canvas'); cBump.width = 256; cBump.height = 256;
+  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d');
+  xM.fillStyle = '#14171b'; xM.fillRect(0, 0, 256, 256);
+  xB.fillStyle = '#808080'; xB.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 9000; i++) {
+    const x = Math.random() * 256, y = Math.random() * 256;
+    const v = 16 + Math.floor(Math.random() * 20);
+    xM.fillStyle = `rgb(${v},${v + 1},${v + 2})`;
+    xM.fillRect(x, y, 2, 2);
+    const bv = 90 + Math.floor(Math.random() * 76);
+    xB.fillStyle = `rgb(${bv},${bv},${bv})`;
+    xB.fillRect(x, y, 2, 2);
+  }
+  // Fine diagonal traction sipes
+  xM.strokeStyle = 'rgba(0,0,0,0.55)'; xM.lineWidth = 3;
+  xB.strokeStyle = '#202020'; xB.lineWidth = 4;
+  for (let y = -256; y < 512; y += 28) {
+    xM.beginPath(); xM.moveTo(0, y); xM.lineTo(256, y + 64); xM.stroke();
+    xB.beginPath(); xB.moveTo(0, y); xB.lineTo(256, y + 64); xB.stroke();
+  }
+  return {
+    map: prepTex(cMap, 2, 2, true),
+    bump: prepTex(cBump, 2, 2, false)
+  };
+}
+
+// Industrial PCB solder-mask + copper traces + SMD pads
+function makePcbMap() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f3a24'; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#1b5e38'; ctx.lineWidth = 2;
+  for (let i = 12; i < 256; i += 18) {
+    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(96, i); ctx.lineTo(120, i + 10); ctx.lineTo(256, i + 10); ctx.stroke();
+  }
+  ctx.fillStyle = '#c2a44c';
+  for (let x = 20; x < 240; x += 28) {
+    for (let y = 20; y < 240; y += 32) {
+      ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  return prepTex(c, 2, 2, true);
+}
+
+// Matte weathered shipyard steel deck (eliminates bright reflective baby-blue floor glare)
+function makeDeckMaps() {
+  const cMap = document.createElement('canvas'); cMap.width = 512; cMap.height = 512;
+  const cBump = document.createElement('canvas'); cBump.width = 512; cBump.height = 512;
+  const xM = cMap.getContext('2d'), xB = cBump.getContext('2d');
+  xM.fillStyle = '#0d1115'; xM.fillRect(0, 0, 512, 512);
+  xB.fillStyle = '#808080'; xB.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 24000; i++) {
+    const x = Math.random() * 512, y = Math.random() * 512;
+    const w = 1 + Math.random() * 4;
+    const v = 10 + Math.floor(Math.random() * 14);
+    xM.fillStyle = `rgb(${v},${v + 3},${v + 6})`;
+    xM.fillRect(x, y, w, w);
+    const b = 104 + Math.floor(Math.random() * 48);
+    xB.fillStyle = `rgb(${b},${b},${b})`;
+    xB.fillRect(x, y, w, w);
+  }
+  // Subtle rolled-steel plate weld seams
+  xM.strokeStyle = 'rgba(0,0,0,0.55)'; xM.lineWidth = 2;
+  xM.strokeRect(0, 0, 512, 512);
+  xM.beginPath(); xM.moveTo(0, 256); xM.lineTo(512, 256); xM.stroke();
+  xB.strokeStyle = '#383838'; xB.lineWidth = 3;
+  xB.strokeRect(0, 0, 512, 512);
+  return {
+    map: prepTex(cMap, 6, 6, true),
+    bump: prepTex(cBump, 6, 6, false)
+  };
+}
+
+const aluMaps = makeBrushedMetalMaps([196, 204, 212], 74, 58);
+const steelMaps = makeBrushedMetalMaps([66, 76, 86], 94, 62);
+const brassMaps = makeBrushedMetalMaps([192, 152, 66], 62, 48);
+const rubberMaps = makeRubberTreadMaps();
+const pcbTex = makePcbMap();
+const deckMaps = makeDeckMaps();
+const brushedTex = aluMaps.bump;
+
+// Tactical floor grid (wire mode) + matte weathered shipyard steel deck & contact shadow (solid mode)
 const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0d1310);
 floorGrid.visible = false;
 scene.add(floorGrid);
 
 const studioFloor = new THREE.Mesh(
   new THREE.PlaneGeometry(1400, 1400),
-  new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.38, metalness: 0.35 })
+  new THREE.MeshStandardMaterial({
+    map: deckMaps.map,
+    bumpMap: deckMaps.bump,
+    bumpScale: 0.35,
+    color: 0xffffff,
+    roughness: 0.88,
+    metalness: 0.16
+  })
 );
 studioFloor.rotation.x = -Math.PI / 2;
 studioFloor.position.y = -0.5;
@@ -250,41 +391,48 @@ function buildIndustrialMaterial(name) {
     });
   }
   if (n.includes('tire') || n.includes('gasket') || n.includes('gland') || n.includes('circlip')) {
-    return new THREE.MeshStandardMaterial({ ...base, color: 0x101215, roughness: 0.94, metalness: 0.04 });
+    return new THREE.MeshStandardMaterial({
+      ...base, map: rubberMaps.map, bumpMap: rubberMaps.bump, bumpScale: 0.0022,
+      color: 0xffffff, roughness: 0.90, metalness: 0.05
+    });
   }
   if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
     return new THREE.MeshStandardMaterial({
-      ...base, color: 0xc4ccd4, bumpMap: brushedTex, bumpScale: 0.14,
-      roughness: 0.28, metalness: 0.92
+      ...base, map: aluMaps.map, bumpMap: aluMaps.bump, bumpScale: 0.0012, roughnessMap: aluMaps.rough,
+      color: 0xffffff, roughness: 1.0, metalness: 0.88
     });
   }
   if (n.includes('cheek') || n.includes('rocker') || n.includes('motor') || n.includes('steel') || n.includes('shaft') || n.includes('coupler') || n.includes('pin')) {
     return new THREE.MeshStandardMaterial({
-      ...base, color: 0x3d4752, bumpMap: brushedTex, bumpScale: 0.18,
-      roughness: 0.36, metalness: 0.88
+      ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0015, roughnessMap: steelMaps.rough,
+      color: 0xffffff, roughness: 1.0, metalness: 0.86
     });
   }
   if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('encoder') || n.includes('key')) {
     return new THREE.MeshStandardMaterial({
-      ...base, color: 0xb8913a, bumpMap: brushedTex, bumpScale: 0.08,
-      roughness: 0.24, metalness: 0.94
+      ...base, map: brassMaps.map, bumpMap: brassMaps.bump, bumpScale: 0.001, roughnessMap: brassMaps.rough,
+      color: 0xffffff, roughness: 1.0, metalness: 0.92
     });
   }
   if (n.includes('orange') || n.includes('hub') || n.includes('spring') || n.includes('collar') || n.includes('boot')) {
-    return new THREE.MeshStandardMaterial({ ...base, color: 0x9e3c10, roughness: 0.32, metalness: 0.65 });
+    return new THREE.MeshStandardMaterial({
+      ...base, bumpMap: steelMaps.bump, bumpScale: 0.0008, color: 0xa44114, roughness: 0.36, metalness: 0.58
+    });
   }
   if (n.includes('kfl') || n.includes('dovetail') || n.includes('clamp')) {
-    return new THREE.MeshStandardMaterial({ ...base, color: 0x114b46, roughness: 0.34, metalness: 0.62 });
+    return new THREE.MeshStandardMaterial({
+      ...base, bumpMap: steelMaps.bump, bumpScale: 0.001, color: 0x13544e, roughness: 0.38, metalness: 0.62
+    });
   }
   if (n.includes('pcb')) {
-    return new THREE.MeshStandardMaterial({ ...base, color: 0x143d26, roughness: 0.45, metalness: 0.22 });
+    return new THREE.MeshStandardMaterial({ ...base, map: pcbTex, color: 0xffffff, roughness: 0.42, metalness: 0.22 });
   }
   if (n.includes('terminal')) {
     return new THREE.MeshStandardMaterial({ ...base, color: 0x1b5c34, roughness: 0.55, metalness: 0.1 });
   }
   return new THREE.MeshStandardMaterial({
-    ...base, color: 0x1b2128, bumpMap: brushedTex, bumpScale: 0.12,
-    roughness: 0.46, metalness: 0.58
+    ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0012,
+    color: 0x4b5563, roughness: 0.52, metalness: 0.52
   });
 }
 
@@ -315,6 +463,7 @@ loader.load(
     const model = gltf.scene;
     model.traverse((child) => {
       if (!child.isMesh) return;
+      if (!child.geometry.attributes.uv) generateBoxUVs(child.geometry, 12.0);
       const name = child.name || child.parent?.name || '';
       const mat = buildIndustrialMaterial(name);
       solidMats.set(child, mat);
