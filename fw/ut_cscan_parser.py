@@ -23,7 +23,7 @@ def main() -> None:
         for row in csv.DictReader(f):
             rows.append(
                 (
-                    float(row["t_s"]),
+                    float(row.get("timestamp") or row["t_s"]),
                     float(row["y_m"]),
                     float(row["thickness_mm"]),
                 )

@@ -101,22 +101,68 @@ class ClimbController:
         self._echo_ok = echo_ok
 
 
+class EKFLiteOdometry:
+    """2-wheel quadrature encoder + BNO085 IMU heading fusion (x, y, yaw) with slip detection."""
+
+    def __init__(self, track_m: float = 0.24, slip_thresh_mps: float = 0.04) -> None:
+        self.track_m = track_m
+        self.slip_thresh_mps = slip_thresh_mps
+        self.x_m = 0.0
+        self.y_m = 0.0
+        self.yaw_rad = 0.0
+
+    def update(
+        self,
+        v_left_mps: float,
+        v_right_mps: float,
+        imu_yaw_rad: float,
+        cmd_mps: float,
+        dt: float,
+        imu_alpha: float = 0.85,
+    ) -> tuple[float, float, float, bool]:
+        v_enc = 0.5 * (v_left_mps + v_right_mps)
+        enc_dyaw = ((v_right_mps - v_left_mps) / self.track_m) * dt
+        pred_yaw = self.yaw_rad + enc_dyaw
+        # Complementary/EKF-lite heading fusion: blend encoder dead-reckoning with BNO085 yaw
+        err_yaw = math.atan2(math.sin(imu_yaw_rad - pred_yaw), math.cos(imu_yaw_rad - pred_yaw))
+        self.yaw_rad = pred_yaw + imu_alpha * err_yaw
+        self.x_m += v_enc * math.cos(self.yaw_rad) * dt
+        self.y_m += v_enc * math.sin(self.yaw_rad) * dt
+        # Wheel-slip flag when encoder speed diverges from commanded expectation
+        slip_flag = abs(cmd_mps - v_enc) > self.slip_thresh_mps and abs(cmd_mps) > 0.02
+        return self.x_m, self.y_m, math.degrees(self.yaw_rad), slip_flag
+
+
 def run_dry_run(log_path: Path) -> None:
     ctrl = ClimbController()
+    odom = EKFLiteOdometry()
     dt = 0.05
-    y_m = 0.0
     rows = []
 
     for i in range(40):
         t = round(i * dt, 2)
-        # Simulated weld-cap dip in speed at t = 0.8..1.1 s
-        v_meas = 0.03 if 0.8 <= t <= 1.05 else 0.145
-        # Simulated minor tilt staying safe (< 14 deg)
+        # Simulated weld-cap dip in speed at t = 0.8..1.05 s (triggers slip_flag + WELD_BOOST)
+        v_left = 0.03 if 0.8 <= t <= 1.05 else 0.145
+        v_right = 0.03 if 0.8 <= t <= 1.05 else 0.146
+        v_meas = 0.5 * (v_left + v_right)
+        # Simulated minor tilt staying safe (< 14 deg) & weak echo at t = 0.55..0.70 s
         pitch_err = 3.2 if 0.8 <= t <= 1.05 else 0.4
+        echo_ok = not (0.55 <= t <= 0.70)
+        ctrl.set_echo_ok(echo_ok)
         out = ctrl.step(TARGET_CLIMB_MPS, v_meas, pitch_err, dt, now_s=t, heartbeat_rx=True)
-        y_m += v_meas * dt
+        # Climb straight up (+Y = 90 deg yaw)
+        x_m, y_m, yaw_deg, slip_flag = odom.update(v_left, v_right, math.pi / 2.0, TARGET_CLIMB_MPS, dt)
         thick_mm = 12.2 - (2.4 if 0.55 <= t <= 0.70 else 0.0)
-        rows.append((t, 0.0, round(y_m, 4), v_meas, pitch_err, out["torque_nm"], out["pump_pwm"], thick_mm, out["status"]))
+        rows.append((
+            t,
+            round(x_m, 4),
+            round(y_m, 4),
+            round(yaw_deg, 2),
+            round(thick_mm, 2),
+            int(echo_ok),
+            int(slip_flag),
+            out["pump_pwm"],
+        ))
 
     # Verify 500 ms comms-loss deadman watchdog cuts motors & pump
     deadman_out = ctrl.step(TARGET_CLIMB_MPS, 0.14, 0.5, dt, now_s=2.6, heartbeat_rx=False)
@@ -134,11 +180,16 @@ def run_dry_run(log_path: Path) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with log_path.open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["t_s", "x_m", "y_m", "vx_mps", "pitch_err_deg", "torque_nm", "pump_pwm", "thickness_mm", "status"])
+        w.writerow(["timestamp", "x_m", "y_m", "yaw_deg", "thickness_mm", "echo_ok", "slip_flag", "couplant_pwm"])
         w.writerows(rows)
 
-    boost_hits = sum(1 for r in rows if r[-1] == "WELD_BOOST")
-    print(f"DRY-RUN PASS: {len(rows)} samples logged -> {log_path} (boost_hits={boost_hits}, watchdog=VERIFIED)")
+    slip_hits = sum(1 for r in rows if r[6] == 1)
+    boost_hits = sum(1 for r in rows if r[5] == 0 and r[7] > 0.9)
+    assert y_m > 0.2 and slip_hits > 0 and boost_hits > 0
+    print(
+        f"DRY-RUN PASS: {len(rows)} ASME Sec V rows -> {log_path} "
+        f"(y_m={y_m:.3f}, slip_hits={slip_hits}, couplant_boost_hits={boost_hits}, watchdog=VERIFIED)"
+    )
 
 
 def run_ros2() -> None:

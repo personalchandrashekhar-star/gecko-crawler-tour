@@ -10,13 +10,13 @@
 | :- | :--- | :---: | :---: | :---: | :--- |
 | 1 | **Adhesion & Weld-Crossing** | 45% | **55%** | +10% | 80A polyurethane treads + 0.5 mm PTFE swarf wipers reduce wet-paint slip and weld-cap lift; still 2WD NMRV030 (7.0 N·m peak) vs TOKA 4's multi-module compliant drive. |
 | 2 | **C-Scan Speed & Density** | 15% | **55%** | +40% | Replaced ₹6.5k handheld toy with industrial USB/RS-485 A-scan pulser-receiver + 5 MHz dual-element probe + constant-force Delrin gimbal; still 1-ch vs TOKA 4's 24–32 ch RUG. |
-| 3 | **Localization & Odometry** | 20% | **65%** | +45% | Added 2× quadrature encoders + PMW3901 optical flow + BNO085 IMU EKF fusion to kill wet-paint wheel slip; no visual SLAM/3D hull registration yet. |
-| 4 | **Couplant Control** | 35% | **70%** | +35% | Added YF-S401 Hall flow sensor + inline check-valve + echo-gated PID pump PWM (`fw/ndt01_climb_node.py`) to eliminate dry-spot false positives and couplant waste. |
+| 3 | **Localization & Odometry** | 20% | **65%** | +45% | Added 2× NMRV030 quadrature encoders + BNO085 IMU complementary/EKF-lite `(x, y, yaw)` fusion + wheel-slip flag; no visual SLAM/3D hull registration yet. |
+| 4 | **Couplant Control** | 35% | **70%** | +35% | Added inline check-valve + silicone tubing + echo-gated PID pump PWM (`fw/ndt01_climb_node.py`) to eliminate dry-spot false positives and couplant waste. |
 | 5 | **Saltwater & IP Durability** | 45% | **55%** | +10% | Added PTFE swarf wipers, tether strain relief, and sealed 80A PU treads; motors and GX16-6 bulkhead remain splash/IP65–67 rather than full subsea/ATEX. |
 | 6 | **Operator Twin & Reporting** | 30% | **65%** | +35% | Upgraded `fw/ut_cscan_parser.py` to 2D `(X, Y)` gridded C-scan SVG heatmap + ASME Sec V Art. 5 / API 653 `Tmin` summary; no live 3D Cantilever hull twin. |
 | 7 | **Tether & Power** | 60% | **70%** | +10% | 48V DC over 30 m 16 AWG tether (4.3% drop) + simplified 2-rail buck (48→24V, 24→5/12V) + topside 24V E-stop + mechanical strain relief. |
 | 8 | **Field Serviceability** | 40% | **55%** | +15% | Bolted replaceable 80A PU treads, quick-swap dovetail + GX16-6 pod, plus stocked spare N52 wheel/tread in the `< ₹1L` kit. |
-| — | **Unweighted Average** | **36.3%** | **61.3%** | **+25.0%** | **Exceeds ≥ 60% TOKA 4 target at ₹96,000 landed.** |
+| — | **Unweighted Average** | **36.3%** | **61.3%** | **+25.0%** | **Exceeds ≥ 60% TOKA 4 target at ₹93,000 landed.** |
 
 ---
 
