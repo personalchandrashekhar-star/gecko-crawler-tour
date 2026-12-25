@@ -49,17 +49,17 @@ const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
 rimLight.position.set(-420, 240, -380);
 scene.add(rimLight);
 
-const floorGrid = new THREE.GridHelper(680, 34, 0x262626, 0x141414);
+const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0e1411);
 scene.add(floorGrid);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
 
-// Instant GPU-native white wireframe material (zero main-thread EdgesGeometry stall!)
+// Exact operations-dark Phosphor lime wireframe material
 const matWire = new THREE.MeshBasicMaterial({
-  color: 0xffffff,
+  color: 0xA6D875,
   wireframe: true,
   transparent: true,
-  opacity: 0.62,
+  opacity: 0.72,
   clippingPlanes: [clipPlane]
 });
 
