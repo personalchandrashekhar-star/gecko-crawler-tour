@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f9">
+  <title>Indian COTS Modular NDT Crawler v1 | Prototype Explorer</title>
+  <meta name="description" content="First-prototype Indian COTS magnetic wall-climbing NDT crawler built with 2020/2040 aluminum extrusions, Raspberry Pi 5 SBC, and Nexxis-style quick-swap payload pods.">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .header-link {
+      text-decoration: none;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+    .header-link:hover { border-color: #cbd5e1; background: #f8fafc; }
+
+    #payload-bar {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      padding: 6px;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      z-index: 8;
+      white-space: nowrap;
+    }
+    #payload-bar .pb-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 6px 0 8px;
+    }
+    #payload-bar button {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    #payload-bar button[aria-pressed="true"] {
+      background: #0f766e;
+      border-color: #0f766e;
+      color: #fff;
+    }
+    body.blueprint #payload-bar {
+      background: rgba(7, 27, 54, 0.94);
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    body.blueprint #payload-bar .pb-label { color: #7dd3fc; }
+
+    .bom-summary {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 12px 13px;
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .bom-summary .k { font-size: 11px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
+    .bom-summary .v { font-size: 20px; font-weight: 800; color: #38bdf8; }
+
+    .bom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .bom-table th {
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      padding: 6px 6px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .bom-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #eef2f6;
+      vertical-align: top;
+      line-height: 1.35;
+    }
+    .bom-table .item-name { font-weight: 700; color: var(--ink); display: block; }
+    .bom-table .item-vendor { font-size: 10.5px; color: var(--muted); }
+    .bom-table .price { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .bom-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #9a3412;
+    }
+
+    .std-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+    .std-card h4 { margin: 0 0 4px; font-size: 13px; color: var(--ink); }
+    .std-card p { margin: 0; font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .std-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 900px) {
+      #payload-bar { bottom: 10px; max-width: calc(100% - 16px); overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="cots.html" id="brand-reset" aria-label="Indian COTS Modular Crawler v1">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#0f766e"/>
+      <path d="M9 14H27M9 22H27M14 9V27M22 9V27" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="18" cy="18" r="3.2" fill="#f97316"/>
+    </svg>
+    COTS <span>India v1</span>
+  </a>
+  <span class="crumb">Modular prototype</span>
+  <div class="actions">
+    <a class="header-link" href="index.html">← TOKA 4 Ref</a>
+    <button class="action" id="play" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
+      <span>Play inspection</span>
+    </button>
+    <button id="blueprint" title="Toggle 3D blueprint mode" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+      <span>Blueprint</span>
+    </button>
+    <button id="share" aria-label="Share this prototype link">
+      <svg viewBox="0 0 24 24"><path d="M8 10l8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4.5" r="3"/><circle cx="18" cy="19.5" r="3"/></svg>
+      <span>Share</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="stage" aria-label="3D COTS crawler explorer">
+    <div class="intro">
+      <div class="eyebrow"><i></i>2020/2040 Extrusion · RPi 5 · Quick-Swap Bay</div>
+      <h1>Indian COTS NDT Crawler</h1>
+      <p>Low-cost ₹55.5k prototype inspired by Nexxis Magneto's replaceable payload philosophy and sized for Indian Navy iDEX/SPRINT hull trials.</p>
+    </div>
+
+    <div id="volume">
+      <canvas tabindex="0" id="view" aria-label="3D model of Indian COTS magnetic crawler prototype. Drag to rotate, scroll to zoom, swap payloads below."></canvas>
+
+      <div id="payload-bar" role="group" aria-label="Quick-swap payload bay">
+        <span class="pb-label">Payload</span>
+        <button data-pod="ut" aria-pressed="true">UT Thickness Pod</button>
+        <button data-pod="rvi" aria-pressed="false">RVI Camera Pod</button>
+        <button data-pod="mfl" aria-pressed="false">MFL Weld Pod</button>
+      </div>
+
+      <div class="zoom bar">
+        <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></svg></button>
+      </div>
+      <span id="notice" role="status"></span>
+    </div>
+
+    <div id="tools">
+      <div class="bar views">
+        <button id="turn" title="View the underside" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8ZM2 12l10 6 10-6M2 16l10 6 10-6"/></svg>
+          <span>Underside</span>
+        </button>
+        <button id="explode" title="Separate modular subassemblies" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m12 2 8 4-8 4-8-4ZM4 10l6 3v8l-6-3ZM20 10l-6 3v8l6-3Z"/></svg>
+          <span>Explode</span>
+        </button>
+      </div>
+      <div class="hint">Hot-swap front dovetail payloads · Drag to rotate · Scroll to zoom</div>
+    </div>
+  </section>
+
+  <aside>
+    <nav aria-label="Sidebar mode">
+      <button id="bom-tab" aria-pressed="true">Indian BOM (₹)</button>
+      <button id="std-tab" aria-pressed="false">Parts &amp; Standards</button>
+    </nav>
+
+    <div id="bom-pane" style="flex:1;overflow-y:auto;padding:12px;">
+      <div class="bom-summary">
+        <div>
+          <div class="k">V1 Prototype Estimate</div>
+          <div style="font-size:11px;color:#cbd5e1;">12 COTS line items · Local India</div>
+        </div>
+        <div class="v">₹55,500</div>
+      </div>
+      <table class="bom-table" aria-label="Indian COTS Bill of Materials">
+        <thead>
+          <tr><th>Subsystem / Part</th><th style="text-align:right;">INR (₹)</th></tr>
+        </thead>
+        <tbody id="bom-body"></tbody>
+      </table>
+      <div class="bom-note">
+        <strong>Optional Payload Add-on:</strong> Pod C (MFL Weld Array w/ Hall sensors &amp; yoke magnets) adds roughly <strong>₹6,500–₹14,000</strong> depending on Hall array density.
+      </div>
+    </div>
+
+    <div id="std-pane" hidden style="flex:1;overflow-y:auto;padding:12px;">
+      <div class="std-card">
+        <span class="std-badge">Nexxis-Style Modularity</span>
+        <h4>Universal Dovetail Payload Rail</h4>
+        <p>Front quick-release aluminum dovetail latch + XT30 24V power + USB-C/RS485 pogo pins allow 30-second field swaps between UT Thickness, RVI Camera, and MFL Weld pods without rewiring the RPi 5 carrier.</p>
+      </div>
+      <div class="std-card">
+        <span class="std-badge">Indian Navy · iDEX / SPRINT</span>
+        <h4>DISC Robotic Hull Inspection Need</h4>
+        <p>Targets Indian Navy SPRINT / DISC requirements for remote magnetic crawlers that inspect vertical warship steel hulls, tanks, and welds without dry-docking or high-risk diver/scaffolding entry.</p>
+      </div>
+      <div class="std-card">
+        <span class="std-badge">MIP Framework</span>
+        <h4>Manufacturing Info / Indigenisation</h4>
+        <p>In iDEX workflows, MIP covers the Manufacturing Information Package and milestone indigenisation plans required to graduate a COTS prototype into shipyard-ready hardware (Mazagon Dock, Cochin Shipyard).</p>
+      </div>
+      <div class="std-card">
+        <span class="std-badge">NDT Codes &amp; Class Rules</span>
+        <h4>ISO 9712 · ASME V · API 653 · IRS</h4>
+        <p><strong>ISO 9712</strong> certifies Level 2 UT inspectors; <strong>ASME Sec V Art. 5</strong> governs ultrasonic thickness gauging; <strong>API 653</strong> sets storage-tank T<sub>min</sub> rules; <strong>IRS / IACS UR Z</strong> (Z10/Z17/Z35) governs ship hull thickness surveys.</p>
+      </div>
+      <div id="cots-parts-list"></div>
+    </div>
+  </aside>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="cots.js"></script>
+</body>
+</html>
