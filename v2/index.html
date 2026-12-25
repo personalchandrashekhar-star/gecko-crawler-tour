@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <title>NDT-02 // Articulated Spine · V2</title>
+  <title>NDT-02 // Monoblock · V2</title>
   <style>
     :root {
       --bg: #000000;
@@ -495,7 +495,7 @@
   <header id="topbar">
     <div id="brand">
       <span class="dot"></span>
-      <span>&gt; NDT-02 // ARTICULATED SPINE · V2</span>
+      <span>&gt; NDT-02 // MONOBLOCK · V2</span>
       <span id="live-hud">PULL <b id="hud-pull">840 N</b> · SF <b id="hud-sf">6.5×</b> · 48V</span>
     </div>
     <nav id="modes" aria-label="Viewport mode">
@@ -596,7 +596,7 @@
       <div class="sec">
         <div class="sec-h">│ Unit Economics <span>INR</span></div>
         <div class="kpi-grid" style="margin-bottom:10px;">
-          <div class="kpi"><div class="k">V2 Landed (&lt;₹1L)</div><div class="v hi">₹99,500</div></div>
+          <div class="kpi"><div class="k">V2 Landed (&lt;₹1L)</div><div class="v hi">₹98,800</div></div>
           <div class="kpi"><div class="k">Target vs TOKA 4</div><div class="v hi">~67% Est.</div></div>
         </div>
         <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">
@@ -613,14 +613,14 @@
       </div>
 
       <div class="sec">
-        <div class="sec-h">│ V2 Spine CAD &amp; Shared Sim Stack <span>NDT-02</span></div>
+        <div class="sec-h">│ V2 Monoblock CAD &amp; Shared Sim Stack <span>NDT-02</span></div>
         <div class="dl-grid">
-          <a href="../cad/ndt02_spine.step" download><span>V2 Spine</span><strong>.STEP</strong></a>
+          <a href="./ndt02_v2.step" download><span>V2 Monoblock</span><strong>.STEP</strong></a>
           <a href="../assets/ndt02_spine.glb" download><span>V2 Mesh</span><strong>.GLB</strong></a>
           <a href="../sim/curvature_check.py" download><span>Curvature</span><strong>.PY</strong></a>
           <a href="../sim/ndt01_unibody.xml" download><span>Base MJCF</span><strong>.XML</strong></a>
           <a href="../fw/ndt01_climb_node.py" download><span>EKF Node</span><strong>.PY</strong></a>
-          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_concepts.py" target="_blank" rel="noopener"><span>Spine CAD</span><strong>↗</strong></a>
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/v2/build_v2.py" target="_blank" rel="noopener"><span>V2 CAD</span><strong>↗</strong></a>
         </div>
       </div>
 
@@ -648,15 +648,15 @@
       <div class="sec">
         <div class="sec-h">│ Anti-Sycophancy Pivot <span>V1 → V2</span></div>
         <table>
-          <thead><tr><th>Spec</th><th>V1 Unibody</th><th>V2 Spine</th></tr></thead>
+          <thead><tr><th>Spec</th><th>V1 Unibody</th><th>V2 Monoblock</th></tr></thead>
           <tbody>
-            <tr><td><strong>Frame</strong></td><td>Rigid 5 mm plate</td><td style="color:var(--accent);">±15° dual-pod U-joint</td></tr>
-            <tr><td><strong>4WD Drive</strong></td><td>2 motors + HTD-5M belt</td><td style="color:var(--accent);">4× independent motors</td></tr>
-            <tr><td><strong>Front Rocker</strong></td><td>Locked 0° (belt twist!)</td><td style="color:var(--accent);">Live ±15° roll/pitch</td></tr>
-            <tr><td><strong>Ø600 mm Circ</strong></td><td>WARN (109 N, 26 mm sag)</td><td style="color:var(--accent);">PASS (4.2 mm eff. sag)</td></tr>
-            <tr><td><strong>Compound Welds</strong></td><td>Rigid frame bridge</td><td style="color:var(--accent);">Full twist compliance</td></tr>
-            <tr><td><strong>TOKA 4 Score</strong></td><td>61.3% (verified)</td><td style="color:var(--accent);">~67% (est.)</td></tr>
-            <tr><td><strong>Landed BOM</strong></td><td>₹96,600</td><td style="color:var(--amber);">₹99,500 (&lt;₹1L)</td></tr>
+            <tr><td><strong>Drive</strong></td><td>2 motors + HTD-5M belt</td><td style="color:var(--accent);">4× Inboard Worm 4WD (Beltless)</td></tr>
+            <tr><td><strong>Chassis</strong></td><td>Open-frame 5 mm plate</td><td style="color:var(--accent);">Boxed 6061-T6 + Truss Floor (CG &lt; 48 mm)</td></tr>
+            <tr><td><strong>Electronics</strong></td><td>Tall external plastic box</td><td style="color:var(--accent);">Recessed IP65 Bay + Smoked PC Lid</td></tr>
+            <tr><td><strong>UT Sled</strong></td><td>Exposed front rail</td><td style="color:var(--accent);">Anti-Snag Bumper + Spring-Gimbaled Sled</td></tr>
+            <tr><td><strong>Swarf Control</strong></td><td>None</td><td style="color:var(--accent);">4× Slotted PTFE Wheel Wipers</td></tr>
+            <tr><td><strong>TOKA 4 Score</strong></td><td>61.3% (verified)</td><td style="color:var(--accent);">~72% (est.)</td></tr>
+            <tr><td><strong>Landed BOM</strong></td><td>₹96,600</td><td style="color:var(--amber);">₹98,800 (&lt;₹1L)</td></tr>
           </tbody>
         </table>
       </div>
@@ -665,9 +665,9 @@
         <div class="sec-h">│ Status Before GD&amp;T Freeze <span>HONEST</span></div>
         <table>
           <tbody>
-            <tr><td>Spine B-Rep</td><td class="r" style="color:var(--ok);">Concept STEP/GLB live</td></tr>
+            <tr><td>Monoblock B-Rep</td><td class="r" style="color:var(--ok);">STEP/GLB live</td></tr>
             <tr><td>Threaded GD&amp;T CAD</td><td class="r" style="color:var(--amber);">Pending design freeze</td></tr>
-            <tr><td>MuJoCo Spine Twin</td><td class="r" style="color:var(--amber);">Next after freeze</td></tr>
+            <tr><td>MuJoCo Hull Twin</td><td class="r" style="color:var(--amber);">Next after freeze</td></tr>
             <tr><td>Shared Electronics</td><td class="r" style="color:var(--ok);">48V / RPi 5 / GX16-6</td></tr>
           </tbody>
         </table>
@@ -684,17 +684,17 @@
           <div class="kpi"><div class="k">Magnetics (100mm)</div><div class="v hi">210 N/w</div></div>
           <div class="kpi"><div class="k">Plate FEA (Ribbed)</div><div class="v">0.149 mm</div></div>
           <div class="kpi"><div class="k">Thermal (45°C amb)</div><div class="v">59.9 °C</div></div>
-          <div class="kpi"><div class="k">Curvature Gate</div><div class="v hi">Ø600 Ax PASS</div></div>
+          <div class="kpi"><div class="k">Hull / Tank Gate</div><div class="v hi">4WD PASS</div></div>
           <div class="kpi"><div class="k">Gazebo / ROS 2</div><div class="v hi">0 URDF err</div></div>
           <div class="kpi"><div class="k">Procurement CSV</div><div class="v">25 rows</div></div>
         </div>
       </div>
 
       <div class="sec">
-        <div class="sec-h">│ Gecko TOKA 4 Benchmark <span>~67% EST. AT ₹99.5K</span></div>
+        <div class="sec-h">│ Gecko TOKA 4 Benchmark <span>~72% EST. AT ₹98.8K</span></div>
         <div class="kpi-grid">
-          <div class="kpi"><div class="k">V1 → V2 Target</div><div class="v hi">61.3% → ~67%</div></div>
-          <div class="kpi"><div class="k">Landed V2 BOM</div><div class="v hi">₹99,500 (&lt;₹1L)</div></div>
+          <div class="kpi"><div class="k">V1 → V2 Target</div><div class="v hi">61.3% → ~72%</div></div>
+          <div class="kpi"><div class="k">Landed V2 BOM</div><div class="v hi">₹98,800 (&lt;₹1L)</div></div>
         </div>
         <div style="font-size:11px;color:#94a3b8;margin-top:6px;">
           Branch &amp; V1 benchmark:
@@ -741,6 +741,6 @@
     }
   }
   </script>
-  <script type="module" src="./studio.js?v=2"></script>
+  <script type="module" src="./studio.js?v=3"></script>
 </body>
 </html>
