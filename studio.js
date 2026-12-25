@@ -384,10 +384,10 @@ loader.load(
       new THREE.Vector3(bootPos.x + 28, 6.5, bootPos.z + rearSign * 340)
     ]);
     const umbilicalMat = new THREE.MeshStandardMaterial({
-      color: 0x171c22, roughness: 0.58, metalness: 0.15, clippingPlanes: [clipPlane]
+      color: 0xd95f18, roughness: 0.42, metalness: 0.12, clippingPlanes: [clipPlane]
     });
     const tetherMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(umbilicalCurve, 48, 6.0, 14, false),
+      new THREE.TubeGeometry(umbilicalCurve, 48, 7.0, 14, false),
       umbilicalMat
     );
     registerTetherPart(tetherMesh, 'tether_umbilical_cable', umbilicalMat, false);
@@ -401,16 +401,16 @@ loader.load(
       new THREE.Vector3(bootPos.x + 18, 5.2, bootPos.z + rearSign * 340)
     ]);
     const safetyMat = new THREE.MeshStandardMaterial({
-      color: 0xa4aeb8, roughness: 0.34, metalness: 0.88, clippingPlanes: [clipPlane]
+      color: 0xd2dbe4, roughness: 0.25, metalness: 0.90, clippingPlanes: [clipPlane]
     });
     const safetyMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(safetyCurve, 40, 2.2, 8, false),
+      new THREE.TubeGeometry(safetyCurve, 40, 2.6, 8, false),
       safetyMat
     );
     registerTetherPart(safetyMesh, 'tether_safety_wire', safetyMat, true);
 
     const tieMat = new THREE.MeshStandardMaterial({
-      color: 0x9e3c10, roughness: 0.35, metalness: 0.5, clippingPlanes: [clipPlane]
+      color: 0x11151a, roughness: 0.72, metalness: 0.1, clippingPlanes: [clipPlane]
     });
     const tieGeo = new THREE.TorusGeometry(9.6, 1.8, 8, 24);
     [0.25, 0.55, 0.82].forEach((t, idx) => {
