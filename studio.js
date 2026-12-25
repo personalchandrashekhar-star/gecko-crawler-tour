@@ -213,12 +213,10 @@ updatePhysics();
 
 // --- Viewport Mode Toggles ---
 const modeBtns = document.querySelectorAll('#modes button[data-mode]');
-const renderOverlay = document.getElementById('render-overlay');
 modeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const mode = btn.dataset.mode;
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-    renderOverlay.hidden = mode !== 'render';
     if (mode === 'wire') allMeshes.forEach((m) => { m.material = matWire; });
     else if (mode === 'solid') allMeshes.forEach((m) => { m.material = solidMats.get(m); });
   });
