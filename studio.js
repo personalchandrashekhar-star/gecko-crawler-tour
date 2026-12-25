@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const viewport = document.getElementById('viewport');
 const loadingEl = document.getElementById('loading');
@@ -13,14 +12,32 @@ renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.24;
 renderer.localClippingEnabled = true;
 viewport.appendChild(renderer.domElement);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
+function makeStudioBackdropTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(256, 236, 24, 256, 256, 360);
+  g.addColorStop(0, '#182028');
+  g.addColorStop(0.55, '#0c1116');
+  g.addColorStop(1, '#040608');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 512, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 
-const camera = new THREE.PerspectiveCamera(32, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
+const studioBackdropTex = makeStudioBackdropTex();
+const blackBg = new THREE.Color(0x000000);
+
+const scene = new THREE.Scene();
+scene.background = studioBackdropTex;
+
+const camera = new THREE.PerspectiveCamera(28, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
 camera.position.set(410, 225, 435);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -32,10 +49,41 @@ controls.autoRotate = true;
 controls.autoRotateSpeed = 0.35;
 renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
-// High-contrast KeyShot studio reflections
+// Custom KeyShot Studio Softbox Environment
+function buildStudioEnv(pmremGen) {
+  const envScene = new THREE.Scene();
+  const domeGeo = new THREE.SphereGeometry(50, 24, 16);
+  const domeMat = new THREE.MeshBasicMaterial({ color: 0x070a0e, side: THREE.BackSide });
+  envScene.add(new THREE.Mesh(domeGeo, domeMat));
+
+  const panels = [];
+  const addPanel = (w, h, hex, intensity, pos, rotX = null) => {
+    const geo = new THREE.PlaneGeometry(w, h);
+    const col = new THREE.Color(hex).multiplyScalar(intensity);
+    const mat = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(...pos);
+    if (rotX !== null) mesh.rotation.x = rotX;
+    else mesh.lookAt(0, 0, 0);
+    envScene.add(mesh);
+    panels.push(geo, mat);
+  };
+
+  addPanel(36, 12, 0xffffff, 4.5, [0, 22, 0], Math.PI / 2); // overhead wide softbox strip
+  addPanel(18, 18, 0xfff2e0, 3.8, [20, 12, 18]);           // front-right warm key softbox
+  addPanel(24, 8,  0x8ecae6, 4.2, [-22, 10, -18]);         // back-left cool steel-blue rim strip
+  addPanel(20, 6,  0xdbe7f4, 2.6, [-20, 2, 20]);           // low front-left grazing kick panel
+
+  const rt = pmremGen.fromScene(envScene, 0.04);
+  domeGeo.dispose();
+  domeMat.dispose();
+  panels.forEach((d) => d.dispose());
+  return rt.texture;
+}
+
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-scene.environmentIntensity = 0.85;
+scene.environment = buildStudioEnv(pmrem);
+scene.environmentIntensity = 1.35;
 
 // Dramatic 3-point industrial studio lighting
 scene.add(new THREE.HemisphereLight(0xdce4ee, 0x0b0f14, 0.42));
@@ -81,19 +129,48 @@ function makeBrushedMetalTex() {
 }
 const brushedTex = makeBrushedMetalTex();
 
-// Tactical floor grid (wire mode) + matte dark shadow receiver (solid mode)
+// Tactical floor grid (wire mode) + subtle dark reflective floor & contact shadow (solid mode)
 const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0d1310);
+floorGrid.visible = false;
 scene.add(floorGrid);
 
 const studioFloor = new THREE.Mesh(
   new THREE.PlaneGeometry(1400, 1400),
-  new THREE.MeshStandardMaterial({ color: 0x070a0d, roughness: 0.72, metalness: 0.25 })
+  new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.38, metalness: 0.35 })
 );
 studioFloor.rotation.x = -Math.PI / 2;
 studioFloor.position.y = -0.5;
 studioFloor.receiveShadow = true;
-studioFloor.visible = false;
+studioFloor.visible = true;
 scene.add(studioFloor);
+
+function makeContactShadowTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(128, 128, 16, 128, 128, 124);
+  g.addColorStop(0, 'rgba(0, 0, 0, 0.78)');
+  g.addColorStop(0.55, 'rgba(0, 0, 0, 0.34)');
+  g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+
+const contactShadow = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 1),
+  new THREE.MeshBasicMaterial({
+    map: makeContactShadowTex(),
+    transparent: true,
+    depthWrite: false,
+    opacity: 0.88
+  })
+);
+contactShadow.rotation.x = -Math.PI / 2;
+contactShadow.position.y = 0.2;
+contactShadow.scale.set(480, 480, 1);
+contactShadow.visible = true;
+scene.add(contactShadow);
 
 const rigGroup = new THREE.Group();
 scene.add(rigGroup);
@@ -135,6 +212,12 @@ const matEdgeDetail = new THREE.LineBasicMaterial({
   color: 0xd0d7de,
   transparent: true,
   opacity: 0.34,
+  clippingPlanes: [clipPlane]
+});
+const matEdgeSolidCrease = new THREE.LineBasicMaterial({
+  color: 0x050709,
+  transparent: true,
+  opacity: 0.20,
   clippingPlanes: [clipPlane]
 });
 const matEdgeHover = new THREE.LineBasicMaterial({
@@ -208,11 +291,21 @@ function buildIndustrialMaterial(name) {
 const allMeshes = [];
 const allEdges = [];
 const solidMats = new Map();
-let activeMode = 'wire';
+let activeMode = 'solid';
 
 function isDensePart(rawName) {
   const n = rawName.toLowerCase();
   return /tire|cheek|bolt|shcs|nut|washer|spring|coil|transducer|bnc|circlip|fin|gland|pin|key/.test(n);
+}
+
+function applyEdgeState(line, isSolid) {
+  if (isSolid) {
+    line.visible = !line.userData.isDense;
+    line.material = matEdgeSolidCrease;
+  } else {
+    line.visible = true;
+    line.material = line.userData.baseMat;
+  }
 }
 
 const loader = new GLTFLoader();
@@ -230,10 +323,12 @@ loader.load(
       child.material = activeMode === 'wire' ? matBlueprintOcc : mat;
       allMeshes.push(child);
 
-      const edges = new THREE.EdgesGeometry(child.geometry, isDensePart(name) ? 50 : 35);
-      const line = new THREE.LineSegments(edges, isDensePart(name) ? matEdgeDetail : matEdgePrimary);
-      line.userData.baseMat = isDensePart(name) ? matEdgeDetail : matEdgePrimary;
-      line.visible = activeMode === 'wire';
+      const dense = isDensePart(name);
+      const edges = new THREE.EdgesGeometry(child.geometry, dense ? 50 : 35);
+      const line = new THREE.LineSegments(edges, dense ? matEdgeDetail : matEdgePrimary);
+      line.userData.isDense = dense;
+      line.userData.baseMat = dense ? matEdgeDetail : matEdgePrimary;
+      applyEdgeState(line, activeMode === 'solid');
       child.add(line);
       child.userData.edgeLine = line;
       allEdges.push(line);
@@ -250,6 +345,8 @@ loader.load(
     model.position.z -= center.z;
     model.position.y -= box.min.y;
     model.updateMatrixWorld(true);
+
+    contactShadow.scale.set(size.x * 1.45, size.z * 1.45, 1);
 
     const target = new THREE.Vector3(window.innerWidth > 920 ? 55 : 0, size.y * 0.48, 0);
     controls.target.copy(target);
@@ -335,10 +432,16 @@ modeBtns.forEach((btn) => {
     activeMode = btn.dataset.mode;
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     const isSolid = activeMode === 'solid';
+    scene.background = isSolid ? studioBackdropTex : blackBg;
     studioFloor.visible = isSolid && !isWall;
+    contactShadow.visible = isSolid && !isWall;
     floorGrid.visible = !isSolid && !isWall;
     allMeshes.forEach((m) => { m.material = isSolid ? solidMats.get(m) : matBlueprintOcc; });
-    allEdges.forEach((l) => { l.visible = !isSolid; });
+    allEdges.forEach((l) => applyEdgeState(l, isSolid));
+    if (hoveredEdge) {
+      hoveredEdge.material = matEdgeHover;
+      hoveredEdge.visible = true;
+    }
   });
 });
 
@@ -348,6 +451,7 @@ wallBtn.addEventListener('click', () => {
   wallBtn.setAttribute('aria-pressed', String(isWall));
   hullPlane.visible = isWall;
   studioFloor.visible = !isWall && activeMode === 'solid';
+  contactShadow.visible = !isWall && activeMode === 'solid';
   floorGrid.visible = !isWall && activeMode !== 'solid';
 });
 
@@ -382,7 +486,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   raycaster.setFromCamera(pointer, camera);
   const hits = raycaster.intersectObjects(allMeshes, false);
   if (hoveredEdge) {
-    hoveredEdge.material = hoveredEdge.userData.baseMat;
+    applyEdgeState(hoveredEdge, activeMode === 'solid');
     hoveredEdge = null;
   }
   if (hits.length) {
@@ -391,9 +495,10 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     ttTitle.textContent = title;
     ttSpec.textContent = spec;
     tooltip.hidden = false;
-    if (obj.userData.edgeLine && activeMode === 'wire') {
+    if (obj.userData.edgeLine) {
       hoveredEdge = obj.userData.edgeLine;
       hoveredEdge.material = matEdgeHover;
+      hoveredEdge.visible = true;
     }
   } else {
     tooltip.hidden = true;
@@ -401,7 +506,10 @@ renderer.domElement.addEventListener('pointermove', (e) => {
 });
 renderer.domElement.addEventListener('pointerleave', () => {
   tooltip.hidden = true;
-  if (hoveredEdge) { hoveredEdge.material = hoveredEdge.userData.baseMat; hoveredEdge = null; }
+  if (hoveredEdge) {
+    applyEdgeState(hoveredEdge, activeMode === 'solid');
+    hoveredEdge = null;
+  }
 });
 
 // --- 1-Click Camera View Presets ---
