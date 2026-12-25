@@ -1,0 +1,20 @@
+name: NDT-01 CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install physics dependencies
+        run: pip install --no-cache-dir mujoco numpy
+      - name: Run master verification suite
+        run: python3 sim/verify_all.py

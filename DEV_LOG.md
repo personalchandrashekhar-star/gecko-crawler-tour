@@ -116,3 +116,14 @@
   - Rebuilt `assets/cots_v2_cad.glb` (`3,578,644` bytes / `3.5 MB`) with `linear_deflection=0.8, angular_deflection=0.45`.
 - **Master CI Suite (`sim/verify_all.py`):**
   - **16/16 PASSED** (`7` `py_compile` checks, `6` script/sim runs including MuJoCo climb + dry-run firmware, `elec/netlist.json`, `sim/ndt01_world.sdf`, and `sim/ndt01_unibody.urdf` 4 continuous joints).
+
+
+---
+
+## 9. Sprint 5 GitHub Actions CI & Front Page
+
+- **GitHub Actions CI (`.github/workflows/ci.yml`):**
+  - Runs on `push` / `pull_request` to `main` (Python 3.12, `mujoco` + `numpy`, `python3 sim/verify_all.py`).
+  - Validated with `yaml.safe_load`.
+- **Front Page (`README.md`):**
+  - Added concise project front page linking live console, Rev 6 fab pack, verified engineering numbers, architecture/harness/C-scan docs, and `python3 sim/verify_all.py` quickstart.
