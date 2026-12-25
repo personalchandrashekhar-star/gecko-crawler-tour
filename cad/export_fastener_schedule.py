@@ -1,0 +1,39 @@
+"""Export Peenya/Bhosari shop-floor fastener & hardware procurement schedule to CSV."""
+
+import csv
+from pathlib import Path
+
+OUT_CSV = Path(__file__).resolve().parent / "FASTENER_SCHEDULE.csv"
+
+ITEMS = [
+    ("ISO 4762 SHCS M4x12", "M4", "12 mm", 16, "SS316", "Stiffener L-angle & PG9/sensor mounts"),
+    ("ISO 4762 SHCS M5x16", "M5", "16 mm", 16, "SS316", "NMRV030 & rocker bracket mounting"),
+    ("ISO 4762 SHCS M5x48", "M5", "48 mm", 4, "SS316", "IP65 electronics box through-plate stack"),
+    ("ISO 4762 SHCS M6x20", "M6", "20 mm", 16, "SS316", "KFL002 flange bearing & wheel hub"),
+    ("ISO 7089 Flat Washer M4", "M4", "0.8 mm", 32, "SS316", "Under SHCS M4 heads & nuts"),
+    ("ISO 7089 Flat Washer M5", "M5", "1.0 mm", 40, "SS316", "Under SHCS M5 heads & nuts"),
+    ("ISO 7089 Flat Washer M6", "M6", "1.6 mm", 32, "SS316", "Under KFL002 & M6 SHCS"),
+    ("DIN 985 Nyloc Nut M4", "M4", "-", 16, "SS316", "Vibration-proof M4 retention"),
+    ("DIN 985 Nyloc Nut M5", "M5", "-", 20, "SS316", "Vibration-proof M5 retention"),
+    ("DIN 985 Nyloc Nut M6", "M6", "-", 16, "SS316", "Vibration-proof KFL002 retention"),
+    ("KFL002 Pillow/Flange Bearing", "15 mm ID", "-", 4, "SS304/Zinc", "Drive & idler axle support"),
+    ("6061-T6 L-Angle 20x20x3 mm", "20x20x3", "260 mm", 2, "6061-T6", "Bolted side stiffener ribs"),
+    ("Silicone Thermal Pad Sheet", "136x150", "1.5 mm", 1, "3.0 W/mK", "IP65 buck/MDD10A to 6061 heatsink"),
+    ("Precision Keyed Shaft Ø12 h6", "12 mm", "110 mm", 4, "SS316", "Magnetic wheel drive/idler axles"),
+    ("DIN 6799 E-Clip", "12 mm", "1.1 mm", 8, "SS304", "Axial shaft retention on Ø12 h6"),
+    ("PG9 Waterproof Cable Gland", "PG9", "-", 2, "PA66/IP68", "IP65 enclosure tether & pod exit"),
+    ("IP67 GX16 6-Pin Bulkhead", "GX16-6", "-", 1, "SS304/Chrome", "UT probe pod bus"),
+    ("Bow/D-Shackle Fall-Arrest", "Ø12 pin", "-", 1, "SS316", "Rear Ø14 mm lug 5x fall-arrest tether"),
+]
+
+
+def main() -> None:
+    with open(OUT_CSV, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["item", "size", "length_or_thick", "qty", "grade", "application"])
+        writer.writerows(ITEMS)
+    print(f"Exported {len(ITEMS)} procurement rows -> {OUT_CSV}")
+
+
+if __name__ == "__main__":
+    main()

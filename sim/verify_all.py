@@ -19,6 +19,7 @@ PY_COMPILE_TARGETS = [
     "sim/magnet_flux_sweep.py",
     "sim/plate_fea_check.py",
     "sim/thermal_check.py",
+    "cad/export_fastener_schedule.py",
 ]
 
 RUN_TARGETS = [
@@ -28,6 +29,7 @@ RUN_TARGETS = [
     ("sim/thermal_check.py", []),
     ("fw/ndt01_climb_node.py", ["--dry-run"]),
     ("fw/ut_cscan_parser.py", []),
+    ("cad/export_fastener_schedule.py", []),
 ]
 
 

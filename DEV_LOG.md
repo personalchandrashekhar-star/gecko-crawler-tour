@@ -127,3 +127,13 @@
   - Validated with `yaml.safe_load`.
 - **Front Page (`README.md`):**
   - Added concise project front page linking live console, Rev 6 fab pack, verified engineering numbers, architecture/harness/C-scan docs, and `python3 sim/verify_all.py` quickstart.
+
+
+---
+
+## 10. Sprint 6 Fastener & Cut-List Procurement Pack
+
+- **Fastener & Hardware Schedule (`cad/export_fastener_schedule.py` → `cad/FASTENER_SCHEDULE.csv`):**
+  - Exported `18` Peenya/Bhosari shop procurement rows (ISO 4762 SHCS M4/M5/M6, ISO 7089 washers, DIN 985 nyloc nuts, KFL002 bearings, `20×20×3 mm` 6061-T6 L-angles, `1.5 mm` silicone thermal pad, Ø12 h6 keyed shafts, DIN 6799 E-clips, PG9 glands, IP67 GX16 6-pin bulkhead, SS316 D-shackle).
+- **Master CI (`sim/verify_all.py`):**
+  - Integrated `cad/export_fastener_schedule.py` (`py_compile` + run); **18/18 PASSED**.
