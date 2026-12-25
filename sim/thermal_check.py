@@ -26,14 +26,18 @@ def main() -> None:
     t_bare_c = T_AMB_C + Q_TOTAL_W / (H_CONV_RAD_PC * A_BOX_M2)
     bare_status = "PASS" if t_bare_c <= LIMIT_BARE_C else "OVERHEAT FAIL"
 
-    # Case 2: Buck + MDD10A bolted to 5 mm 6061-T6 unibody plate heatsink
+    # Case 2: Buck + MDD10A bolted to 5 mm 6061-T6 unibody plate heatsink via 1.5 mm 3.0 W/mK pad
+    pad_t_m = 0.0015
+    pad_k_w_mk = 3.0
+    pad_a_eff_m2 = 0.0040  # ~40 cm^2 active power-device contact footprint
+    dt_pad_c = (Q_BUCK_48_24_W + Q_BUCK_AUX_W + Q_MDD10A_W) * pad_t_m / (pad_k_w_mk * pad_a_eff_m2)
     g_total_w_per_k = (H_CONV_RAD_PC * A_BOX_M2) + (H_PLATE_EFF * A_PLATE_M2)
-    t_heatsink_c = T_AMB_C + Q_TOTAL_W / g_total_w_per_k
+    t_heatsink_c = T_AMB_C + Q_TOTAL_W / g_total_w_per_k + dt_pad_c
     hs_status = "PASS" if t_heatsink_c <= LIMIT_HEATSINK_C else "FAIL"
 
     print("=== NDT-01 IP65 Thermal Check (45 C Indian Shipyard Ambient, 25.5 W Load) ===")
     print(f"Bare Polycarbonate Box : {t_bare_c:.2f} C (limit <= {LIMIT_BARE_C:.0f} C) -> {bare_status}")
-    print(f"With 6061-T6 Heatsink  : {t_heatsink_c:.2f} C (limit <= {LIMIT_HEATSINK_C:.0f} C) -> {hs_status}")
+    print(f"With 6061-T6 Heatsink  : {t_heatsink_c:.2f} C (incl. +{dt_pad_c:.2f} C pad, limit <= {LIMIT_HEATSINK_C:.0f} C) -> {hs_status}")
 
 
 if __name__ == "__main__":

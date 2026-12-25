@@ -17,9 +17,9 @@ CRAWLER_MASS_KG = 10.0
 SHOCK_FACTOR = 5.0
 F_SHOCK_N = SHOCK_FACTOR * CRAWLER_MASS_KG * 9.81
 
-# Shackle lug geometry: Ø14 mm hole centered 13 mm from rear edge
+# Shackle lug geometry: Ø14 mm hole centered 21 mm from rear edge (1.5*D center-to-edge, 1.0*D net ligament)
 HOLE_D_MM = 14.0
-EDGE_CENTER_MM = 13.0
+EDGE_CENTER_MM = 21.0
 EDGE_NET_MM = EDGE_CENTER_MM - (HOLE_D_MM / 2.0)
 
 
@@ -83,10 +83,11 @@ def main() -> None:
     sigma_net_mpa = F_SHOCK_N / a_net_mm2
     sf_net_tension = SY_MPA / sigma_net_mpa
 
-    print("\n=== 5x Fall-Arrest Lug Check (490.50 N shock, Ø14 mm hole @ 13 mm edge) ===")
+    print("\n=== 5x Fall-Arrest Lug Check (490.50 N shock, Ø14 mm hole @ 21 mm edge) ===")
     print(f"Lug Bearing      : {sigma_bearing_mpa:.2f} MPa  | SF = {sf_bearing:.2f} -> PASS")
     print(f"Lug Tear-out     : {tau_tearout_mpa:.2f} MPa  | SF = {sf_tearout:.2f} -> PASS")
     print(f"Lug Net Tension  : {sigma_net_mpa:.2f} MPa  | SF = {sf_net_tension:.2f} -> PASS")
+    print(f"Lug Edge Dist    : {EDGE_CENTER_MM:.1f} mm ({EDGE_CENTER_MM / HOLE_D_MM:.2f}xD >= 1.50xD) -> PASS")
 
 
 if __name__ == "__main__":

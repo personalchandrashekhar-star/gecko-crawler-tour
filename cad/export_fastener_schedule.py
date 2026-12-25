@@ -24,6 +24,10 @@ ITEMS = [
     ("PG9 Waterproof Cable Gland", "PG9", "-", 2, "PA66/IP68", "IP65 enclosure tether & pod exit"),
     ("IP67 GX16 6-Pin Bulkhead", "GX16-6", "-", 1, "SS304/Chrome", "UT probe pod bus"),
     ("Bow/D-Shackle Fall-Arrest", "Ø12 pin", "-", 1, "SS316", "Rear Ø14 mm lug 5x fall-arrest tether"),
+    ("Nylon Isolating Washer M4/M5/M6", "M4-M6", "1.0 mm", 104, "PA66", "Galvanic isolation 6061-T6 vs SS316"),
+    ("Marine Anti-Seize Compound", "50 g", "-", 1, "Duralac/Tef-Gel", "Thread & KFL001 bore salt-spray barrier"),
+    ("PTFE Wheel Scraper Wiper", "34x15", "2.0 mm", 4, "PTFE", "Swarf/spatter wiper 0.5 mm ahead of cheek"),
+    ("Inline Couplant Check-Valve", "6 mm OD", "-", 1, "Brass/Viton", "Prevent 30 m vertical couplant back-siphon"),
 ]
 
 

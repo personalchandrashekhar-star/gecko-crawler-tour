@@ -146,3 +146,9 @@
 - **30 m Tether Drag (`sim/run_mujoco_climb.py`):** Added `-18.0 N` Z-force at rear chassis lug (`[0.015, 0, -0.153] m`) via `mj_applyFT`; upgraded 2WD climb loop to PI (`kp=4.0, ki=2.0`, `±7.5 N·m`). **PASS:** `0.300 -> 0.664 m` (`0.364 m` climbed), min pull `24.1 N`, max rocker `3.31°`.
 - **500 ms Comms Deadman (`fw/ndt01_climb_node.py`):** Added `COMMS_DEADMAN_TIMEOUT_S = 0.5` (`last_heartbeat_t`) → `FAULT_COMMS_DEADMAN` (`0.0 N·m` worm-gear self-lock, `pump_pwm=0.0`), verified in `--dry-run`.
 - **Premortem & Tolerance Audit (`PREMORTEM_FIXES.md`, `cad/export_fastener_schedule.py`):** Documented all 5 shipyard killers (tether drag, comms deadman, galvanic corrosion, couplant back-siphon, ferrous swarf wipers) and fixed `KFL002→KFL001`, `M5×48→M5×60`, `M4×12→M4×16`.
+
+## 2026-12-25 — Mechanical / DFM / Shipyard-Fabrication Audit
+- `sim/plate_fea_check.py`: Increased rear fall-arrest Ø14 mm lug edge distance from `13.0 mm` (`0.93xD`) to `21.0 mm` (`1.50xD`, `14.0 mm` net ligament) -> `SF_tearout = 45.45`, `SF_bearing = 39.39`, `SF_net = 551.44` at `490.50 N` 5x shock load.
+- `sim/thermal_check.py`: Added `1.5 mm` (`3.0 W/mK`) silicone thermal pad conduction delta (`+2.06 °C`) -> `59.88 °C <= 65 °C` limit at `45 °C` ambient (`25.5 W` load).
+- `cad/export_fastener_schedule.py` & `cad/FASTENER_SCHEDULE.csv`: Added PA66 nylon isolating washers (`104` pcs), Duralac/Tef-Gel anti-seize, `4x` PTFE wheel scraper wipers, and `1x` inline brass/Viton couplant check-valve (`22` procurement rows).
+- Verification: `sim/verify_all.py` **18/18 PASSED**.
