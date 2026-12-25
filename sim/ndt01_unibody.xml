@@ -12,12 +12,12 @@
     <geom name="steel_hull_wall" type="box" pos="-0.02 0 1.2" size="0.02 1.2 1.6"
           rgba="0.14 0.21 0.28 1" friction="0.85 0.02 0.001"/>
 
-    <!-- Raised 6 mm horizontal weld bead across the vertical hull at Z = 0.55 m -->
-    <geom name="weld_bead_6mm" type="capsule" fromto="0 -0.8 0.55 0 0.8 0.55" size="0.006"
+    <!-- AWS D1.1 / API 653 crowned 6.0 mm horizontal butt weld cap (24 mm crown width) at Z = 0.55 m -->
+    <geom name="weld_bead_6mm" type="capsule" fromto="-0.009 -0.8 0.55 -0.009 0.8 0.55" size="0.015"
           rgba="0.32 0.36 0.40 1" friction="0.90 0.02 0.001"/>
 
-    <!-- NDT-01 UNIBODY Champion Crawler (local +Z up wall, +X away from wall) -->
-    <body name="chassis" pos="0.044 0 0.30">
+    <!-- NDT-01 UNIBODY Champion Crawler (local +Z up wall, +X away from wall; 100 mm OD wheels) -->
+    <body name="chassis" pos="0.054 0 0.30">
       <freejoint name="root"/>
       <!-- 5 mm 6061-T6 unibody plate + IP65 electronics bay (~3.1 kg combined) -->
       <geom name="unibody_plate" type="box" pos="0 0 0" size="0.0025 0.105 0.153"
@@ -26,50 +26,58 @@
             mass="1.75" rgba="0.18 0.22 0.26 1"/>
       <site name="imu_site" pos="0.02 0 -0.02" size="0.01"/>
 
-      <!-- Rear Left Powered Flux-Shunted N52 Wheel -->
-      <body name="wheel_RL" pos="-0.004 0.140 -0.114">
+      <!-- Rear Left Powered Flux-Shunted N52 Wheel (HTD-5M 4WD, 246 mm track) -->
+      <body name="wheel_RL" pos="-0.004 0.123 -0.114">
         <joint name="j_wheel_RL" type="hinge" axis="0 1 0" damping="0.35"/>
-        <geom name="g_wheel_RL" type="cylinder" size="0.040 0.017" quat="0.707107 0.707107 0 0"
-              mass="0.425" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
+        <geom name="g_wheel_RL" type="cylinder" size="0.050 0.017" quat="0.707107 0.707107 0 0"
+              mass="0.510" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
         <site name="mag_RL" pos="0 0 0" size="0.008" rgba="1 0.4 0 1"/>
       </body>
 
-      <!-- Rear Right Powered Flux-Shunted N52 Wheel -->
-      <body name="wheel_RR" pos="-0.004 -0.140 -0.114">
+      <!-- Rear Right Powered Flux-Shunted N52 Wheel (HTD-5M 4WD, 246 mm track) -->
+      <body name="wheel_RR" pos="-0.004 -0.123 -0.114">
         <joint name="j_wheel_RR" type="hinge" axis="0 1 0" damping="0.35"/>
-        <geom name="g_wheel_RR" type="cylinder" size="0.040 0.017" quat="0.707107 0.707107 0 0"
-              mass="0.425" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
+        <geom name="g_wheel_RR" type="cylinder" size="0.050 0.017" quat="0.707107 0.707107 0 0"
+              mass="0.510" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
         <site name="mag_RR" pos="0 0 0" size="0.008" rgba="1 0.4 0 1"/>
       </body>
 
       <!-- Passive Front Articulating Stainless Rocker Axle (±10° hard stops) -->
       <body name="front_rocker" pos="-0.004 0 0.098">
         <joint name="j_rocker" type="hinge" axis="1 0 0" range="-0.1745 0.1745" limited="true" damping="0.8" stiffness="2.0"/>
-        <geom name="rocker_beam" type="box" pos="0 0 0" size="0.008 0.126 0.014"
+        <geom name="rocker_beam" type="box" pos="0 0 0" size="0.008 0.110 0.014"
               mass="0.05" rgba="0.38 0.42 0.48 1"/>
 
-        <!-- Front Left Idler N52 Wheel -->
-        <body name="wheel_FL" pos="0 0.140 0">
-          <joint name="j_wheel_FL" type="hinge" axis="0 1 0" damping="0.04"/>
-          <geom name="g_wheel_FL" type="cylinder" size="0.040 0.017" quat="0.707107 0.707107 0 0"
-                mass="0.425" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
+        <!-- Front Left Driven N52 Wheel (HTD-5M 1:1 belt from RL) -->
+        <body name="wheel_FL" pos="0 0.123 0">
+          <joint name="j_wheel_FL" type="hinge" axis="0 1 0" damping="0.18"/>
+          <geom name="g_wheel_FL" type="cylinder" size="0.050 0.017" quat="0.707107 0.707107 0 0"
+                mass="0.510" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
           <site name="mag_FL" pos="0 0 0" size="0.008" rgba="0 0.8 0.7 1"/>
         </body>
 
-        <!-- Front Right Idler N52 Wheel -->
-        <body name="wheel_FR" pos="0 -0.140 0">
-          <joint name="j_wheel_FR" type="hinge" axis="0 1 0" damping="0.04"/>
-          <geom name="g_wheel_FR" type="cylinder" size="0.040 0.017" quat="0.707107 0.707107 0 0"
-                mass="0.425" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
+        <!-- Front Right Driven N52 Wheel (HTD-5M 1:1 belt from RR) -->
+        <body name="wheel_FR" pos="0 -0.123 0">
+          <joint name="j_wheel_FR" type="hinge" axis="0 1 0" damping="0.18"/>
+          <geom name="g_wheel_FR" type="cylinder" size="0.050 0.017" quat="0.707107 0.707107 0 0"
+                mass="0.510" rgba="0.09 0.10 0.12 1" friction="1.1 0.02 0.001"/>
           <site name="mag_FR" pos="0 0 0" size="0.008" rgba="0 0.8 0.7 1"/>
         </body>
       </body>
     </body>
   </worldbody>
 
+  <equality>
+    <!-- HTD-5M 1:1 toothed-belt coupling locking left & right wheel pairs -->
+    <joint name="belt_L" joint1="j_wheel_RL" joint2="j_wheel_FL" polycoef="0 1 0 0 0"/>
+    <joint name="belt_R" joint1="j_wheel_RR" joint2="j_wheel_FR" polycoef="0 1 0 0 0"/>
+  </equality>
+
   <actuator>
-    <!-- 2WD rear 50W worm-gear differential drive (4.5 N.m rated continuous per wheel) -->
-    <motor name="drive_RL" joint="j_wheel_RL" gear="1" ctrlrange="-11.5 11.5" ctrllimited="true"/>
-    <motor name="drive_RR" joint="j_wheel_RR" gear="1" ctrlrange="-11.5 11.5" ctrllimited="true"/>
+    <!-- HTD-5M 1:1 belt-coupled 4WD from 2× 50W NMRV030 worm motors (±4.5 N.m/wheel, ±9.0 N.m/side peak) -->
+    <motor name="drive_RL" joint="j_wheel_RL" gear="1" ctrlrange="-5.75 5.75" ctrllimited="true"/>
+    <motor name="drive_RR" joint="j_wheel_RR" gear="1" ctrlrange="-5.75 5.75" ctrllimited="true"/>
+    <motor name="m_FL" joint="j_wheel_FL" gear="1" ctrlrange="-5.75 5.75" ctrllimited="true"/>
+    <motor name="m_FR" joint="j_wheel_FR" gear="1" ctrlrange="-5.75 5.75" ctrllimited="true"/>
   </actuator>
 </mujoco>

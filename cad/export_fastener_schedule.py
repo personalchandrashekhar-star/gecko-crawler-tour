@@ -28,6 +28,9 @@ ITEMS = [
     ("Marine Anti-Seize Compound", "50 g", "-", 1, "Duralac/Tef-Gel", "Thread & KFL001 bore salt-spray barrier"),
     ("PTFE Wheel Scraper Wiper", "34x15", "2.0 mm", 4, "PTFE", "Swarf/spatter wiper 0.5 mm ahead of cheek"),
     ("Inline Couplant Check-Valve", "6 mm OD", "-", 1, "Brass/Viton", "Prevent 30 m vertical couplant back-siphon"),
+    ("HTD-5M-24T Timing Pulley", "12 mm bore", "16 mm W", 4, "6061-T6", "1:1 left/right 4WD belt drive coupling"),
+    ("HTD-5M Timing Belt (545 mm)", "5 mm pitch", "15 mm W", 2, "Neoprene/FG", "109T for 212 mm wheelbase 4WD sync"),
+    ("N52 Axial Ring Magnet (Upgr.)", "75x16 mm", "16 mm", 4, "N52 NiCuNi", "210 N/wheel @ 1.5 mm paint w/ 96 mm cheeks"),
 ]
 
 

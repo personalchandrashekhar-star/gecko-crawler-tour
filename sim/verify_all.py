@@ -25,6 +25,7 @@ PY_COMPILE_TARGETS = [
 
 RUN_TARGETS = [
     ("sim/run_mujoco_climb.py", []),
+    ("sim/run_mujoco_climb.py", ["--wet-paint"]),
     ("sim/magnet_flux_sweep.py", []),
     ("sim/plate_fea_check.py", []),
     ("sim/thermal_check.py", []),

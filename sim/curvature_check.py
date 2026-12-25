@@ -3,14 +3,14 @@
 import math
 
 WHEELBASE_MM = 212.0
-TRACK_MM = 280.0
-BELLY_CLEARANCE_MM = 32.0
+TRACK_MM = 246.0
+BELLY_CLEARANCE_MM = 42.0  # 32.0 mm base + 10.0 mm gain from 100 mm OD wheels
 PAINT_GAP_MM = 1.5
 MIN_PULL_N = 90.0  # minimum per-wheel pull to hold 8.5 kg + 18 N tether on vertical steel
 
 
 def pull_force_n(gap_mm: float) -> float:
-    return 156.45 * math.exp(-0.31 * (gap_mm - 1.5))
+    return 210.0 * math.exp(-0.31 * (gap_mm - 1.5))
 
 
 def chordal_sag_mm(span_mm: float, diameter_mm: float | None) -> float:
@@ -49,15 +49,15 @@ def main() -> int:
     ]
     print(f"{'Target':<24} | {'Sag(mm)':>7} | {'Pull(N)':>7} | {'Clr(mm)':>7} | {'Status'}")
     print("-" * 64)
-    flat_tank_ok = True
+    no_fail = True
     for name, dia, orient in cases:
         label, sag, pull_n, clr, status = evaluate(name, dia, orient)
         print(f"{label:<24} | {sag:7.2f} | {pull_n:7.1f} | {clr:7.2f} | {status}")
-        if ("Flat" in name or "2000" in name) and status == "FAIL":
-            flat_tank_ok = False
+        if status == "FAIL":
+            no_fail = False
     print("-" * 64)
-    print(f"Gate (Flat + Ø2000 mm Tank): {'PASS' if flat_tank_ok else 'FAIL'}")
-    return 0 if flat_tank_ok else 1
+    print(f"Gate (Zero FAIL across all 7 targets; Ø600 circ WARN -> axial/NDT-02): {'PASS' if no_fail else 'FAIL'}")
+    return 0 if no_fail else 1
 
 
 if __name__ == "__main__":

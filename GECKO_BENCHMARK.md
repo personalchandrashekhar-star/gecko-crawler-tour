@@ -1,6 +1,6 @@
 # NDT-01 UNIBODY vs Gecko Robotics TOKA 4 — Engineering Council Benchmark
 
-> **Council Verdict:** `NDT-01 UNIBODY` upgraded from **36.3%** to **61.3% of Gecko Robotics TOKA 4** (unweighted 8-axis average) at **₹93,000 landed Indian COTS BOM** (strictly `< ₹1,00,000`, inclusive of 18% GST, Peenya/Bhosari fabrication, ASME Sec V calibration block, and ₹7,000 spares/shipping buffer).
+> **Council Verdict:** `NDT-01 UNIBODY` (Rev 7 HTD-5M 4WD + `100 mm` OD wheels) reaches **61.3% of Gecko Robotics TOKA 4** (unweighted 8-axis average) at **₹96,600 landed Indian COTS BOM** (strictly `< ₹1,00,000`, inclusive of 18% GST, Peenya/Bhosari fab, ASME Sec V cal block, and `₹3,400` contingency). See [`BUILD_MANUAL.md`](./BUILD_MANUAL.md) for the build-tomorrow shop manual.
 
 ---
 
@@ -30,7 +30,10 @@
 | **Odometry & E-Stop** | 2× NMRV030 quadrature encoders + BNO085 IMU + topside 24V E-stop box | 1 | ₹3,000 |
 | **Echo-Gated Couplant Loop** | Inline check-valve + silicone tubing + echo-gated PID pump PWM | 1 | ₹1,000 |
 | **Mobility & Spares Buffer** | Bolted 80A PU treads, 0.5 mm PTFE swarf wipers, tether strain relief, 1× spare N52 wheel + tread | 1 | ₹5,500 |
-| **TOTAL LANDED BOM** | **Strictly `< ₹1,00,000` (₹7,000 GST/shipping/spares headroom)** | — | **₹93,000** |
+| **TOTAL LANDED BOM (Rev 6 baseline)** | **2WD / 80 mm OD (`₹7,000` headroom)** | — | **₹93,000** |
+| **Rev 7 HTD-5M 4WD Upgrade** | `4× HTD-5M-24T` pulleys + `2× HTD-5M-545 (109T)` belts (`+₹1,600`) | 1 kit | +₹1,600 |
+| **Rev 7 `100 mm` OD / `75×16 mm` N52** | `Ø96 mm` 1018 cheeks + `75×16 mm` N52 discs → `210 N/w` @ `1.5 mm` paint (`+₹2,000`) | 4 | +₹2,000 |
+| **TOTAL LANDED BOM (Rev 7)** | **Strictly `< ₹1,00,000` (`₹3,400` contingency; Wet-Paint PASS + Ø600 Axial PASS)** | — | **₹96,600** |
 
 ---
 
@@ -60,6 +63,7 @@
 | **Cycle 1** | 59.4% | ₹93,000 | EKF-lite `(x, y, yaw)` + slip flag + ASME Sec V CSV + BOM/sensor reconciliation |
 | **Cycle 2** | 59.8% | ₹93,000 | `sim/curvature_check.py` (Flat + Ø2000 PASS, Ø600 FAIL) + `μ=0.35` wet-paint WARN + 20/20 CI |
 | **Cycle 3** | **61.3%** | **₹93,000** | Cantilever-lite `index.html` Lab & Cost/CAD integration (`20/20 CI PASS`) |
+| **Rev 7 (Physics Fix)** | **61.3%+** | **₹96,600** | HTD-5M 4WD + `100 mm` OD / `75×16 mm` N52 (`210 N/w`) + crowned `6 mm` weld + PI anti-windup → **Damp/Wet-Paint `μ=0.40` PASS** (`μ≥0.38` floor; `μ=0.35` holds wall vs old `-111.5 m` fall) + **Ø600 Axial PASS** + `BUILD_MANUAL.md` (`21/21 CI PASS`) |
 
 ---
 

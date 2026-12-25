@@ -175,3 +175,10 @@
 
 - **Overruled & Fixed:** Reconciled `GECKO_BENCHMARK.md` Cycle 3 progression & `index.html` Lab card (`60.1%` → **`61.3%`**) to match the Section 1 8-axis unweighted average (`490 / 8 = 61.25%`).
 - **Verified Honest:** `fw/ndt01_climb_node.py` (`EKFLiteOdometry`, slip flag, echo-gated couplant PID, 500 ms deadman), `sim/curvature_check.py` (Flat/Ø2000 PASS, Ø600 `-2.67 mm` FAIL), `sim/run_mujoco_climb.py --wet-paint` (`μ=0.35` honest `WARN`), `₹93,000` landed BOM (`< ₹1,00,000`), and `sim/verify_all.py` (`20/20 PASSED`).
+
+## Rev 7 — HTD-5M 4WD, 100 mm OD N52 Wheels, Curvature PASS & Build Manual
+- `sim/ndt01_unibody.xml` & `sim/run_mujoco_climb.py`: Upgraded to `HTD-5M` 1:1 belt-coupled 4WD (`<equality>` lock, `246 mm` track), `100 mm` OD wheels (`96 mm` 1018 cheeks + `75×16 mm` N52 → `210 N/w` @ `1.5 mm` paint), AWS D1.1 / API 653 crowned `6.0 mm` weld cap (`-0.009`, `r=0.015`), and anti-reverse/anti-windup PI (`err_int ∈ [-3, 0]`).
+- Friction-cliff verification: Dry/tacky **PASS** (`0.679 m`, zero detachment); Damp/wet paint `μ = 0.40` **PASS** (`0.659 m`, floor `μ ≥ 0.38` → `0.681 m`); `μ = 0.35` holds wall (`0.337 m` front-clear, rear weld stall — vs old 2WD `-111.5 m` free-fall).
+- `sim/curvature_check.py`: `TRACK_MM = 246.0`, `BELLY_CLEARANCE_MM = 42.0`, `210 N/w` → **ZERO FAIL across all 7 targets** (Flat, Ø2000, Ø1200, Ø600 axial all **PASS**; Ø600 circ **WARN** `109.2 N`, `15.63 mm` clr).
+- `BUILD_MANUAL.md` & `cad/export_fastener_schedule.py`: Added build-tomorrow Peenya/Bhosari RFQ, assembly/torque/wiring manual, `HTD-5M-24T` + `545 mm (109T)` belts, and `75×16 mm` N52 (`25` CSV rows, `₹96,600` landed `< ₹1,00,000`).
+- Verification: `sim/verify_all.py` **`21/21 PASSED`** (incl. hard `--wet-paint` `μ = 0.40` gate).
