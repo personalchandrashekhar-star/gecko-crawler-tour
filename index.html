@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f9">
+  <title>TOKA 4 Wall-Climbing Crawler | Gecko Robotics Explorer</title>
+  <meta name="description" content="Explore a Gecko Robotics TOKA 4 magnetic wall-climbing inspection crawler in 3D and follow Rapid Ultrasonic Gridding (RUG) into a steel wall.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#overview" id="brand-reset" aria-label="Gecko Robotics TOKA 4, reset explorer">
+    <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#181d23"/>
+      <path d="M9 22.5L14.5 11.5H21.5L27 22.5H23.2L19.8 15.2H16.2L12.8 22.5H9Z" fill="#f97316"/>
+      <circle cx="18" cy="24.5" r="2.6" fill="#38bdf8"/>
+    </svg>
+    Gecko <span>TOKA 4</span>
+  </a>
+  <span class="crumb">Design explorer</span>
+  <div class="actions">
+    <button class="action" id="play" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
+      <span>Play inspection</span>
+    </button>
+    <button id="share" aria-label="Share this view">
+      <svg viewBox="0 0 24 24"><path d="M8 10l8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4.5" r="3"/><circle cx="18" cy="19.5" r="3"/></svg>
+      <span>Share</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <section id="stage" aria-label="3D crawler explorer">
+    <div class="intro">
+      <div class="eyebrow"><i></i>Interactive 3D design study</div>
+      <h1>TOKA 4 Magnetic Crawler</h1>
+      <p>A wall-climbing inspection robot using 32 ultrasonic transducers for Rapid Ultrasonic Gridding (RUG) of steel boilers, tanks, and hulls.</p>
+    </div>
+
+    <div id="volume">
+      <canvas tabindex="0" id="view" aria-label="3D model of Gecko Robotics TOKA 4. Drag to rotate, scroll to zoom, click a numbered pin to inspect a subsystem."></canvas>
+      <div id="pins" aria-label="Part markers"></div>
+
+      <div id="hud-scan" hidden>
+        <div class="hud-title">LIVE RUG TELEMETRY · CANTILEVER FEED</div>
+        <div class="hud-metrics">
+          <div><span class="k">Wall Thickness</span><strong id="m-thick">12.4 mm</strong></div>
+          <div><span class="k">Scan Rate</span><strong>300 Hz</strong></div>
+          <div><span class="k">Min Pitting</span><strong id="m-pit" class="warn">8.1 mm</strong></div>
+        </div>
+        <canvas id="ascan" width="220" height="48"></canvas>
+      </div>
+
+      <div class="zoom bar">
+        <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button id="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></svg></button>
+      </div>
+      <span id="notice" role="status"></span>
+    </div>
+
+    <div id="tools">
+      <div class="bar views">
+        <button id="turn" title="View the underside" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8ZM2 12l10 6 10-6M2 16l10 6 10-6"/></svg>
+          <span>Underside</span>
+        </button>
+        <button id="explode" title="Separate the modules" aria-pressed="false">
+          <svg viewBox="0 0 24 24"><path d="m12 2 8 4-8 4-8-4ZM4 10l6 3v8l-6-3ZM20 10l-6 3v8l6-3Z"/></svg>
+          <span>Explode</span>
+        </button>
+        <button id="markers" title="Part numbers" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 22S4 15 4 10a8 8 0 0 1 16 0c0 5-8 12-8 12Z"/></svg>
+          <span>Labels</span>
+        </button>
+      </div>
+      <div class="hint" id="hint">Drag to rotate &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Select a number</div>
+    </div>
+  </section>
+
+  <aside>
+    <nav aria-label="Explorer mode">
+      <button id="parts-tab" aria-pressed="true">Parts guide</button>
+      <button id="tour-tab" aria-pressed="false">How it works</button>
+    </nav>
+    <div id="parts">
+      <div id="list"></div>
+    </div>
+    <div id="tour" hidden>
+      <div id="tour-steps"></div>
+      <div class="tour-nav">
+        <button id="tour-prev">Previous</button>
+        <span id="tour-counter">1 / 5</span>
+        <button id="tour-next" class="primary">Next step</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
