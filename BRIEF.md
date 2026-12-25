@@ -77,3 +77,31 @@ Please critique, push back, or propose changes on any of the following:
 - **Starter UT Front-End:** Specific low-cost COTS pulser-receiver / probe recommendations in India (or open-source UT boards) that can output clean A-scan waveforms to RPi 5?
 - **Tether & Voltage Drop:** At 20–50 m tether length, is 24V DC acceptable or should we step up to 48V DC on the ground and buck locally to minimize cable thickness & weight?
 - **Waterproofing & Safety Arrest:** Should we add a dedicated secondary fall-arrest steel wire lug or brake/worm-gear lock on loss of power?
+
+---
+
+## 7. Patent Landscape & Preliminary Freedom-to-Operate (FTO) Check
+
+> *Preliminary engineering landscape review only — **not formal legal advice**. Before commercial sales or defense tenders, have an Indian patent attorney run a live **IPO InPASS** search against exact claim language.*
+
+### Key Patent Families Identified
+
+| Assignee | Family / Publication Numbers | Core Claim Focus | Relevance to Our India COTS v1 |
+| :--- | :--- | :--- | :--- |
+| **Gecko Robotics** | `WO2018102112A1` (*Steel climbing robot with magnetic wheels*) | Azimuthally staggered rare-earth magnet rings inside wheels to climb 90° joints and rough steel. | **Design around:** Use standard COTS axial/ring N52 hub magnets instead of azimuthally staggered multi-ring hubs. |
+| **Gecko Robotics** | `WO2020185719A2` / `US11673272B2` / `US20180181136A1` (*Inspection robot*) | Multi-directional crawler with radially oriented magnets inside elastomeric wheel bodies + inspection payload. | **Design around:** Use standard flat ring/cup N52 hubs with nitrile grip sleeves; keep 2WD unibody + passive rocker distinct. |
+| **Gecko Robotics** | `WO2022226222A1` / `US11971389` / `US12566158B2` (*Ultrasonic surface inspection*) | Automated UT sensor sleds, shaped transducer elements, PAUT, and Rapid Ultrasonic Gridding (RUG). | **Low risk in v1:** Starter Pod A uses a standard single/dual-element COTS UT probe, not shaped-element RUG sled arrays. |
+| **Nexxis / CSIRO Data61** | *Magneto* platform (public modular quadruped architecture) | Legged quadruped with 3-DOF limbs and compliant 3-DOF permanent/electromagnetic *Magnopod* feet. | **No overlap:** Our crawler is wheeled (2WD + passive rocker), not legged, and uses a generic 2-bolt aluminum dovetail + GX16 plug. |
+
+### Indian Territorial Status
+
+- **Patents Are Territorial:** US grants (`US11673272B2`, `US11971389`, `US12566158B2`) do **not** apply inside India unless entered via PCT national phase and granted by the **Indian Patent Office (IPO)**.
+- **Publicly Sparse IN Filings:** Open-web indexes show heavy US/WIPO filings for Gecko Robotics and AU/partner distribution for Nexxis, with sparse public direct Indian national-phase crawler entries — *confirm directly on IPO InPASS before commercial launch.*
+- **Export Caveat:** Shipping hardware or selling services into the **US, EU, or Australia** triggers those local patent jurisdictions directly — consult counsel before exporting.
+
+### Design-Around Rules for India COTS v1 (Keep It Clean)
+
+1. **Standard COTS Magnetic Wheels:** Stick to off-the-shelf axial/ring N52 magnetic hubs with slip-on nitrile sleeves — avoid azimuthally staggered magnet rings or radially embedded elastomer wheel designs.
+2. **2WD Unibody + Rocker Geometry:** Keep the single 5 mm 6061-T6 unibody plate with a passive front rocker axle (distinct from Gecko's staggered 4WD hubs and Nexxis' 4-legged *Magneto*).
+3. **Standard UT Probe First:** Start with COTS ASME Sec V single/dual-element UT probes in Pod A; if scaling to phased-array / shaped-element sleds later, verify against `WO2022226222A1` claims.
+4. **Open Modular Interface:** Use a generic machined aluminum dovetail rail + threaded **IP67 GX16** aviation plug — zero proprietary latch mechanics copied from commercial vendors.
