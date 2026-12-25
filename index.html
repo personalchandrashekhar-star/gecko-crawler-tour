@@ -41,7 +41,7 @@
     <div class="intro">
       <div class="eyebrow"><i></i>Interactive 3D design study</div>
       <h1>TOKA 4 Magnetic Crawler</h1>
-      <p>Benchmarking Gecko Robotics' TOKA 4 to build an indigenous, modular-payload Indian NDT crawler (₹55.5k COTS v1) for ship hulls, tanks, and boilers.</p>
+      <p>Benchmarking Gecko Robotics' TOKA 4 to build a rugged, simplified Indian NDT crawler (₹39.5k COTS v1) for ship hulls, tanks, and boilers.</p>
     </div>
 
     <div id="volume">
@@ -120,7 +120,18 @@
       <div class="brief-card mission">
         <div class="brief-kicker">Why we're building this</div>
         <h3>Replace scaffolding &amp; diver risk with modular wall-climbing NDT</h3>
-        <p>Manual hull, tank, and boiler spot checks require dry-docking, rope access, or divers—slow, hazardous, and sparse. Our goal is a low-profile magnetic crawler with a Nexxis-style quick-swap dovetail bay so one ₹55.5k carrier runs UT thickness, RVI camera, and MFL weld payloads.</p>
+        <p>Manual hull, tank, and boiler spot checks require dry-docking, rope access, or divers—slow, hazardous, and sparse. Our goal is a rugged 6061 unibody crawler with a hardened 2-bolt dovetail bay so one ₹39.5k carrier runs UT, RVI, and MFL payloads.</p>
+      </div>
+
+      <div class="brief-card">
+        <div class="brief-kicker">5 Things We Deleted (First Principles)</div>
+        <p style="margin:0;font-size:11.8px;line-height:1.5;color:#334155;">
+          <strong>Extrusions →</strong> 5 mm 6061 unibody plate ·
+          <strong>Front 2 motors →</strong> passive rocker axle ·
+          <strong>Battery →</strong> tethered 24V 10A PSU ·
+          <strong>ESP32 →</strong> RPi 5 + Cytron MDD10A ·
+          <strong>Pogo pins →</strong> IP67 GX16 aviation plug.
+        </p>
       </div>
 
       <div class="brief-card">
@@ -130,10 +141,11 @@
             <tr><th>Metric</th><th>TOKA 4 Ref</th><th>India COTS v1</th></tr>
           </thead>
           <tbody>
-            <tr><td>Envelope</td><td>32" × 20" × 6"</td><td>2020/2040 T-slot</td></tr>
-            <tr><td>Payload</td><td>32-ch AUT bar</td><td>Swap UT / RVI / MFL</td></tr>
-            <tr><td>Compute</td><td>Proprietary DAQ</td><td>RPi 5 + ESP32 + IMU</td></tr>
-            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹55,500</strong> build</td></tr>
+            <tr><td>Envelope</td><td>32" × 20" × 6"</td><td>6061 Unibody + Rocker</td></tr>
+            <tr><td>Drive</td><td>4WD Magnetic</td><td>2WD Rear + Rocker Idler</td></tr>
+            <tr><td>Power</td><td>Tethered DC</td><td>Tethered 24V 10A PSU</td></tr>
+            <tr><td>Payload</td><td>32-ch AUT bar</td><td>GX16 UT / RVI / MFL</td></tr>
+            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹39,500</strong> build</td></tr>
             <tr><td>Codes</td><td>API 653 / ASME V</td><td>+ IRS / UR Z / MIP</td></tr>
           </tbody>
         </table>
@@ -153,23 +165,20 @@
 
       <div class="brief-card">
         <div class="bom-head">
-          <div class="brief-kicker" style="margin:0;">Indian COTS BOM (12 items)</div>
-          <strong class="bom-total">₹55,500</strong>
+          <div class="brief-kicker" style="margin:0;">Indian COTS BOM (9 items)</div>
+          <strong class="bom-total">₹39,500</strong>
         </div>
         <table class="bom-mini" aria-label="Itemized Indian COTS Bill of Materials">
           <tbody>
-            <tr><td>2020/2040 T-Slot Extrusions &amp; L-Brackets<small>Robu.in / IndiaMART / local fab</small></td><td class="num">₹3,200</td></tr>
-            <tr><td>4× N52 Neodymium Magnetic Wheels<small>IndiaMART / magnet vendor · Ø60–75 mm</small></td><td class="num">₹8,800</td></tr>
-            <tr><td>4× 24V Planetary Motors w/ Encoders<small>Robu.in / Evelta · metal gearbox</small></td><td class="num">₹9,200</td></tr>
-            <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · ROS 2 host</small></td><td class="num">₹6,800</td></tr>
-            <tr><td>2× BTS7960 43A Drivers + 24V→5V Buck<small>Evelta / Robu.in</small></td><td class="num">₹1,650</td></tr>
-            <tr><td>BNO085 9-Axis IMU + ESP32 Bridge<small>Evelta / Robu.in</small></td><td class="num">₹2,650</td></tr>
-            <tr><td>24V 6000mAh Li-Ion Pack + XT60/XT30<small>Local battery builder / Robu.in</small></td><td class="num">₹5,500</td></tr>
-            <tr><td>12V Peristaltic Couplant Pump + Tank<small>Robu.in / Amazon.in · 4 mm tube</small></td><td class="num">₹1,400</td></tr>
-            <tr><td>Quick-Swap Dovetail Rail + PETG + Pogo<small>Local 3D print · XT30 / RS485</small></td><td class="num">₹1,800</td></tr>
-            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor</small></td><td class="num">₹9,500</td></tr>
-            <tr><td>Pod B: Dual 1080p USB Cams + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹2,800</td></tr>
-            <tr><td>20 m Braided Tether + IP54 Enclosure<small>SP Road / Lamington Road</small></td><td class="num">₹2,200</td></tr>
+            <tr><td>5 mm 6061-T6 Aluminum Unibody Plate<small>Local laser/waterjet fab / IndiaMART</small></td><td class="num">₹1,600</td></tr>
+            <tr><td>4× N52 Neodymium Magnetic Wheels<small>IndiaMART · 2 drive + 2 rocker idler</small></td><td class="num">₹8,800</td></tr>
+            <tr><td>2× 24V Planetary Motors w/ Encoders<small>Robu.in / Evelta · rear 2WD drive</small></td><td class="num">₹4,800</td></tr>
+            <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · single SBC</small></td><td class="num">₹6,800</td></tr>
+            <tr><td>Cytron MDD10A + Buck + BNO085 IMU<small>Robu.in / Evelta · no ESP32 bridge</small></td><td class="num">₹3,400</td></tr>
+            <tr><td>24V 10A Mean Well PSU + 20 m Tether<small>SP Road · power + Cat6 + water tube</small></td><td class="num">₹3,600</td></tr>
+            <tr><td>12V Peristaltic Pump + GX16 + IP65 Box<small>Robu.in / Lamington Road</small></td><td class="num">₹2,200</td></tr>
+            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor · gimbal</small></td><td class="num">₹6,500</td></tr>
+            <tr><td>Pod B: 1080p Wide-Angle Cam + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹1,800</td></tr>
           </tbody>
         </table>
         <p class="bom-foot">Optional Pod C (MFL Weld Array w/ Hall sensors &amp; yoke): +₹6,500–₹14,000.</p>

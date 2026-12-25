@@ -2,28 +2,25 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-// --- Indian COTS Prototype BOM (INR) ---
+// --- First-Principles Indian COTS Prototype BOM (INR) ---
 const BOM = [
-  { name: '2020/2040 T-Slot Extrusions & L-Brackets', vendor: 'Robu.in / IndiaMART / local fab · M5 T-nuts & gussets', price: 3200 },
-  { name: '4× N52 Neodymium Magnetic Wheels', vendor: 'IndiaMART / magnet dealer · Ø60–75 mm + nitrile sleeve', price: 8800 },
-  { name: '4× 24V Planetary Geared DC Motors w/ Encoders', vendor: 'Robu.in / Evelta · metal gearbox high torque', price: 9200 },
-  { name: 'Raspberry Pi 5 (4 GB) + Cooler + 64 GB SD', vendor: 'Robu.in / Silverline · ROS 2 & telemetry host', price: 6800 },
-  { name: '2× BTS7960 43A Motor Drivers + 24V→5V Buck', vendor: 'Evelta / Robu.in · PWM dual-H-bridge drive', price: 1650 },
-  { name: 'BNO085 9-Axis IMU + ESP32 Bridge', vendor: 'Evelta / Robu.in · odometry & safety watchdog', price: 2650 },
-  { name: '24V 6000mAh Li-Ion Pack + XT60/XT30 + Fuse', vendor: 'Local battery builder / Robu.in · tether-ready', price: 5500 },
-  { name: '12V Peristaltic Mini Couplant Pump + Tank', vendor: 'Robu.in / Amazon.in · 4 mm silicone tubing', price: 1400 },
-  { name: 'Quick-Swap Dovetail Rail + PETG Mounts + Pogo', vendor: 'Local 3D print (PETG) · XT30 + USB-C/RS485', price: 1800 },
-  { name: 'Pod A: Starter UT Probe + Pulser Interface', vendor: 'IndiaMART / NDT vendor · thickness gauge front-end', price: 9500 },
-  { name: 'Pod B: Dual 1080p USB Cameras + LED Bar', vendor: 'Robu.in / Evelta · low-light visual inspection', price: 2800 },
-  { name: '20 m Tether (Cat6 + 14 AWG + Tube) + IP54 Box', vendor: 'SP Road / Lamington Road / local electrical', price: 2200 }
+  { name: '5 mm 6061-T6 Aluminum Unibody Plate', vendor: 'Local laser/waterjet fab / IndiaMART · cut + pockets', price: 1600 },
+  { name: '4× N52 Neodymium Magnetic Wheels', vendor: 'IndiaMART / magnet dealer · 2 drive + 2 rocker idler', price: 8800 },
+  { name: '2× 24V High-Torque Planetary Motors w/ Encoders', vendor: 'Robu.in / Evelta · rear 2WD differential drive', price: 4800 },
+  { name: 'Raspberry Pi 5 (4 GB) + Cooler + 64 GB SD', vendor: 'Robu.in / Silverline · single SBC control & ROS 2', price: 6800 },
+  { name: 'Cytron MDD10A Dual Driver + Buck + BNO085 IMU', vendor: 'Robu.in / Evelta · no redundant ESP32 bridge', price: 3400 },
+  { name: '24V 10A Mean Well PSU + 20 m Umbilical Tether', vendor: 'SP Road / local electrical · power + Cat6 + tube', price: 3600 },
+  { name: '12V Peristaltic Pump + IP67 GX16 + IP65 Box', vendor: 'Robu.in / Lamington Road · waterproof plug-in', price: 2200 },
+  { name: 'Pod A: Starter UT Probe + Pulser Front-End', vendor: 'IndiaMART / NDT vendor · spring-loaded gimbal', price: 6500 },
+  { name: 'Pod B: 1080p Wide-Angle USB Cam + LED Bar', vendor: 'Robu.in / Evelta · low-light visual inspection', price: 1800 }
 ];
 
 const COTS_PARTS = [
-  { num: 1, title: '2020/2040 T-Slot Frame', tag: 'Chassis', desc: 'Bolted anodized aluminum extrusions with corner L-brackets allow fast geometry tweaks and zero-welding field repairs.' },
-  { num: 2, title: '4× 24V Planetary Motors + N52 Wheels', tag: 'Mobility', desc: 'High-torque metal-gear motors drive permanent neodymium magnetic wheels with quadrature encoders for (X, Y) localization.' },
-  { num: 3, title: 'RPi 5 + BTS7960 + BNO085 Core', tag: 'Compute', desc: 'Off-the-shelf IP54 electronics bay houses the Raspberry Pi 5 SBC, dual 43A H-bridges, ESP32 bridge, and 9-axis IMU.' },
-  { num: 4, title: 'Peristaltic Couplant Pump', tag: 'Acoustics', desc: 'Compact 12V dosing pump feeds water to the UT probe pod to eliminate air-gap attenuation on rough ship hulls.' },
-  { num: 5, title: 'Quick-Swap Dovetail Payload Rail', tag: 'Nexxis bay', desc: 'Mechanical aluminum dovetail clamp with blind-mate XT30 power and USB-C/RS485 contacts for UT, RVI, or MFL pods.' }
+  { num: 1, title: '5 mm 6061-T6 Unibody Plate', tag: 'Chassis', desc: 'Single waterjet-cut plate with lightening pockets and an integrated rear tether lug replaces 2020 extrusions and 12 loose corner brackets.' },
+  { num: 2, title: '2WD Rear Drive + Front Rocker Axle', tag: 'Mobility', desc: 'Two geared motors drive rear N52 wheels while the passive front rocker pivots ±12° on a stainless center pin to stay flat over weld caps.' },
+  { num: 3, title: 'Tethered 24V + RPi 5 + MDD10A Core', tag: 'Compute', desc: 'Zero onboard battery risk or ESP32 bridge. One IP65 box houses the RPi 5, dual Cytron MDD10A driver, 24V→5V buck, and BNO085 IMU.' },
+  { num: 4, title: 'Peristaltic Couplant Pump', tag: 'Acoustics', desc: 'Compact 12V dosing pump pushes couplant water through a 4 mm silicone line to keep UT echo coupling stable on rough steel.' },
+  { num: 5, title: '2-Bolt Dovetail + IP67 GX16 Plug', tag: 'Nexxis bay', desc: 'Hardened mechanical dovetail clamp paired with a threaded IP67 GX16 aviation connector survives water spray and vibration.' }
 ];
 
 // Populate BOM table
@@ -68,17 +65,17 @@ scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
-camera.position.set(4.1, 2.55, 4.35);
+camera.position.set(4.0, 2.4, 4.2);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
 controls.minDistance = 2.0;
 controls.maxDistance = 11.5;
-controls.target.set(0, 0.36, 0.15);
+controls.target.set(0, 0.34, 0.12);
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0xdbe4ee, 0.95));
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
 keyLight.position.set(5, 8.5, 6);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -92,18 +89,18 @@ rimLight.position.set(-5, 3.5, -5);
 scene.add(rimLight);
 
 // Materials
-const matExtrusion = new THREE.MeshStandardMaterial({ color: 0xc2ccd8, roughness: 0.28, metalness: 0.85 });
-const matSlotDark = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.5 });
-const matBracket = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.36, metalness: 0.7 });
-const matTeal = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.36, metalness: 0.22 });
+const matAlu6061 = new THREE.MeshStandardMaterial({ color: 0xbcc7d4, roughness: 0.25, metalness: 0.88 });
+const matDarkSteel = new THREE.MeshStandardMaterial({ color: 0x26313f, roughness: 0.35, metalness: 0.78 });
+const matTeal = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.34, metalness: 0.24 });
 const matOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.34, metalness: 0.18 });
 const matRubber = new THREE.MeshStandardMaterial({ color: 0x161c24, roughness: 0.86, metalness: 0.05 });
 const matPCB = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
-const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.85 });
+const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.86 });
 const matCyan = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.2 });
-const matClear = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.52 });
+const matClear = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.14, metalness: 0.12, transparent: true, opacity: 0.48 });
 const matLens = new THREE.MeshStandardMaterial({ color: 0x070d16, roughness: 0.04, metalness: 0.96 });
 const matMflRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.25 });
+const matPocket = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.55, metalness: 0.5 });
 
 // Shadow catcher floor
 const shadowFloor = new THREE.Mesh(
@@ -125,7 +122,7 @@ steelPlate.receiveShadow = true;
 steelPlate.visible = false;
 scene.add(steelPlate);
 
-// --- Build Indian COTS Crawler ---
+// --- Build First-Principles Unibody 2WD + Rocker Crawler ---
 const robot = new THREE.Group();
 scene.add(robot);
 
@@ -138,216 +135,252 @@ function makeGroup(id, explodeOffset) {
   return g;
 }
 
-// Helper: 2020/2040 T-slot rail segment with dark groove stripe
-function addExtrusion(parent, w, h, d, x, y, z) {
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matExtrusion);
-  bar.position.set(x, y, z);
-  bar.castShadow = true;
-  bar.receiveShadow = true;
-  parent.add(bar);
-  // T-slot groove accent
-  const slot = new THREE.Mesh(new THREE.BoxGeometry(w > d ? w : w + 0.006, h * 0.24, d > w ? d : d + 0.006), matSlotDark);
-  slot.position.set(x, y, z);
-  parent.add(slot);
-}
-
-// 1. 2020/2040 T-Slot Aluminum Frame
-const gFrame = makeGroup('frame', [0, 0.55, 0]);
+// 1. Single 5 mm 6061-T6 Aluminum Unibody Plate with Lightening Pockets & Tether Lug
+const gFrame = makeGroup('frame', [0, 0.52, 0]);
 {
-  // Outer 2040 longitudinal rails
-  addExtrusion(gFrame, 0.14, 0.18, 2.08, -0.76, 0.34, 0);
-  addExtrusion(gFrame, 0.14, 0.18, 2.08,  0.76, 0.34, 0);
-  // Cross 2020 members
-  addExtrusion(gFrame, 1.38, 0.12, 0.12, 0, 0.34, -0.96);
-  addExtrusion(gFrame, 1.38, 0.12, 0.12, 0, 0.34,  0.0);
-  addExtrusion(gFrame, 1.38, 0.12, 0.12, 0, 0.34,  0.96);
-  // Corner L-brackets
-  const bracketGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
-  for (const sx of [-0.62, 0.62]) {
-    for (const sz of [-0.84, 0.84]) {
-      const br = new THREE.Mesh(bracketGeo, matBracket);
-      br.position.set(sx, 0.34, sz);
-      gFrame.add(br);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.075, 1.98), matAlu6061);
+  plate.position.set(0, 0.35, 0);
+  plate.castShadow = true;
+  plate.receiveShadow = true;
+  gFrame.add(plate);
+
+  // Subtle recessed lightening pocket markings on top surface
+  for (const px of [-0.52, 0.52]) {
+    for (const pz of [-0.38, 0.38]) {
+      const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.015, 0.42), matPocket);
+      pocket.position.set(px, 0.385, pz);
+      gFrame.add(pocket);
     }
   }
-  // Acrylic / polycarbonate mounting deck plate
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 1.82), matSlotDark);
-  deck.position.set(0, 0.42, 0);
-  deck.castShadow = true;
-  gFrame.add(deck);
+
+  // Folded side motor-mount tabs (rear)
+  for (const sx of [-0.75, 0.75]) {
+    const tab = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 0.32), matAlu6061);
+    tab.position.set(sx, 0.28, -0.74);
+    tab.castShadow = true;
+    gFrame.add(tab);
+  }
+
+  // Integrated rear tether strain-relief lug + umbilical boot
+  const lug = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.10, 0.22), matDarkSteel);
+  lug.position.set(0, 0.36, -1.06);
+  gFrame.add(lug);
+
+  const boot = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.09, 0.22, 16), matOrange);
+  boot.rotation.x = Math.PI / 2;
+  boot.position.set(0, 0.36, -1.24);
+  gFrame.add(boot);
+
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0.36, -1.34),
+    new THREE.Vector3(0, 0.28, -1.78),
+    new THREE.Vector3(0.24, 0.14, -2.28),
+    new THREE.Vector3(0.55, 0.05, -2.75)
+  ]);
+  const tether = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.04, 10, false), matRubber);
+  tether.castShadow = true;
+  gFrame.add(tether);
 }
 
-// 2. 4× Planetary Geared DC Motors + N52 Magnetic Wheels
+// 2. 2WD Rear Differential Drive + Passive Front Articulating Rocker Axle
 const gWheels = makeGroup('wheels', [0, -0.1, 0]);
 const wheelMeshes = [];
-{
-  const coords = [
-    [-1.08, 0.34,  0.80], [ 1.08, 0.34,  0.80],
-    [-1.08, 0.34, -0.80], [ 1.08, 0.34, -0.80]
-  ];
-  for (const [wx, wy, wz] of coords) {
-    const wg = new THREE.Group();
-    wg.position.set(wx, wy, wz);
+const rockerGroup = new THREE.Group();
+rockerGroup.position.set(0, 0.30, 0.74);
+gWheels.add(rockerGroup);
 
-    // Nitrile rubber sleeve
-    const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 28), matRubber);
-    tire.rotation.z = Math.PI / 2;
-    tire.castShadow = true;
-    wg.add(tire);
+function buildWheel(wx, wy, wz, isDrive) {
+  const wg = new THREE.Group();
+  wg.position.set(wx, wy, wz);
 
-    // N52 magnet core aluminum hub
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.24, 24), matExtrusion);
-    hub.rotation.z = Math.PI / 2;
-    wg.add(hub);
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.22, 28), matRubber);
+  tire.rotation.z = Math.PI / 2;
+  tire.castShadow = true;
+  wg.add(tire);
 
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.26, 16), matTeal);
-    ring.rotation.z = Math.PI / 2;
-    wg.add(ring);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.24, 24), matAlu6061);
+  hub.rotation.z = Math.PI / 2;
+  wg.add(hub);
 
-    wheelMeshes.push(wg);
-    gWheels.add(wg);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.26, 16), isDrive ? matOrange : matTeal);
+  cap.rotation.z = Math.PI / 2;
+  wg.add(cap);
 
-    // Planetary DC motor cylinder mounted inboard on rail
-    const s = Math.sign(wx);
-    const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.34, 16), matBracket);
-    motor.rotation.z = Math.PI / 2;
-    motor.position.set(s * 0.56, 0.34, wz);
-    gWheels.add(motor);
-
-    const encCap = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 12), matCopper);
-    encCap.rotation.z = Math.PI / 2;
-    encCap.position.set(s * 0.37, 0.34, wz);
-    gWheels.add(encCap);
-  }
+  wheelMeshes.push(wg);
+  return wg;
 }
 
-// 3. Raspberry Pi 5 SBC + BTS7960 Drivers + BNO085 IMU in Clear IP54 Box
-const gElectronics = makeGroup('electronics', [0, 1.15, -0.1]);
+// Rear 2WD powered wheels + 2x 24V planetary geared motors with encoders
+for (const sx of [-1, 1]) {
+  gWheels.add(buildWheel(sx * 1.02, 0.32, -0.74, true));
+
+  const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.34, 16), matDarkSteel);
+  motor.rotation.z = Math.PI / 2;
+  motor.position.set(sx * 0.56, 0.27, -0.74);
+  gWheels.add(motor);
+
+  const enc = new THREE.Mesh(new THREE.CylinderGeometry(0.078, 0.078, 0.075, 12), matCopper);
+  enc.rotation.z = Math.PI / 2;
+  enc.position.set(sx * 0.36, 0.27, -0.74);
+  gWheels.add(enc);
+}
+
+// Front passive articulating rocker beam + center stainless pivot pin + 2 idler wheels
 {
-  // IP54 transparent lid enclosure
-  const boxBase = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.06, 1.16), matBracket);
-  boxBase.position.set(0, 0.47, -0.18);
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(1.92, 0.09, 0.14), matDarkSteel);
+  beam.castShadow = true;
+  rockerGroup.add(beam);
+
+  const pivotPin = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 16), matCopper);
+  pivotPin.rotation.x = Math.PI / 2;
+  pivotPin.position.set(0, 0, 0);
+  rockerGroup.add(pivotPin);
+
+  rockerGroup.add(buildWheel(-1.02, 0.02, 0, false));
+  rockerGroup.add(buildWheel( 1.02, 0.02, 0, false));
+}
+
+// 3. Single Compact IP65 Electronics Box (RPi 5 + Cytron MDD10A + BNO085 — NO Battery)
+const gElectronics = makeGroup('electronics', [0, 1.08, -0.08]);
+{
+  const boxBase = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.055, 0.92), matDarkSteel);
+  boxBase.position.set(0, 0.415, -0.18);
   gElectronics.add(boxBase);
 
-  const boxLid = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.28, 1.16), matClear);
-  boxLid.position.set(0, 0.62, -0.18);
+  const boxLid = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.22, 0.92), matClear);
+  boxLid.position.set(0, 0.55, -0.18);
   gElectronics.add(boxLid);
 
-  // Raspberry Pi 5 PCB
-  const pi = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.04, 0.36), matPCB);
-  pi.position.set(-0.2, 0.53, -0.14);
+  // Raspberry Pi 5 SBC + aluminum active cooler
+  const pi = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.035, 0.32), matPCB);
+  pi.position.set(-0.18, 0.465, -0.22);
   gElectronics.add(pi);
 
-  const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.08, 0.20), matExtrusion);
-  cooler.position.set(-0.22, 0.59, -0.14);
+  const cooler = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.065, 0.18), matAlu6061);
+  cooler.position.set(-0.20, 0.515, -0.22);
   gElectronics.add(cooler);
 
-  // Dual BTS7960 Motor Drivers (with black heatsink)
-  const drv1 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.26), matSlotDark);
-  drv1.position.set(0.24, 0.55, -0.34);
-  gElectronics.add(drv1);
-  const drv2 = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.09, 0.26), matSlotDark);
-  drv2.position.set(0.24, 0.55, -0.02);
-  gElectronics.add(drv2);
+  // Single Cytron MDD10A dual-channel motor driver
+  const mdd10a = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.055, 0.40), matDarkSteel);
+  mdd10a.position.set(0.22, 0.475, -0.18);
+  gElectronics.add(mdd10a);
 
-  // BNO085 IMU breakout
-  const imu = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 0.14), matTeal);
-  imu.position.set(-0.18, 0.53, -0.52);
+  // BNO085 9-Axis IMU breakout
+  const imu = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.03, 0.14), matTeal);
+  imu.position.set(-0.16, 0.465, 0.08);
   gElectronics.add(imu);
 
-  // XT60 / XT30 Battery pack tucked rear-under
-  const batt = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.14, 0.34), matOrange);
-  batt.position.set(0, 0.52, 0.60);
-  gElectronics.add(batt);
+  // 24V -> 5V buck converter status strip
+  const buck = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.04, 0.12), matCopper);
+  buck.position.set(0.22, 0.47, 0.12);
+  gElectronics.add(buck);
 }
 
-// 4. Peristaltic Mini Couplant Pump + Water Reservoir
-const gPump = makeGroup('pump', [-0.65, 0.45, 0.35]);
+// 4. Compact 12V Peristaltic Couplant Pump + Mini Reservoir
+const gPump = makeGroup('pump', [-0.6, 0.42, 0.32]);
 {
-  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 16), matCyan);
-  tank.position.set(-0.46, 0.56, 0.12);
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 16), matCyan);
+  tank.position.set(-0.46, 0.50, 0.46);
   gPump.add(tank);
 
-  const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, 0.12, 16), matOrange);
+  const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.11, 16), matOrange);
   pump.rotation.x = Math.PI / 2;
-  pump.position.set(-0.46, 0.52, 0.42);
+  pump.position.set(-0.16, 0.45, 0.50);
   gPump.add(pump);
 }
 
-// 5. Nexxis-Style Universal Quick-Swap Dovetail Rail + 3 Hot-Swap Pods
-const gRail = makeGroup('rail', [0, 0.15, 0.72]);
+// 5. Hardened 2-Bolt Aluminum Dovetail Clamp + Waterproof IP67 GX16 Aviation Connector
+const gRail = makeGroup('rail', [0, 0.14, 0.68]);
 {
-  const dovetail = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.14, 0.18), matTeal);
-  dovetail.position.set(0, 0.34, 1.12);
+  const dovetail = new THREE.Mesh(new THREE.BoxGeometry(1.16, 0.11, 0.18), matTeal);
+  dovetail.position.set(0, 0.35, 1.06);
   dovetail.castShadow = true;
   gRail.add(dovetail);
 
-  // Blind-mate XT30 + pogo connector block
-  const pogo = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.12), matOrange);
-  pogo.position.set(0, 0.44, 1.12);
-  gRail.add(pogo);
+  // 2 captive hex clamp bolts
+  for (const bx of [-0.42, 0.42]) {
+    const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 6), matAlu6061);
+    bolt.position.set(bx, 0.43, 1.06);
+    gRail.add(bolt);
+  }
+
+  // Threaded IP67 GX16 aviation connector (replaces fragile pogo pins)
+  const gx16 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.18, 16), matAlu6061);
+  gx16.rotation.x = Math.PI / 2;
+  gx16.position.set(0, 0.42, 1.08);
+  gRail.add(gx16);
+
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.045, 16), matOrange);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.set(0, 0.42, 1.15);
+  gRail.add(collar);
 }
 
 const gPayloadMount = new THREE.Group();
 robot.add(gPayloadMount);
 
-// Pod A: UT Thickness Pod
+// Pod A: UT Thickness Pod (Spring-loaded gimbal)
 const podUT = new THREE.Group();
 {
-  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.12, 0.30), matBracket);
-  plate.position.set(0, 0.24, 1.38);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.10, 0.28), matDarkSteel);
+  plate.position.set(0, 0.24, 1.32);
   plate.castShadow = true;
   podUT.add(plate);
 
   for (let i = -3; i <= 3; i++) {
-    const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.18, 12), matCopper);
-    probe.position.set(i * 0.17, 0.10, 1.40);
+    const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.17, 12), matCopper);
+    probe.position.set(i * 0.16, 0.10, 1.34);
     podUT.add(probe);
   }
-  const spr = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.04, 0.08), matCyan);
-  spr.position.set(0, 0.17, 1.24);
-  podUT.add(spr);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(1.14, 0.036, 0.07), matCyan);
+  rail.position.set(0, 0.17, 1.19);
+  podUT.add(rail);
 }
 
-// Pod B: RVI Dual 1080p Camera Pod
+// Pod B: RVI 1080p Wide-Angle Camera Pod
 const podRVI = new THREE.Group();
 podRVI.visible = false;
 {
-  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.24, 0.26), matOrange);
-  housing.position.set(0, 0.34, 1.36);
+  const housing = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.22, 0.24), matOrange);
+  housing.position.set(0, 0.34, 1.30);
   housing.castShadow = true;
   podRVI.add(housing);
 
-  for (const sx of [-0.24, 0.24]) {
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.10, 20), matLens);
-    lens.rotation.x = Math.PI / 2;
-    lens.position.set(sx, 0.34, 1.51);
-    podRVI.add(lens);
+  const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.08, 20), matAlu6061);
+  bezel.rotation.x = Math.PI / 2;
+  bezel.position.set(0, 0.34, 1.43);
+  podRVI.add(bezel);
 
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.09, 20), matLens);
+  lens.rotation.x = Math.PI / 2;
+  lens.position.set(0, 0.34, 1.44);
+  podRVI.add(lens);
+
+  for (const sx of [-0.28, 0.28]) {
     const led = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.04), new THREE.MeshStandardMaterial({
       color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.4
     }));
-    led.position.set(sx * 1.65, 0.34, 1.50);
+    led.position.set(sx, 0.34, 1.43);
     podRVI.add(led);
   }
 }
 
-// Pod C: MFL Weld Inspection Pod
+// Pod C: MFL Weld Inspection Pod (Optional Add-on)
 const podMFL = new THREE.Group();
 podMFL.visible = false;
 {
-  const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.18, 0.34), matMflRed);
-  yoke.position.set(0, 0.26, 1.38);
+  const yoke = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.16, 0.32), matMflRed);
+  yoke.position.set(0, 0.25, 1.32);
   yoke.castShadow = true;
   podMFL.add(yoke);
 
-  for (const sx of [-0.52, 0.52]) {
-    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.20, 0.30), matExtrusion);
-    pole.position.set(sx, 0.12, 1.38);
+  for (const sx of [-0.48, 0.48]) {
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.19, 0.28), matAlu6061);
+    pole.position.set(sx, 0.12, 1.32);
     podMFL.add(pole);
   }
-  const hallBar = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.06, 0.14), matPCB);
-  hallBar.position.set(0, 0.06, 1.38);
+  const hallBar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.055, 0.13), matPCB);
+  hallBar.position.set(0, 0.06, 1.32);
   podMFL.add(hallBar);
 }
 
@@ -400,9 +433,9 @@ function selectPod(name) {
   activePod = name;
   podBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pod === name)));
   Object.entries(pods).forEach(([k, g]) => { g.visible = k === name; });
-  swapAnim = 1.0; // slides pod forward & snaps in
+  swapAnim = 1.0;
   const labels = { ut: 'UT Thickness Pod', rvi: 'RVI Camera Pod', mfl: 'MFL Weld Pod' };
-  showNotice(`Quick-swapped: ${labels[name]}`);
+  showNotice(`GX16 + 2-bolt swap: ${labels[name]}`);
   history.replaceState(null, '', `#${name}`);
 }
 podBtns.forEach((b) => b.addEventListener('click', () => selectPod(b.dataset.pod)));
@@ -437,12 +470,12 @@ document.getElementById('turn').addEventListener('click', (e) => {
   if (isUnderside) {
     shadowFloor.visible = false;
     steelPlate.visible = false;
-    flyTo([2.4, -2.3, 3.0], [0, 0.2, 0.35]);
-    showNotice('Underside · N52 magnetic wheels & dovetail bay');
+    flyTo([2.4, -2.3, 3.0], [0, 0.2, 0.3]);
+    showNotice('Underside · 2WD rear motors & front rocker pivot');
   } else {
     shadowFloor.visible = !isBlueprint;
     steelPlate.visible = isScanning;
-    flyTo([4.1, 2.55, 4.35], [0, 0.36, 0.15]);
+    flyTo([4.0, 2.4, 4.2], [0, 0.34, 0.12]);
   }
 });
 
@@ -483,7 +516,7 @@ function resetView() {
   document.getElementById('explode').setAttribute('aria-pressed', 'false');
   shadowFloor.visible = !isBlueprint;
   steelPlate.visible = isScanning;
-  flyTo([4.1, 2.55, 4.35], [0, 0.36, 0.15]);
+  flyTo([4.0, 2.4, 4.2], [0, 0.34, 0.12]);
 }
 document.getElementById('home').addEventListener('click', resetView);
 document.getElementById('brand-reset').addEventListener('click', (e) => { e.preventDefault(); resetView(); });
@@ -497,7 +530,6 @@ document.getElementById('share').addEventListener('click', async () => {
   }
 });
 
-// Deep-link initial pod
 if (location.hash) {
   const h = location.hash.slice(1);
   if (pods[h]) selectPod(h);
@@ -534,15 +566,18 @@ function animate() {
 
   // Animate front payload rail slide-in on hot-swap
   swapAnim = Math.max(0, swapAnim - dt * 2.8);
-  const baseZ = isExploded ? 1.25 : 0;
-  const baseY = isExploded ? 0.15 : 0;
+  const baseZ = isExploded ? 1.18 : 0;
+  const baseY = isExploded ? 0.14 : 0;
   gPayloadMount.position.lerp(new THREE.Vector3(0, baseY, baseZ + Math.sin(swapAnim * Math.PI * 0.5) * 0.85), dt * 10);
 
+  // Subtle articulating rocker motion over simulated weld caps during playback
   if (isScanning) {
     wheelMeshes.forEach((w) => { w.rotation.x += dt * 2.2; });
     robot.position.z = Math.sin(t * 0.8) * 0.55;
+    rockerGroup.rotation.z = Math.sin(t * 1.9) * 0.07;
   } else {
     robot.position.z = THREE.MathUtils.lerp(robot.position.z, 0, dt * 4);
+    rockerGroup.rotation.z = THREE.MathUtils.lerp(rockerGroup.rotation.z, 0, dt * 4);
   }
 
   controls.update();
