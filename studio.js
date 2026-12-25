@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const viewport = document.getElementById('viewport');
@@ -291,17 +292,32 @@ const floorGrid = new THREE.GridHelper(680, 34, 0x1b2620, 0x0d1310);
 floorGrid.visible = false;
 scene.add(floorGrid);
 
-const studioFloor = new THREE.Mesh(
-  new THREE.PlaneGeometry(4200, 4200),
-  new THREE.MeshStandardMaterial({
-    map: deckMaps.map,
-    bumpMap: deckMaps.bump,
-    bumpScale: 0.35,
-    color: 0xffffff,
-    roughness: 0.88,
-    metalness: 0.16
-  })
-);
+const floorMat = new THREE.MeshStandardMaterial({
+  map: deckMaps.map,
+  bumpMap: deckMaps.bump,
+  bumpScale: 0.35,
+  color: 0xffffff,
+  roughness: 0.88,
+  metalness: 0.16,
+  transparent: true,
+  depthWrite: true
+});
+floorMat.customProgramCacheKey = () => 'ndt-floor-fade';
+floorMat.onBeforeCompile = (shader) => {
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vFloorPos;')
+    .replace(
+      '#include <worldpos_vertex>',
+      '#include <worldpos_vertex>\nvFloorPos = (modelMatrix * vec4(transformed, 1.0)).xyz;'
+    );
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vFloorPos;')
+    .replace(
+      '#include <dithering_fragment>',
+      'float _rFade = smoothstep(950.0, 260.0, length(vFloorPos.xz));\ngl_FragColor.a *= _rFade;\n#include <dithering_fragment>'
+    );
+};
+const studioFloor = new THREE.Mesh(new THREE.PlaneGeometry(4200, 4200), floorMat);
 studioFloor.rotation.x = -Math.PI / 2;
 studioFloor.position.y = -0.5;
 studioFloor.receiveShadow = true;
@@ -403,6 +419,37 @@ function getPartInfo(rawName) {
   return ['NDT-01 Assembly Part', 'OpenCASCADE Rev 6 B-Rep solid'];
 }
 
+// Custom GLSL world-space micro-grain + grazing-angle Schlick Fresnel specular rim
+function patchMetalShader(mat, rimHex, rimStrength) {
+  const rimCol = new THREE.Color(rimHex);
+  mat.customProgramCacheKey = () => `ndt-metal-${rimHex}-${rimStrength}`;
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRimColor = { value: rimCol };
+    shader.uniforms.uRimStrength = { value: rimStrength };
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * objectNormal);'
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;\nuniform vec3 uRimColor;\nuniform float uRimStrength;\nfloat _ndtHash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }'
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `vec3 _vDir = normalize(cameraPosition - vWPos);
+        vec3 _nDir = normalize(vWNrm);
+        float _fres = pow(1.0 - max(dot(_nDir, _vDir), 0.0), 3.6);
+        float _grain = (_ndtHash3(floor(vWPos * 0.85)) - 0.5) * 0.022;
+        gl_FragColor.rgb += uRimColor * _fres * uRimStrength + vec3(_grain);
+        #include <dithering_fragment>`
+      );
+  };
+  return mat;
+}
+
 // Desaturated industrial/military PBR materials (replaces cartoonish flat colors)
 function buildIndustrialMaterial(name) {
   const n = name.toLowerCase();
@@ -420,25 +467,25 @@ function buildIndustrialMaterial(name) {
     });
   }
   if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
-    return new THREE.MeshPhysicalMaterial({
+    return patchMetalShader(new THREE.MeshPhysicalMaterial({
       ...base, map: aluMaps.map, bumpMap: aluMaps.bump, bumpScale: 0.0012, roughnessMap: aluMaps.rough,
       color: 0xffffff, roughness: 1.0, metalness: 0.90,
       clearcoat: 0.22, clearcoatRoughness: 0.28, envMapIntensity: 1.55
-    });
+    }), 0xdbeafe, 0.26);
   }
   if (n.includes('cheek') || n.includes('rocker') || n.includes('motor') || n.includes('steel') || n.includes('shaft') || n.includes('coupler') || n.includes('pin')) {
-    return new THREE.MeshPhysicalMaterial({
+    return patchMetalShader(new THREE.MeshPhysicalMaterial({
       ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0015, roughnessMap: steelMaps.rough,
       color: 0xffffff, roughness: 1.0, metalness: 0.88,
       clearcoat: 0.18, clearcoatRoughness: 0.34, envMapIntensity: 1.55
-    });
+    }), 0x93c5fd, 0.22);
   }
   if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('encoder') || n.includes('key')) {
-    return new THREE.MeshPhysicalMaterial({
+    return patchMetalShader(new THREE.MeshPhysicalMaterial({
       ...base, map: brassMaps.map, bumpMap: brassMaps.bump, bumpScale: 0.001, roughnessMap: brassMaps.rough,
       color: 0xffffff, roughness: 1.0, metalness: 0.94,
       clearcoat: 0.26, clearcoatRoughness: 0.22, envMapIntensity: 1.55
-    });
+    }), 0xfde68a, 0.28);
   }
   if (n.includes('orange') || n.includes('hub') || n.includes('spring') || n.includes('collar') || n.includes('boot')) {
     return new THREE.MeshPhysicalMaterial({
@@ -842,6 +889,60 @@ composer.addPass(gtaoPass);
 
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.16, 0.35, 0.92);
 composer.addPass(bloomPass);
+
+// Custom GLSL Cinematic Grade Shader (edge CA + contrast S-curve + vignette + anti-banding film grain)
+const CinematicGradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0.0 }
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tDiffuse;
+    uniform float uTime;
+    varying vec2 vUv;
+
+    float rand(vec2 co) {
+      return fract(sin(dot(co.xy, vec2(12.9898, 78.233))) * 43758.5453);
+    }
+
+    void main() {
+      vec2 centered = vUv - 0.5;
+      float dist = length(centered) * 1.4142;
+
+      // Subtle edge-only radial chromatic aberration (zero blur at center)
+      float ca = 0.00055 * smoothstep(0.15, 0.95, dist);
+      vec2 offset = normalize(centered + vec2(1e-5)) * ca;
+      float r = texture2D(tDiffuse, vUv + offset).r;
+      float g = texture2D(tDiffuse, vUv).g;
+      float b = texture2D(tDiffuse, vUv - offset).b;
+      vec3 col = vec3(r, g, b);
+
+      // Gentle filmic contrast S-curve + lifted midtone micro-contrast
+      vec3 x = clamp(col, 0.0, 4.0);
+      vec3 s = x * x * (3.0 - 2.0 * min(x, vec3(1.0)));
+      col = mix(col, s, 0.16);
+
+      // Smooth radial cinematic vignette
+      float vig = mix(0.68, 1.0, smoothstep(0.95, 0.28, dist));
+      col *= vig;
+
+      // Ultra-fine film grain to kill 8-bit dark gradient banding
+      float grain = (rand(vUv * 512.0 + fract(uTime) * 13.7) - 0.5) * 0.008;
+      col = max(col + vec3(grain), vec3(0.0));
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+};
+const gradePass = new ShaderPass(CinematicGradeShader);
+composer.addPass(gradePass);
 composer.addPass(new OutputPass());
 
 window.addEventListener('resize', () => {
@@ -856,8 +957,11 @@ window.addEventListener('resize', () => {
 });
 
 const clock = new THREE.Clock();
+let shaderTime = 0;
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
+  shaderTime += dt;
+  gradePass.uniforms.uTime.value = shaderTime;
   if (camAnim) {
     camAnim.t = Math.min(1, camAnim.t + dt * 2.6);
     const k = 1 - Math.pow(1 - camAnim.t, 3);
