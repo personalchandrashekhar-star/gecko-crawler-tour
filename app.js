@@ -9,11 +9,11 @@ const PARTS = [
     num: 1,
     title: 'Articulated Main Chassis',
     tag: 'Structure',
-    desc: 'Low-profile anodized aluminum and carbon-fiber frame engineered to conform over curved tank shells, boiler tubes, and weld seams without losing magnetic grip.',
-    spec: 'IP65 sealed payload bay · Intermittent 150°C wall rating',
-    anchor: [0, 0.62, 0.05],
+    desc: 'Ultra-low-profile anodized aluminum and carbon-fiber frame engineered to conform over curved tank shells, boiler tubes, and weld seams without losing magnetic grip.',
+    spec: '32" × 20" × 6" (813×508×152 mm) · 56 lbs (25 kg) · IP65',
+    anchor: [0, 0.50, 0.05],
     cam: [3.6, 2.5, 3.9],
-    target: [0, 0.36, 0],
+    target: [0, 0.34, 0],
     explode: [0, 0.78, 0]
   },
   {
@@ -22,7 +22,7 @@ const PARTS = [
     title: 'Permanent Magnetic Wheels (4×)',
     tag: 'Mobility',
     desc: 'High-strength neodymium magnetic wheel assemblies with grooved elastomer treads. Delivers fail-safe vertical and inverted adhesion even during total power loss.',
-    spec: 'Climb speed: up to 9 m/min · Pull force: >400 N per wheel',
+    spec: 'Climb speed: up to 60 ft/min (9 m/min) · Pull force: >400 N/wheel',
     anchor: [1.18, 0.36, 0.88],
     cam: [3.3, 1.35, 3.1],
     target: [0.6, 0.28, 0.45],
@@ -34,7 +34,7 @@ const PARTS = [
     title: '32-Channel AUT Sensor Bar',
     tag: 'NDT Core',
     desc: 'Spring-loaded compliant gimbal housing a dual-row 32-transducer ultrasonic array for Rapid Ultrasonic Gridding (RUG). Captures full A-scan, B-scan, and C-scan waveforms.',
-    spec: 'Sampling: up to 300 readings/sec · 0.1 mm wall-loss resolution',
+    spec: '125+ lbs payload capacity · 300 readings/sec · 0.1 mm resolution',
     anchor: [0, 0.16, 1.48],
     cam: [2.1, 1.15, 3.45],
     target: [0, 0.18, 1.25],
@@ -55,13 +55,13 @@ const PARTS = [
   {
     id: 'cameras',
     num: 5,
-    title: 'Dual 1080p Cameras & Laser Guide',
+    title: 'Front & Rear 1080p Cameras',
     tag: 'Vision',
-    desc: 'Forward-facing 1080p optical inspection cameras flanked by high-CRI LED bars and a green weld-seam alignment laser for remote operator navigation.',
-    spec: '1080p low-latency feed · Integrated visual corrosion logging',
-    anchor: [0, 0.78, 0.95],
+    desc: 'Bidirectional 1080p optical driving and inspection cameras with high-CRI LED bars and a weld-seam laser so operators drive forward or reverse without turning around.',
+    spec: 'Front & rear 1080p driving cameras · High-CRI LEDs · Seam laser',
+    anchor: [0, 0.65, 0.95],
     cam: [1.85, 1.55, 3.15],
-    target: [0, 0.65, 0.75],
+    target: [0, 0.56, 0.75],
     explode: [0, 1.18, 0.48]
   },
   {
@@ -71,9 +71,9 @@ const PARTS = [
     tag: 'Compute',
     desc: 'High-speed pulser-receiver and edge digitizer with finned heat-sink that synchronizes ultrasonic echoes with odometry and streams into Gecko Cantilever 3D twins.',
     spec: 'Real-time C-scan streaming · API 653 / ASME compliant output',
-    anchor: [0, 0.86, -0.2],
-    cam: [2.85, 2.75, -2.55],
-    target: [0, 0.65, -0.2],
+    anchor: [0, 0.68, -0.2],
+    cam: [2.85, 2.65, -2.55],
+    target: [0, 0.56, -0.2],
     explode: [0, 1.4, -0.15]
   },
   {
@@ -95,9 +95,9 @@ const PARTS = [
     tag: 'Power/Data',
     desc: 'Kevlar-braided umbilical with Mil-Spec connector delivering continuous DC power, fiber-optic telemetry, and couplant water from the ground station.',
     spec: 'Length: up to 100 m · Fall-arrest rated strain-relief boot',
-    anchor: [0, 0.45, -1.55],
+    anchor: [0, 0.43, -1.55],
     cam: [2.4, 1.65, -3.75],
-    target: [0, 0.4, -1.2],
+    target: [0, 0.38, -1.2],
     explode: [0, 0.25, -0.95]
   }
 ];
@@ -346,25 +346,25 @@ function makePartGroup(id) {
   return g;
 }
 
-// 1. Articulated Main Chassis
+// 1. Articulated Main Chassis (ultra-low-profile 32" × 20" × 6" envelope)
 const gChassis = makePartGroup('chassis');
 {
-  const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.12, 2.02), matDarkMetal);
-  lowerDeck.position.set(0, 0.36, 0);
+  const lowerDeck = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.10, 2.02), matDarkMetal);
+  lowerDeck.position.set(0, 0.34, 0);
   lowerDeck.castShadow = true;
   lowerDeck.receiveShadow = true;
   gChassis.add(lowerDeck);
 
-  const upperDeck = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.14, 1.96), matCarbon);
-  upperDeck.position.set(0, 0.48, 0);
+  const upperDeck = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.10, 1.96), matCarbon);
+  upperDeck.position.set(0, 0.41, 0);
   upperDeck.castShadow = true;
   upperDeck.receiveShadow = true;
   gChassis.add(upperDeck);
 
   // Side Gecko Orange Bumper Rails + Machined Swing-Arms
   for (const sx of [-1, 1]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.15, 2.1), matGeckoOrange);
-    rail.position.set(sx * 0.78, 0.46, 0);
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 2.1), matGeckoOrange);
+    rail.position.set(sx * 0.78, 0.41, 0);
     rail.castShadow = true;
     gChassis.add(rail);
 
@@ -383,15 +383,15 @@ const gChassis = makePartGroup('chassis');
   }
 
   // Front & rear roll-cage grab handles
-  const handleGeo = new THREE.TorusGeometry(0.28, 0.032, 10, 24, Math.PI);
+  const handleGeo = new THREE.TorusGeometry(0.26, 0.028, 10, 24, Math.PI);
   const frontHandle = new THREE.Mesh(handleGeo, matGeckoOrange);
-  frontHandle.position.set(0, 0.56, 0.84);
-  frontHandle.rotation.x = 0.25;
+  frontHandle.position.set(0, 0.46, 0.82);
+  frontHandle.rotation.x = 0.28;
   gChassis.add(frontHandle);
 
   const rearHandle = new THREE.Mesh(handleGeo, matGeckoOrange);
-  rearHandle.position.set(0, 0.56, -0.84);
-  rearHandle.rotation.x = -0.25;
+  rearHandle.position.set(0, 0.46, -0.82);
+  rearHandle.rotation.x = -0.28;
   gChassis.add(rearHandle);
 
   // Curved wheel fenders / mudguards over all 4 wheels
@@ -409,15 +409,15 @@ const gChassis = makePartGroup('chassis');
     gChassis.add(fender);
   }
 
-  // Routed orange armored cable harnesses along chassis deck
+  // Routed orange armored cable harnesses along low-profile chassis deck
   const harnessPaths = [
-    [[0.38, 0.66, -0.1], [0.58, 0.58, 0.42], [0.46, 0.56, 0.82]],
-    [[-0.38, 0.66, -0.1], [-0.58, 0.58, 0.42], [-0.46, 0.56, 0.82]],
-    [[0.44, 0.60, -0.52], [0.64, 0.48, -0.78], [0.86, 0.38, -0.84]]
+    [[0.38, 0.54, -0.1], [0.58, 0.49, 0.42], [0.46, 0.47, 0.82]],
+    [[-0.38, 0.54, -0.1], [-0.58, 0.49, 0.42], [-0.46, 0.47, 0.82]],
+    [[0.44, 0.50, -0.52], [0.64, 0.43, -0.78], [0.86, 0.36, -0.84]]
   ];
   for (const pts of harnessPaths) {
     const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.022, 8, false), matHarness);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.02, 8, false), matHarness);
     gChassis.add(tube);
   }
 }
@@ -558,38 +558,63 @@ const gCouplant = makePartGroup('couplant');
 }
 
 // 5. Dual 1080p Optical Cameras, LEDs & Laser Line
+// 5. Dual Front & Rear 1080p Optical Cameras, LEDs & Laser Line (Bidirectional Drive)
 const gCameras = makePartGroup('cameras');
 {
-  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.17, 0.24), matCarbon);
-  brow.position.set(0, 0.69, 0.88);
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.14, 0.22), matCarbon);
+  brow.position.set(0, 0.57, 0.88);
   brow.castShadow = true;
   gCameras.add(brow);
 
   for (const sx of [-0.26, 0.26]) {
-    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.07, 20), matAluminum);
+    const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.07, 20), matAluminum);
     bezel.rotation.x = Math.PI / 2;
-    bezel.position.set(sx, 0.69, 1.0);
+    bezel.position.set(sx, 0.57, 0.99);
     gCameras.add(bezel);
 
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.08, 20), matLens);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), matLens);
     lens.rotation.x = Math.PI / 2;
-    lens.position.set(sx, 0.69, 1.01);
+    lens.position.set(sx, 0.57, 1.0);
     gCameras.add(lens);
 
-    const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.05, 0.04), new THREE.MeshStandardMaterial({
+    const led = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.045, 0.04), new THREE.MeshStandardMaterial({
       color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.3
     }));
-    led.position.set(sx * 1.48, 0.69, 1.0);
+    led.position.set(sx * 1.48, 0.57, 0.99);
     gCameras.add(led);
+  }
+
+  // Rear 1080p driving camera + dual LED pod facing -Z
+  const rearPod = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.12, 0.18), matCarbon);
+  rearPod.position.set(0, 0.56, -0.96);
+  rearPod.castShadow = true;
+  gCameras.add(rearPod);
+
+  const rearBezel = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.06, 20), matAluminum);
+  rearBezel.rotation.x = Math.PI / 2;
+  rearBezel.position.set(0, 0.56, -1.06);
+  gCameras.add(rearBezel);
+
+  const rearLens = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.07, 20), matLens);
+  rearLens.rotation.x = Math.PI / 2;
+  rearLens.position.set(0, 0.56, -1.07);
+  gCameras.add(rearLens);
+
+  for (const sx of [-0.21, 0.21]) {
+    const rLed = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.04, 0.04), new THREE.MeshStandardMaterial({
+      color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 1.25
+    }));
+    rLed.position.set(sx, 0.56, -1.05);
+    gCameras.add(rLed);
   }
 }
 
-// 6. Onboard DAQ & Cantilever Node
+// 6. Onboard DAQ & Cantilever Node (low-CG profile)
 const gDaq = makePartGroup('daq');
 {
   const daqMats = [matDarkMetal, matDarkMetal, matDaqTop, matDarkMetal, matDarkMetal, matDarkMetal];
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.26, 1.16), daqMats);
-  box.position.set(0, 0.70, -0.18);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.16, 1.16), daqMats);
+  box.position.set(0, 0.56, -0.18);
   box.castShadow = true;
   gDaq.add(box);
 
@@ -597,7 +622,7 @@ const gDaq = makePartGroup('daq');
   for (const bx of [-0.46, 0.46]) {
     for (const bz of [-0.68, 0.32]) {
       const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 6), matAluminum);
-      bolt.position.set(bx, 0.84, bz);
+      bolt.position.set(bx, 0.65, bz);
       gDaq.add(bolt);
     }
   }
@@ -605,14 +630,14 @@ const gDaq = makePartGroup('daq');
   // Side heat-sink cooling fins
   for (let i = -3; i <= 3; i++) {
     for (const sx of [-0.56, 0.56]) {
-      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.035), matAluminum);
-      fin.position.set(sx, 0.70, -0.18 + i * 0.135);
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.035), matAluminum);
+      fin.position.set(sx, 0.56, -0.18 + i * 0.135);
       gDaq.add(fin);
     }
   }
 
   const statusLed = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.025, 0.06), matCyanGlow);
-  statusLed.position.set(0, 0.84, 0.35);
+  statusLed.position.set(0, 0.65, 0.35);
   gDaq.add(statusLed);
 }
 
@@ -625,8 +650,8 @@ const gEncoders = makePartGroup('encoders');
     enc.position.set(sx, 0.34, -0.84);
     gEncoders.add(enc);
   }
-  const imu = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.30), matGeckoOrange);
-  imu.position.set(0, 0.61, -0.86);
+  const imu = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.08, 0.30), matGeckoOrange);
+  imu.position.set(0, 0.51, -0.82);
   gEncoders.add(imu);
 }
 
@@ -654,10 +679,18 @@ const gTether = makePartGroup('tether');
   gTether.add(cable);
 }
 
-// --- Crisp Technical CAD Edge Outlines ---
+// --- Crisp Technical CAD Edge Outlines & Blueprint Material Swap ---
 const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.34 });
+const matBlueprint = new THREE.MeshBasicMaterial({
+  color: 0x0c2d57,
+  transparent: true,
+  opacity: 0.55,
+  depthWrite: false
+});
+const origMats = new Map();
 robot.traverse((obj) => {
   if (obj.isMesh && obj.geometry && obj.geometry.type !== 'RingGeometry') {
+    origMats.set(obj, obj.material);
     const edges = new THREE.EdgesGeometry(obj.geometry, 28);
     const line = new THREE.LineSegments(edges, edgeMat);
     obj.add(line);
@@ -896,6 +929,38 @@ markersBtn.addEventListener('click', () => {
   pinsEl.style.display = showLabels ? 'block' : 'none';
 });
 
+// 3D Blueprint Mode toggle
+let isBlueprint = false;
+const blueprintBtn = document.getElementById('blueprint');
+const bpTitleblock = document.getElementById('bp-titleblock');
+function setBlueprint(val) {
+  isBlueprint = val;
+  document.body.classList.toggle('blueprint', val);
+  blueprintBtn.setAttribute('aria-pressed', String(val));
+  bpTitleblock.hidden = !val;
+  if (val) {
+    origMats.forEach((_, mesh) => { mesh.material = matBlueprint; });
+    edgeMat.color.setHex(0x7dd3fc);
+    edgeMat.opacity = 0.92;
+    shadowFloor.visible = false;
+    showNotice('3D Blueprint Mode · TOKA4-REV-C');
+  } else {
+    origMats.forEach((mat, mesh) => { mesh.material = mat; });
+    edgeMat.color.setHex(0x0f172a);
+    edgeMat.opacity = 0.34;
+    shadowFloor.visible = !isUnderside;
+  }
+}
+blueprintBtn.addEventListener('click', () => setBlueprint(!isBlueprint));
+
+// 2D Orthographic Blueprint Sheet Modal
+const bpModal = document.getElementById('bp-modal');
+document.getElementById('sheet-btn').addEventListener('click', () => { bpModal.hidden = false; });
+document.getElementById('bp-close').addEventListener('click', () => { bpModal.hidden = true; });
+document.getElementById('bp-print').addEventListener('click', () => { window.print(); });
+bpModal.addEventListener('click', (e) => { if (e.target === bpModal) bpModal.hidden = true; });
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bpModal.hidden) bpModal.hidden = true; });
+
 document.getElementById('plus').addEventListener('click', () => {
   const dir = camera.position.clone().sub(controls.target).multiplyScalar(0.8);
   camera.position.copy(controls.target).add(dir);
@@ -906,7 +971,7 @@ document.getElementById('minus').addEventListener('click', () => {
 });
 
 function resetView() {
-  shadowFloor.visible = true;
+  shadowFloor.visible = !isBlueprint;
   wallGroup.visible = isScanning;
   isUnderside = false;
   turnBtn.setAttribute('aria-pressed', 'false');
