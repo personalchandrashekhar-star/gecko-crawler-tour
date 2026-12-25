@@ -59,4 +59,11 @@
 | **Round 1** | 58.8% | ₹93,000 | Industrial 1-ch UT + echo-gated couplant + 18/18 CI (corrected for purged phantom sensors) |
 | **Cycle 1** | 59.4% | ₹93,000 | EKF-lite `(x, y, yaw)` + slip flag + ASME Sec V CSV + BOM/sensor reconciliation |
 | **Cycle 2** | 59.8% | ₹93,000 | `sim/curvature_check.py` (Flat + Ø2000 PASS, Ø600 FAIL) + `μ=0.35` wet-paint WARN + 20/20 CI |
-| **Cycle 3** | **60.1%** | **₹93,000** | Cantilever-lite `index.html` Lab & Cost/CAD integration (`20/20 CI PASS`) |
+| **Cycle 3** | **61.3%** | **₹93,000** | Cantilever-lite `index.html` Lab & Cost/CAD integration (`20/20 CI PASS`) |
+
+---
+
+## Veto Technical Review
+
+- **Scorecard Reconciliation (`61.3%` vs `60.1%`):** Overruled the Cycle 3 progression table & `index.html` discrepancy (`60.1%`) against the Section 1 8-axis arithmetic (`490 / 8 = 61.25% → 61.3%`); both now report **61.3% of TOKA 4** at **₹93,000 landed**.
+- **Physics & Firmware Audit (PASSED):** Verified `fw/ndt01_climb_node.py` (`EKFLiteOdometry`, slip flag, echo-gated couplant PID, 500 ms deadman), `sim/curvature_check.py` (Flat/Ø2000 PASS, Ø600 `-2.67 mm` FAIL), `sim/run_mujoco_climb.py --wet-paint` (`μ=0.35` honest `WARN`), and `sim/verify_all.py` (`20/20 PASSED`).

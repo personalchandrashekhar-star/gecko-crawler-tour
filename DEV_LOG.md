@@ -170,3 +170,8 @@
 - **Cycle 1 (`0e0ef8d`):** Added `EKFLiteOdometry` `(x, y, yaw)` + wheel-slip flag + ASME Sec V Art. 5 CSV logger (`timestamp,x_m,y_m,yaw_deg,thickness_mm,echo_ok,slip_flag,couplant_pwm`) to `fw/ndt01_climb_node.py`, updated `fw/ut_cscan_parser.py`, and purged phantom `PMW3901`/`YF-S401`/`₹96,000` drift from `GECKO_BENCHMARK.md` (`18/18 PASSED`).
 - **Cycle 2 (`a1c7ead`):** Added `--wet-paint` (`μ=0.35`) stress-test mode to `sim/run_mujoco_climb.py` (honest `WARN — slip/stall under mu=0.35`), created `sim/curvature_check.py` (Flat + Ø2000 mm tank PASS, Ø1200 mm WARN, Ø600 mm pipe FAIL on belly clearance), and wired into `sim/verify_all.py` (`20/20 PASSED`).
 - **Cycle 3:** Integrated `20/20 CI PASS`, Curvature/Wet-Paint KPIs, Gecko TOKA 4 benchmark card (`63.1%`), and `₹41,500` base vs `₹93,000` landed BOM into `index.html`.
+
+## Veto Technical Review
+
+- **Overruled & Fixed:** Reconciled `GECKO_BENCHMARK.md` Cycle 3 progression & `index.html` Lab card (`60.1%` → **`61.3%`**) to match the Section 1 8-axis unweighted average (`490 / 8 = 61.25%`).
+- **Verified Honest:** `fw/ndt01_climb_node.py` (`EKFLiteOdometry`, slip flag, echo-gated couplant PID, 500 ms deadman), `sim/curvature_check.py` (Flat/Ø2000 PASS, Ø600 `-2.67 mm` FAIL), `sim/run_mujoco_climb.py --wet-paint` (`μ=0.35` honest `WARN`), `₹93,000` landed BOM (`< ₹1,00,000`), and `sim/verify_all.py` (`20/20 PASSED`).
