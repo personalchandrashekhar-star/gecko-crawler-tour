@@ -3,162 +3,490 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f7f9">
-  <title>TOKA 4 Wall-Climbing Crawler | Gecko Robotics Explorer</title>
-  <meta name="description" content="Explore a Gecko Robotics TOKA 4 magnetic wall-climbing inspection crawler in 3D and follow Rapid Ultrasonic Gridding (RUG) into a steel wall.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#0d1117">
+  <title>NDT Crawler Studio · India COTS v2 (Rev 4 WebGPU CAD)</title>
+  <meta name="description" content="Unified WebGPU / OpenCASCADE B-Rep CAD Studio for the patent-safe Indian COTS magnetic wall-climbing NDT inspection crawler — STEP, DXF, 3MF, SVG, BOM, FTO, and Navy iDEX/SPRINT standards.">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: rgba(15, 21, 30, 0.94);
+      --card: rgba(24, 33, 46, 0.85);
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --teal: #14b8a6;
+      --orange: #f97316;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    body { display: flex; flex-direction: column; }
+
+    header {
+      height: 54px;
+      padding: 0 16px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+    .actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button, a.btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    button:hover, a.btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    button[aria-pressed="true"] {
+      background: rgba(20, 184, 166, 0.22);
+      border-color: var(--teal);
+      color: #99f6e4;
+    }
+    a.btn.dl { background: rgba(249, 115, 22, 0.14); border-color: rgba(249, 115, 22, 0.45); color: #fed7aa; }
+    a.btn.dl:hover { background: rgba(249, 115, 22, 0.26); }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      min-height: 0;
+    }
+
+    #stage {
+      position: relative;
+      min-height: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, #1d2633 0%, #101620 62%, #080c12 100%);
+    }
+    body.blueprint #stage {
+      background-color: #061830;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.14) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.14) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    #viewport { position: absolute; inset: 0; }
+    #viewport canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    #render-overlay {
+      position: absolute;
+      inset: 0;
+      background: #080c12;
+      z-index: 12;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #render-overlay[hidden] { display: none !important; }
+    #render-overlay img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .render-tag {
+      position: absolute;
+      left: 16px;
+      bottom: 72px;
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    #hud-specs {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      background: rgba(13, 17, 23, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 8;
+    }
+    #hud-specs strong { color: var(--text); }
+
+    #toolbar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(13, 17, 23, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      z-index: 15;
+    }
+    .tb-group { display: flex; align-items: center; gap: 4px; }
+    .tb-group button { padding: 5px 8px; font-size: 11px; border-radius: 7px; }
+    .tb-slider {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tb-slider input[type="range"] { width: 88px; accent-color: var(--accent); cursor: pointer; }
+    .tb-slider strong { color: var(--text); min-width: 34px; text-align: right; }
+
+    #loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(8, 12, 18, 0.88);
+      z-index: 20;
+      font-size: 12.5px;
+      color: var(--accent);
+    }
+    #loading[hidden] { display: none; }
+    .spinner {
+      width: 26px; height: 26px;
+      border: 3px solid rgba(56, 189, 248, 0.22);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Right Sidebar */
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    aside nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 10px;
+      gap: 5px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    aside nav button { justify-content: center; padding: 7px 4px; font-size: 11.5px; }
+
+    .pane { flex: 1; overflow-y: auto; padding: 12px; }
+    .pane[hidden] { display: none; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+    }
+    .kicker {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .draft-pill {
+      display: inline-block;
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+    }
+    .card h3 { margin: 0 0 5px; font-size: 13.5px; line-height: 1.3; }
+    .card p { margin: 0; font-size: 11.8px; line-height: 1.48; color: #cbd5e1; }
+
+    .dl-grid { display: flex; flex-direction: column; gap: 6px; }
+    .dl-grid a.btn { justify-content: space-between; width: 100%; padding: 7px 10px; }
+
+    .tree-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 2px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 12px;
+    }
+    .tree-row:last-child { border-bottom: none; }
+    .tree-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+    .tree-row input { accent-color: var(--teal); cursor: pointer; }
+    .tree-count { font-size: 10.5px; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+
+    .bom-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .bom-total { font-size: 15px; font-weight: 800; color: var(--teal); }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    td { padding: 5px 2px; border-bottom: 1px solid rgba(148, 163, 184, 0.12); vertical-align: top; color: #e2e8f0; }
+    td small { display: block; font-size: 9.8px; color: var(--muted); }
+    td.num { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+
+    .pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .pills span {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    /* 2D Blueprint Modal */
+    #bp-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 10, 22, 0.84);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    #bp-modal[hidden] { display: none !important; }
+    .bp-sheet {
+      width: min(980px, 100%);
+      max-height: 92vh;
+      background: #071b36;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .bp-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .bp-head h2 { margin: 0; font-size: 15px; color: #e0f2fe; }
+    .bp-wrap { overflow: auto; background: #fff; border-radius: 8px; padding: 12px; }
+    .bp-wrap img { width: 100%; height: auto; display: block; }
+
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      main { grid-template-columns: 1fr; grid-template-rows: 62vh auto; }
+      aside { border-left: none; border-top: 1px solid var(--border); }
+      .hide-sm { display: none; }
+      #hud-specs { display: none; }
+    }
+  </style>
 </head>
 <body>
 <header>
-  <a class="brand" href="#overview" id="brand-reset" aria-label="Gecko Robotics TOKA 4, reset explorer">
-    <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <rect width="36" height="36" rx="9" fill="#181d23"/>
-      <path d="M9 22.5L14.5 11.5H21.5L27 22.5H23.2L19.8 15.2H16.2L12.8 22.5H9Z" fill="#f97316"/>
-      <circle cx="18" cy="24.5" r="2.6" fill="#38bdf8"/>
+  <a class="brand" href="index.html">
+    <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+      <rect width="36" height="36" rx="8" fill="#0f766e"/>
+      <path d="M9 22L14.5 11H21.5L27 22H23L19.8 14.8H16.2L13 22H9Z" fill="#f97316"/>
+      <circle cx="18" cy="24.5" r="2.5" fill="#38bdf8"/>
     </svg>
-    Gecko <span>TOKA 4</span>
+    NDT Crawler <span>Studio</span>
   </a>
-  <span class="crumb">Design explorer</span>
+  <span class="badge" id="renderer-badge">Init…</span>
   <div class="actions">
-    <button class="action" id="play" aria-pressed="false">
-      <svg viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></svg>
-      <span>Play inspection</span>
-    </button>
-    <button id="sheet-btn" title="Open 2D orthographic blueprint sheet">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>
-      <span>2D Sheet</span>
-    </button>
-    <a class="header-pill" href="cots.html" title="Open Indian COTS Modular Prototype v1">COTS India v1 →</a>
-    <a class="header-pill" href="cad.html" title="Open Real OpenCASCADE B-Rep WebGPU CAD Studio" style="color:#0369a1;border-color:#7dd3fc;background:#f0f9ff;">CAD Studio →</a>
-    <button id="share" aria-label="Share this view">
-      <svg viewBox="0 0 24 24"><path d="M8 10l8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="18" cy="4.5" r="3"/><circle cx="18" cy="19.5" r="3"/></svg>
-      <span>Share</span>
-    </button>
+    <button id="render-btn" aria-pressed="false" title="Toggle photorealistic render">Photoreal</button>
+    <button id="bp-modal-btn" title="Open 2D orthographic shop drawing">2D Sheet</button>
+    <a class="btn hide-sm" href="cots.html">Payload Sim</a>
+    <a class="btn hide-sm" href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/BRIEF.md" target="_blank" rel="noopener">BRIEF.md ↗</a>
+    <button id="share-btn">Share</button>
   </div>
 </header>
 
 <main>
-  <section id="stage" aria-label="3D crawler explorer">
-    <div class="intro">
-      <div class="eyebrow"><i></i>Interactive 3D design study</div>
-      <h1>TOKA 4 Magnetic Crawler</h1>
-      <p>Benchmarking Gecko Robotics' TOKA 4 to build a patent-safe, simplified Indian NDT crawler (₹41.5k COTS v2) for ship hulls, tanks, and boilers.</p>
+  <section id="stage" aria-label="Unified WebGPU CAD Studio">
+    <div id="viewport"></div>
+
+    <div id="render-overlay" hidden>
+      <img src="assets/cots-hero.jpg" alt="Photorealistic India COTS v2 NDT magnetic wall-climbing crawler on a steel ship hull">
+      <div class="render-tag">Photoreal Concept · COTS v2 Unibody · Click "Photoreal" to return to live WebGPU CAD</div>
     </div>
 
-    <div id="volume">
-      <canvas tabindex="0" id="view" aria-label="3D model of Gecko Robotics TOKA 4. Drag to rotate, scroll to zoom, click a numbered pin to inspect a subsystem."></canvas>
-      <div id="pins" aria-label="Part markers"></div>
-      <div id="step-pill" hidden></div>
-      <div id="bp-titleblock" hidden>
-        <div class="bp-tb-row"><span>DWG NO.</span><strong>TOKA4-REV-C</strong></div>
-        <div class="bp-tb-row"><span>ENVELOPE</span><strong>813 × 508 × 152 MM</strong></div>
-        <div class="bp-tb-row"><span>MASS / NDT</span><strong>25 KG · 32-CH AUT</strong></div>
-      </div>
-
-      <div id="hud-scan" hidden>
-        <div class="hud-title">LIVE RUG TELEMETRY · CANTILEVER FEED</div>
-        <div class="hud-metrics">
-          <div><span class="k">Wall Thickness</span><strong id="m-thick">12.4 mm</strong></div>
-          <div><span class="k">Scan Rate</span><strong>300 Hz</strong></div>
-          <div><span class="k">Min Pitting</span><strong id="m-pit" class="warn">8.1 mm</strong></div>
-        </div>
-        <canvas id="ascan" width="220" height="48"></canvas>
-      </div>
-
-      <div class="zoom bar">
-        <button id="plus" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
-        <button id="minus" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-        <button id="home" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 9a9 9 0 1 1 1 9M3 3v6h6"/></svg></button>
-      </div>
-      <span id="notice" role="status"></span>
+    <div id="hud-specs">
+      <div><strong>REV 4</strong> · OpenCASCADE (build123d)</div>
+      <div><strong>ENVELOPE:</strong> 380 × 310 × 115 mm</div>
+      <div><strong>WHEELS:</strong> 76 mm Flux Cheek (2 mm tread)</div>
+      <div><strong>DRIVE:</strong> Ø40 mm 50W Worm · KFL002</div>
+      <div id="mesh-stats"><strong>SOLIDS:</strong> loading…</div>
     </div>
 
-    <div id="tools">
-      <div class="bar views">
-        <button id="turn" title="View the underside" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M12 2 22 8 12 14 2 8ZM2 12l10 6 10-6M2 16l10 6 10-6"/></svg>
-          <span>Underside</span>
-        </button>
-        <button id="explode" title="Separate the modules" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="m12 2 8 4-8 4-8-4ZM4 10l6 3v8l-6-3ZM20 10l-6 3v8l6-3Z"/></svg>
-          <span>Explode</span>
-        </button>
-        <button id="markers" title="Part numbers" aria-pressed="true">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 22S4 15 4 10a8 8 0 0 1 16 0c0 5-8 12-8 12Z"/></svg>
-          <span>Labels</span>
-        </button>
-        <button id="blueprint" title="Toggle 3D blueprint mode" aria-pressed="false">
-          <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
-          <span>Blueprint</span>
-        </button>
+    <div id="loading">
+      <div class="spinner"></div>
+      <div>Loading Rev 4 OpenCASCADE B-Rep GLB into WebGPU Studio…</div>
+    </div>
+
+    <div id="toolbar">
+      <div class="tb-group" role="group" aria-label="Camera views">
+        <button data-cam="iso">Iso</button>
+        <button data-cam="top">Top</button>
+        <button data-cam="side">Side</button>
+        <button data-cam="front">Front</button>
+        <button data-cam="rear">Rear</button>
+        <button data-cam="under">Under</button>
       </div>
-      <div class="hint" id="hint">Drag to rotate &nbsp;·&nbsp; Scroll to zoom &nbsp;·&nbsp; Select a number</div>
+      <div class="tb-group" role="group" aria-label="Shading mode">
+        <button data-shade="pbr" aria-pressed="true">PBR</button>
+        <button data-shade="edges" aria-pressed="false">Edges</button>
+        <button data-shade="wire" aria-pressed="false">Wire</button>
+        <button data-shade="bp" aria-pressed="false">Blueprint</button>
+      </div>
+      <div class="tb-slider">
+        <span>Explode</span>
+        <input id="exp-slider" type="range" min="0" max="100" value="0" step="2">
+        <strong id="exp-val">0%</strong>
+      </div>
+      <div class="tb-slider">
+        <span>Cut</span>
+        <input id="clip-slider" type="range" min="-180" max="180" value="180" step="2">
+        <strong id="clip-val">OFF</strong>
+      </div>
     </div>
   </section>
 
   <aside>
-    <nav aria-label="Explorer mode">
-      <button id="parts-tab" aria-pressed="true">Parts guide</button>
-      <button id="tour-tab" aria-pressed="false">How it works</button>
-      <button id="brief-tab" aria-pressed="false">Why &amp; BOM</button>
+    <nav aria-label="Studio sidebar">
+      <button data-tab="cad" aria-pressed="true">CAD &amp; Fab</button>
+      <button data-tab="bom" aria-pressed="false">Why &amp; BOM</button>
+      <button data-tab="std" aria-pressed="false">Standards</button>
     </nav>
-    <div id="parts">
-      <div id="list"></div>
-    </div>
-    <div id="tour" hidden>
-      <div class="tour-meta">
-        <span id="tour-counter">STEP 1 OF 5</span>
-        <button id="tour-replay" class="link-btn">Replay</button>
-      </div>
-      <div id="tour-progress" class="tour-progress"></div>
-      <div id="tour-active" class="tour-active"></div>
-      <div class="tour-nav">
-        <button id="tour-prev">Previous</button>
-        <button id="tour-next" class="primary">Next step</button>
-      </div>
-    </div>
-    <div id="brief" hidden>
-      <div style="border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:10px;background:#0b111a;">
-        <img src="assets/toka4-hero.jpg" alt="Photorealistic TOKA 4 style magnetic wall-climbing inspection crawler on a vertical steel tank" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;">
-      </div>
-      <div class="brief-card mission">
-        <div style="display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;background:rgba(245,158,11,0.16);border:1px solid rgba(251,191,36,0.35);padding:2px 7px;border-radius:999px;margin-bottom:8px;">Working draft · inputs from Varun &amp; agent welcome</div>
-        <div class="brief-kicker">Why we're building this</div>
-        <h3>Replace scaffolding &amp; diver risk with modular wall-climbing NDT</h3>
-        <p>Manual hull, tank, and boiler spot checks require dry-docking, rope access, or divers—slow, hazardous, and sparse. Our goal is a rugged 6061 unibody crawler with a hardened 2-bolt dovetail bay so one ₹39.5k carrier runs UT, RVI, and MFL payloads.</p>
+
+    <!-- Tab 1: CAD & Fabrication Pack + Part Tree -->
+    <div class="pane" id="tab-cad">
+      <div class="card">
+        <div class="kicker">Rev 4 Shop-Floor Fabrication Pack</div>
+        <div class="dl-grid">
+          <a class="btn dl" href="cad/cots_v3_assembly.step" download><span>Full B-Rep Assembly</span><strong>.STEP ↓</strong></a>
+          <a class="btn dl" href="cad/cots_v3_unibody_plate.dxf" download><span>6061-T6 Flat Plate (1:1)</span><strong>.DXF ↓</strong></a>
+          <a class="btn dl" href="cad/cots_v3_rocker_plate.dxf" download><span>SS Rocker Plate (1:1)</span><strong>.DXF ↓</strong></a>
+          <a class="btn" href="cad/cots_v3_fab_sheet.svg" download><span>Orthographic Shop Drawing</span><strong>.SVG ↓</strong></a>
+          <a class="btn" href="cad/cots_v3_petg_parts.3mf" download><span>Printable PETG Parts Pack</span><strong>.3MF ↓</strong></a>
+          <a class="btn" href="assets/cots_v2_cad.glb" download><span>WebGPU Tessellated Mesh</span><strong>.GLB ↓</strong></a>
+        </div>
       </div>
 
-      <div class="brief-card">
-        <div class="brief-kicker">5 Things We Deleted (First Principles)</div>
-        <p style="margin:0;font-size:11.8px;line-height:1.5;color:#334155;">
-          <strong>Extrusions →</strong> 5 mm 6061 unibody plate ·
-          <strong>Front 2 motors →</strong> passive rocker axle ·
-          <strong>Battery →</strong> tethered 24V 10A PSU ·
-          <strong>ESP32 →</strong> RPi 5 + Cytron MDD10A ·
-          <strong>Pogo pins →</strong> IP67 GX16 aviation plug.
-        </p>
+      <div class="card">
+        <div class="kicker">Assembly Part-Tree Visibility</div>
+        <div id="part-tree"></div>
       </div>
 
-      <div class="brief-card">
-        <div class="brief-kicker">Benchmark vs. Our Prototype</div>
-        <table class="cmp-table" aria-label="Gecko TOKA 4 versus India COTS v1 comparison">
-          <thead>
-            <tr><th>Metric</th><th>TOKA 4 Ref</th><th>India COTS v1</th></tr>
-          </thead>
+      <div class="card">
+        <div class="kicker">Parametric Source</div>
+        <p>Every solid, chamfer, bolt circle, DXF cutout, and coil spring is generated programmatically via <code>build123d</code> on OpenCASCADE.</p>
+        <a class="btn" style="margin-top:8px;width:100%;justify-content:center;" href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_crawler.py" target="_blank" rel="noopener">View build_crawler.py ↗</a>
+      </div>
+    </div>
+
+    <!-- Tab 2: Why & BOM -->
+    <div class="pane" id="tab-bom" hidden>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;">
+        <img src="assets/cots-hero.jpg" alt="India COTS v2 photorealistic concept render" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block;">
+      </div>
+      <div class="card">
+        <span class="draft-pill">Working draft · Varun &amp; agent inputs welcome</span>
+        <h3>Manufacture-worthy Indian NDT crawler</h3>
+        <p>4-agent DFM audit resolved every shop-floor flaw: pure 2D flat 6061 plate, 76 mm steel flux cheeks (2 mm tread → &gt;100 N/wheel), Ø40 mm 50W worm-gear motors, oval KFL002 pillow blocks, and ±10° rocker stops.</p>
+      </div>
+
+      <div class="card">
+        <div class="bom-head">
+          <div class="kicker" style="margin:0;">Indian COTS v2 BOM (9 items)</div>
+          <strong class="bom-total">₹41,500</strong>
+        </div>
+        <table>
           <tbody>
-            <tr><td>Envelope</td><td>32" × 20" × 6"</td><td>6061 Unibody + Rocker</td></tr>
-            <tr><td>Drive</td><td>4WD Magnetic</td><td>Worm-Gear 2WD + Rocker</td></tr>
-            <tr><td>Power</td><td>Tethered DC</td><td>48V Tether + Buck</td></tr>
-            <tr><td>Payload</td><td>32-ch AUT bar</td><td>GX16 UT / RVI / MFL</td></tr>
-            <tr><td>Cost</td><td>Enterprise</td><td><strong>₹41,500</strong> build</td></tr>
-            <tr><td>Codes</td><td>API 653 / ASME V</td><td>+ IRS / UR Z / MIP</td></tr>
+            <tr><td>5 mm 6061-T6 Unibody Plate + Lug<small>Laser/waterjet DXF · IndiaMART</small></td><td class="num">₹1,700</td></tr>
+            <tr><td>4× Flux-Shunted Axial N52 Wheels<small>76 mm steel cheeks + 2 mm nitrile</small></td><td class="num">₹9,000</td></tr>
+            <tr><td>2× 24V 50W Worm-Gear Motors w/ Enc.<small>Robu.in / Evelta · ≥4.5 N·m hold</small></td><td class="num">₹5,400</td></tr>
+            <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · ROS 2 host</small></td><td class="num">₹6,800</td></tr>
+            <tr><td>Cytron MDD10A + 48V Buck + BNO085<small>Robu.in / Evelta · no ESP32 bridge</small></td><td class="num">₹3,800</td></tr>
+            <tr><td>48V 5A PSU + 30 m 16 AWG Tether<small>SP Road · low-loss + arrest wire</small></td><td class="num">₹4,300</td></tr>
+            <tr><td>500 mL/min Pump + GX16 + IP65 Box<small>Robu.in / Lamington Road</small></td><td class="num">₹2,200</td></tr>
+            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART · ASME Sec V gimbal</small></td><td class="num">₹6,500</td></tr>
+            <tr><td>Pod B: 1080p USB Cam + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹1,800</td></tr>
           </tbody>
         </table>
       </div>
 
-      <div class="brief-card">
-        <div class="brief-kicker">Indian Navy &amp; NDT Standards</div>
-        <div class="pill-row">
+      <div class="card">
+        <div class="kicker">Patent / FTO Clean-Room</div>
+        <p>Standard axial N52 hubs + steel cheeks, 2WD 6061 unibody + passive rocker, ASME V COTS probe, and generic GX16 dovetail avoid Gecko (<code>WO2018102112A1</code>, <code>WO2020185719A2</code>, <code>WO2022226222A1</code>) &amp; Nexxis <em>Magneto</em>. Confirm <strong>IPO InPASS</strong> before commercial sales.</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Standards & Links -->
+    <div class="pane" id="tab-std" hidden>
+      <div class="card">
+        <div class="kicker">Indian Navy &amp; NDT Codes</div>
+        <div class="pills">
           <span>iDEX / SPRINT</span>
           <span>MIP</span>
           <span>ISO 9712</span>
@@ -166,266 +494,37 @@
           <span>API 653</span>
           <span>IRS / IACS UR Z</span>
         </div>
+        <p style="margin-top:8px;"><strong>ISO 9712</strong> certifies Level 2 UT personnel; <strong>ASME Sec V Art. 5</strong> governs UT thickness gauging; <strong>API 653</strong> sets storage-tank <code>Tmin</code>; <strong>IRS / IACS UR Z</strong> (Z10/Z17/Z35) governs marine hull thickness surveys.</p>
       </div>
 
-      <div class="brief-card">
-        <div class="bom-head">
-          <div class="brief-kicker" style="margin:0;">Indian COTS v2 BOM (9 items)</div>
-          <strong class="bom-total">₹41,500</strong>
-        </div>
-        <table class="bom-mini" aria-label="Itemized Indian COTS Bill of Materials">
-          <tbody>
-            <tr><td>5 mm 6061-T6 Unibody Plate + Lug<small>Local laser/waterjet fab / IndiaMART</small></td><td class="num">₹1,700</td></tr>
-            <tr><td>4× Flux-Shunted Axial N52 Wheels<small>IndiaMART · steel cheeks + nitrile sleeve</small></td><td class="num">₹9,000</td></tr>
-            <tr><td>2× 24V Worm-Gear Motors w/ Encoders<small>Robu.in / Evelta · power-loss brake hold</small></td><td class="num">₹5,400</td></tr>
-            <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD<small>Robu.in / Silverline · single SBC</small></td><td class="num">₹6,800</td></tr>
-            <tr><td>Cytron MDD10A + 48V Buck + BNO085<small>Robu.in / Evelta · no ESP32 bridge</small></td><td class="num">₹3,800</td></tr>
-            <tr><td>48V 6A Mean Well PSU + 30 m Tether<small>SP Road · low-loss + arrest wire</small></td><td class="num">₹4,300</td></tr>
-            <tr><td>12V Peristaltic Pump + GX16 + IP65 Box<small>Robu.in / Lamington Road</small></td><td class="num">₹2,200</td></tr>
-            <tr><td>Pod A: Starter UT Probe + Pulser<small>IndiaMART / NDT vendor · ASME Sec V</small></td><td class="num">₹6,500</td></tr>
-            <tr><td>Pod B: 1080p Wide-Angle Cam + LED Bar<small>Robu.in / Evelta</small></td><td class="num">₹1,800</td></tr>
-          </tbody>
-        </table>
-        <p class="bom-foot">Optional Pod C (MFL Weld Array w/ Hall sensors &amp; yoke): +₹6,500–₹14,000.</p>
+      <div class="card">
+        <div class="kicker">Nexxis-Style Payload Swapper</div>
+        <p>Test swapping between <strong>UT Thickness</strong>, <strong>RVI Camera</strong>, and <strong>MFL Weld</strong> pods with live 90° vertical wall-climbing animation in the companion simulator.</p>
+        <a class="btn" style="margin-top:8px;width:100%;justify-content:center;" href="cots.html">Open Payload Swapper Sim →</a>
       </div>
 
-      <div class="brief-card">
-        <div class="brief-kicker">Patent / FTO Clean-Room</div>
-        <p style="margin:0;font-size:11.6px;line-height:1.48;color:#334155;">No patents copied; standard axial N52 hubs, 2WD 6061 unibody, ASME V COTS UT probe, and generic GX16 dovetail stay clear of Gecko (<code>WO2018102112A1</code>, <code>WO2020185719A2</code>, <code>WO2022226222A1</code>) &amp; Nexxis <em>Magneto</em>. Confirm <strong>IPO InPASS</strong> before commercial launch.</p>
+      <div class="card">
+        <div class="kicker">Benchmark TOKA 4 Reference</div>
+        <img src="assets/toka4-hero.jpg" alt="Photorealistic Gecko TOKA 4 benchmark concept" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;margin-bottom:7px;display:block;">
+        <p>Conceptual reference benchmark: <code>32" × 20" × 6"</code>, 56 lbs, 32-ch RUG ultrasonic array, front &amp; rear 1080p driving cameras.</p>
+        <a class="btn" style="margin-top:8px;width:100%;justify-content:center;" href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/BRIEF.md" target="_blank" rel="noopener">Read Full BRIEF.md ↗</a>
       </div>
-
-      <a class="cta-cots" href="cots.html">Explore 3D COTS v1 &amp; Swap Payloads →</a>
-      <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/BRIEF.md" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;width:100%;text-decoration:none;background:#f8fafc;color:#0f172a;border:1px solid #cbd5e1;border-radius:11px;padding:10px 14px;font-size:12.5px;font-weight:700;margin-bottom:8px;">Read Full Working Brief (BRIEF.md) ↗</a>
     </div>
   </aside>
 </main>
 
-<div id="bp-modal" hidden role="dialog" aria-modal="true" aria-labelledby="bp-modal-title">
+<!-- 2D Automated Fabrication Sheet Modal -->
+<div id="bp-modal" hidden role="dialog" aria-modal="true" aria-label="2D Orthographic Shop Drawing">
   <div class="bp-sheet">
-    <div class="bp-sheet-head">
-      <div>
-        <div class="bp-eyebrow">GECKO ROBOTICS · TOKA 4 · ORTHOGRAPHIC ENGINEERING DRAWING</div>
-        <h2 id="bp-modal-title">3-View Technical Blueprint — TOKA4-REV-C</h2>
-      </div>
-      <div class="bp-sheet-actions">
-        <button id="bp-print">Print / Save PDF</button>
-        <button id="bp-close" aria-label="Close blueprint sheet">Close</button>
+    <div class="bp-head">
+      <h2>2D Laser / Waterjet Shop Drawing — 5 mm 6061-T6 Unibody Plate</h2>
+      <div style="display:flex;gap:6px;">
+        <a class="btn dl" href="cad/cots_v3_unibody_plate.dxf" download>Download 1:1 .DXF ↓</a>
+        <button id="bp-close">Close</button>
       </div>
     </div>
-
-    <div class="bp-svg-wrap">
-      <svg viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TOKA 4 three-view orthographic blueprint with dimensions">
-        <defs>
-          <pattern id="bpGridSm" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(56,189,248,0.12)" stroke-width="0.6"/>
-          </pattern>
-          <pattern id="bpGridLg" width="100" height="100" patternUnits="userSpaceOnUse">
-            <rect width="100" height="100" fill="url(#bpGridSm)"/>
-            <path d="M 100 0 L 0 0 0 100" fill="none" stroke="rgba(56,189,248,0.24)" stroke-width="1"/>
-          </pattern>
-          <marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#7dd3fc"/>
-          </marker>
-        </defs>
-
-        <!-- Sheet background & border -->
-        <rect x="0" y="0" width="960" height="540" fill="#071b36"/>
-        <rect x="0" y="0" width="960" height="540" fill="url(#bpGridLg)"/>
-        <rect x="14" y="14" width="932" height="512" fill="none" stroke="#7dd3fc" stroke-width="1.8"/>
-        <rect x="20" y="20" width="920" height="500" fill="none" stroke="#38bdf8" stroke-width="0.6"/>
-
-        <!-- TOP PLAN VIEW (left upper) -->
-        <g transform="translate(80, 56)">
-          <text x="150" y="-12" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1.5">TOP PLAN VIEW (1:4)</text>
-
-          <!-- Centerlines -->
-          <line x1="-24" y1="100" x2="328" y2="100" stroke="#38bdf8" stroke-width="0.7" stroke-dasharray="10 4 2 4" opacity="0.65"/>
-          <line x1="150" y1="-4" x2="150" y2="206" stroke="#38bdf8" stroke-width="0.7" stroke-dasharray="10 4 2 4" opacity="0.65"/>
-
-          <!-- 4 magnetic wheels -->
-          <rect x="34" y="18" width="66" height="30" rx="4" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="190" y="18" width="66" height="30" rx="4" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="34" y="152" width="66" height="30" rx="4" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="190" y="152" width="66" height="30" rx="4" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.6"/>
-
-          <!-- Main chassis -->
-          <rect x="26" y="52" width="238" height="96" rx="4" fill="rgba(12,45,87,0.7)" stroke="#e0f2fe" stroke-width="1.8"/>
-          <!-- Side bumper rails -->
-          <rect x="22" y="48" width="246" height="6" fill="none" stroke="#fb923c" stroke-width="1.1"/>
-          <rect x="22" y="146" width="246" height="6" fill="none" stroke="#fb923c" stroke-width="1.1"/>
-
-          <!-- DAQ bay & cooling fins -->
-          <rect x="78" y="66" width="120" height="68" fill="none" stroke="#7dd3fc" stroke-width="1.3"/>
-          <text x="138" y="96" text-anchor="middle" fill="#e0f2fe" font-size="10" font-family="monospace" font-weight="700">DAQ / IP65</text>
-          <text x="138" y="110" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-family="monospace">CANTILEVER NODE</text>
-
-          <!-- Front & rear 1080p cameras -->
-          <rect x="242" y="76" width="18" height="48" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
-          <rect x="28" y="78" width="14" height="44" fill="none" stroke="#7dd3fc" stroke-width="1.2"/>
-
-          <!-- Couplant manifold + 32-ch AUT bar -->
-          <line x1="264" y1="74" x2="288" y2="74" stroke="#7dd3fc" stroke-width="1.3"/>
-          <line x1="264" y1="126" x2="288" y2="126" stroke="#7dd3fc" stroke-width="1.3"/>
-          <line x1="278" y1="30" x2="278" y2="170" stroke="#38bdf8" stroke-width="2" stroke-dasharray="4 3"/>
-          <rect x="288" y="20" width="26" height="160" rx="2" fill="rgba(56,189,248,0.16)" stroke="#fb923c" stroke-width="1.6"/>
-          <!-- Transducer array dots -->
-          <g fill="#fb923c">
-            <circle cx="296" cy="34" r="2.2"/><circle cx="306" cy="34" r="2.2"/>
-            <circle cx="296" cy="52" r="2.2"/><circle cx="306" cy="52" r="2.2"/>
-            <circle cx="296" cy="70" r="2.2"/><circle cx="306" cy="70" r="2.2"/>
-            <circle cx="296" cy="88" r="2.2"/><circle cx="306" cy="88" r="2.2"/>
-            <circle cx="296" cy="106" r="2.2"/><circle cx="306" cy="106" r="2.2"/>
-            <circle cx="296" cy="124" r="2.2"/><circle cx="306" cy="124" r="2.2"/>
-            <circle cx="296" cy="142" r="2.2"/><circle cx="306" cy="142" r="2.2"/>
-            <circle cx="296" cy="160" r="2.2"/><circle cx="306" cy="160" r="2.2"/>
-          </g>
-
-          <!-- Rear umbilical tether -->
-          <rect x="6" y="92" width="20" height="16" fill="none" stroke="#fb923c" stroke-width="1.3"/>
-          <path d="M 6 100 L -22 100" stroke="#e0f2fe" stroke-width="2.2"/>
-
-          <!-- Overall Length Dimension: 813 mm (32") -->
-          <line x1="26" y1="216" x2="314" y2="216" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <line x1="26" y1="152" x2="26" y2="224" stroke="#7dd3fc" stroke-width="0.6" opacity="0.6"/>
-          <line x1="314" y1="180" x2="314" y2="224" stroke="#7dd3fc" stroke-width="0.6" opacity="0.6"/>
-          <rect x="115" y="206" width="110" height="18" fill="#071b36"/>
-          <text x="170" y="219" text-anchor="middle" fill="#e0f2fe" font-size="11" font-family="monospace" font-weight="700">813 mm (32")</text>
-
-          <!-- Overall Width Dimension: 508 mm (20") -->
-          <line x1="342" y1="18" x2="342" y2="182" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <line x1="256" y1="18" x2="350" y2="18" stroke="#7dd3fc" stroke-width="0.6" opacity="0.6"/>
-          <line x1="256" y1="182" x2="350" y2="182" stroke="#7dd3fc" stroke-width="0.6" opacity="0.6"/>
-          <text x="358" y="104" fill="#e0f2fe" font-size="11" font-family="monospace" font-weight="700">508 mm</text>
-          <text x="358" y="118" fill="#7dd3fc" font-size="9.5" font-family="monospace">(20" TRACK)</text>
-
-          <!-- AUT Bar Span Callout -->
-          <text x="301" y="10" text-anchor="middle" fill="#fb923c" font-size="8.5" font-family="monospace">32-CH AUT</text>
-        </g>
-
-        <!-- FRONT PROFILE VIEW (right upper) -->
-        <g transform="translate(595, 76)">
-          <text x="140" y="-32" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1.5">FRONT PROFILE VIEW</text>
-
-          <!-- Steel wall datum line -->
-          <line x1="0" y1="126" x2="280" y2="126" stroke="#e0f2fe" stroke-width="1.8"/>
-          <text x="2" y="140" fill="#7dd3fc" font-size="8.5" font-family="monospace">FERROMAGNETIC STEEL WALL DATUM</text>
-
-          <!-- Left & right magnetic wheels -->
-          <rect x="28" y="66" width="38" height="60" rx="4" fill="rgba(14,165,233,0.14)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="214" y="66" width="38" height="60" rx="4" fill="rgba(14,165,233,0.14)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <text x="47" y="99" text-anchor="middle" fill="#7dd3fc" font-size="8" font-family="monospace">NdFeB</text>
-          <text x="233" y="99" text-anchor="middle" fill="#7dd3fc" font-size="8" font-family="monospace">NdFeB</text>
-
-          <!-- Low-profile chassis & DAQ -->
-          <rect x="66" y="72" width="148" height="24" fill="rgba(12,45,87,0.7)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="88" y="54" width="104" height="18" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
-          <!-- Dual front 1080p lenses -->
-          <circle cx="116" cy="63" r="6" fill="none" stroke="#fb923c" stroke-width="1.3"/>
-          <circle cx="164" cy="63" r="6" fill="none" stroke="#fb923c" stroke-width="1.3"/>
-
-          <!-- Front AUT Sensor Bar + compliance springs -->
-          <line x1="92" y1="96" x2="92" y2="112" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="2 2"/>
-          <line x1="188" y1="96" x2="188" y2="112" stroke="#fb923c" stroke-width="1.5" stroke-dasharray="2 2"/>
-          <rect x="52" y="112" width="176" height="12" fill="rgba(56,189,248,0.16)" stroke="#fb923c" stroke-width="1.5"/>
-
-          <!-- Width Dimension: 508 mm (20") -->
-          <line x1="28" y1="164" x2="252" y2="164" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <rect x="96" y="155" width="88" height="17" fill="#071b36"/>
-          <text x="140" y="167" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-family="monospace" font-weight="700">508 mm (20")</text>
-
-          <!-- Height Dimension: 152 mm (6") -->
-          <line x1="272" y1="54" x2="272" y2="126" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="282" y="92" fill="#e0f2fe" font-size="10.5" font-family="monospace" font-weight="700">152 mm</text>
-          <text x="282" y="105" fill="#7dd3fc" font-size="9" font-family="monospace">(6" LOW)</text>
-        </g>
-
-        <!-- SIDE ELEVATION VIEW (left lower) -->
-        <g transform="translate(80, 326)">
-          <text x="155" y="-16" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="monospace" font-weight="700" letter-spacing="1.5">SIDE ELEVATION VIEW (WALL-CLIMBING DATUM)</text>
-
-          <!-- Steel wall datum line -->
-          <line x1="-20" y1="116" x2="365" y2="116" stroke="#e0f2fe" stroke-width="2"/>
-          <!-- Cross-hatch steel -->
-          <g stroke="#38bdf8" stroke-width="0.6" opacity="0.45">
-            <line x1="-10" y1="116" x2="-20" y2="126"/><line x1="20" y1="116" x2="10" y2="126"/>
-            <line x1="50" y1="116" x2="40" y2="126"/><line x1="80" y1="116" x2="70" y2="126"/>
-            <line x1="110" y1="116" x2="100" y2="126"/><line x1="140" y1="116" x2="130" y2="126"/>
-            <line x1="170" y1="116" x2="160" y2="126"/><line x1="200" y1="116" x2="190" y2="126"/>
-            <line x1="230" y1="116" x2="220" y2="126"/><line x1="260" y1="116" x2="250" y2="126"/>
-            <line x1="290" y1="116" x2="280" y2="126"/><line x1="320" y1="116" x2="310" y2="126"/>
-            <line x1="350" y1="116" x2="340" y2="126"/>
-          </g>
-
-          <!-- Wheels -->
-          <circle cx="68" cy="84" r="32" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.8"/>
-          <circle cx="68" cy="84" r="18" fill="none" stroke="#7dd3fc" stroke-width="1"/>
-          <circle cx="68" cy="84" r="6" fill="none" stroke="#fb923c" stroke-width="1.3"/>
-
-          <circle cx="224" cy="84" r="32" fill="rgba(14,165,233,0.12)" stroke="#e0f2fe" stroke-width="1.8"/>
-          <circle cx="224" cy="84" r="18" fill="none" stroke="#7dd3fc" stroke-width="1"/>
-          <circle cx="224" cy="84" r="6" fill="none" stroke="#fb923c" stroke-width="1.3"/>
-
-          <!-- Chassis + DAQ low-profile envelope -->
-          <rect x="34" y="64" width="224" height="22" fill="rgba(12,45,87,0.72)" stroke="#e0f2fe" stroke-width="1.6"/>
-          <rect x="86" y="46" width="118" height="18" fill="none" stroke="#7dd3fc" stroke-width="1.4"/>
-          <text x="145" y="59" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-family="monospace">LOW-CG DAQ</text>
-
-          <!-- Front & rear cameras -->
-          <rect x="242" y="52" width="16" height="12" fill="none" stroke="#fb923c" stroke-width="1.2"/>
-          <rect x="34" y="52" width="14" height="12" fill="none" stroke="#fb923c" stroke-width="1.2"/>
-
-          <!-- Compliant AUT boom & coil spring -->
-          <line x1="258" y1="74" x2="298" y2="96" stroke="#e0f2fe" stroke-width="1.8"/>
-          <line x1="302" y1="76" x2="302" y2="100" stroke="#fb923c" stroke-width="1.6" stroke-dasharray="3 2"/>
-          <rect x="288" y="100" width="28" height="14" fill="rgba(56,189,248,0.16)" stroke="#fb923c" stroke-width="1.5"/>
-
-          <!-- Rear tether strain relief -->
-          <rect x="14" y="70" width="20" height="10" fill="none" stroke="#fb923c" stroke-width="1.2"/>
-          <path d="M 14 75 Q -8 75 -16 102" fill="none" stroke="#e0f2fe" stroke-width="2"/>
-
-          <!-- Ultrasonic beam cones into steel -->
-          <polygon points="292,114 312,114 324,142 280,142" fill="rgba(56,189,248,0.2)" stroke="#38bdf8" stroke-width="0.9" stroke-dasharray="3 2"/>
-          <text x="302" y="156" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-family="monospace">RUG UT BEAM</text>
-
-          <!-- Wheelbase Dimension -->
-          <line x1="68" y1="150" x2="224" y2="150" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <rect x="108" y="140" width="76" height="17" fill="#071b36"/>
-          <text x="146" y="152" text-anchor="middle" fill="#e0f2fe" font-size="9.5" font-family="monospace">WHEELBASE</text>
-
-          <!-- Height callout -->
-          <line x1="348" y1="46" x2="348" y2="116" stroke="#7dd3fc" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-          <text x="356" y="84" fill="#e0f2fe" font-size="10" font-family="monospace" font-weight="700">152 mm</text>
-        </g>
-
-        <!-- ENGINEERING TITLE BLOCK (bottom right) -->
-        <g transform="translate(565, 318)">
-          <rect x="0" y="0" width="356" height="184" fill="rgba(6,21,44,0.9)" stroke="#7dd3fc" stroke-width="1.6"/>
-          <line x1="0" y1="42" x2="356" y2="42" stroke="#38bdf8" stroke-width="1"/>
-          <line x1="0" y1="84" x2="356" y2="84" stroke="#38bdf8" stroke-width="0.8"/>
-          <line x1="0" y1="120" x2="356" y2="120" stroke="#38bdf8" stroke-width="0.8"/>
-          <line x1="178" y1="42" x2="178" y2="184" stroke="#38bdf8" stroke-width="0.8"/>
-
-          <text x="14" y="27" fill="#e0f2fe" font-size="14" font-family="monospace" font-weight="700">GECKO ROBOTICS · TOKA 4</text>
-          <text x="342" y="27" text-anchor="end" fill="#fb923c" font-size="11" font-family="monospace" font-weight="700">REV C</text>
-
-          <text x="14" y="59" fill="#7dd3fc" font-size="8.5" font-family="monospace">DIMENSIONS (L × W × H)</text>
-          <text x="14" y="75" fill="#e0f2fe" font-size="11" font-family="monospace" font-weight="700">813 × 508 × 152 mm</text>
-          <text x="192" y="59" fill="#7dd3fc" font-size="8.5" font-family="monospace">MASS / PAYLOAD CAP.</text>
-          <text x="192" y="75" fill="#e0f2fe" font-size="11" font-family="monospace" font-weight="700">25 kg / 56+ kg</text>
-
-          <text x="14" y="99" fill="#7dd3fc" font-size="8.5" font-family="monospace">CLIMB SPEED</text>
-          <text x="14" y="113" fill="#e0f2fe" font-size="10.5" font-family="monospace">Up to 60 ft/min (9 m/min)</text>
-          <text x="192" y="99" fill="#7dd3fc" font-size="8.5" font-family="monospace">NDT ARRAY</text>
-          <text x="192" y="113" fill="#e0f2fe" font-size="10.5" font-family="monospace">32-CH AUT · 300 Hz</text>
-
-          <text x="14" y="138" fill="#7dd3fc" font-size="8.5" font-family="monospace">VISION &amp; NAVIGATION</text>
-          <text x="14" y="153" fill="#e0f2fe" font-size="10" font-family="monospace">Dual 1080p Front + Rear</text>
-          <text x="14" y="168" fill="#7dd3fc" font-size="9" font-family="monospace">Bidirectional wall drive</text>
-          <text x="192" y="138" fill="#7dd3fc" font-size="8.5" font-family="monospace">DRAWING NO.</text>
-          <text x="192" y="155" fill="#fb923c" font-size="12" font-family="monospace" font-weight="700">TOKA4-REV-C</text>
-          <text x="192" y="170" fill="#7dd3fc" font-size="8.5" font-family="monospace">PROJECTION: 3RD ANGLE</text>
-        </g>
-      </svg>
+    <div class="bp-wrap">
+      <img src="cad/cots_v3_fab_sheet.svg" alt="Automated OpenCASCADE orthographic drawing of 5 mm 6061-T6 unibody plate">
     </div>
   </div>
 </div>
@@ -433,11 +532,12 @@
 <script type="importmap">
 {
   "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
-<script type="module" src="app.js"></script>
+<script type="module" src="studio.js"></script>
 </body>
 </html>
