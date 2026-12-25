@@ -5,6 +5,7 @@ Models realistic exponential air-gap decay for 76 mm flux-shunted axial N52 whee
 with 1.5 mm baseline marine epoxy paint over the ferromagnetic steel wall at X = 0.
 """
 
+import argparse
 import math
 from pathlib import Path
 import mujoco
@@ -21,8 +22,10 @@ def pull_force_n(gap_mm: float) -> float:
     return 195.0 * math.exp(-0.32 * (max(0.0, gap_mm) - 1.5))
 
 
-def main() -> None:
+def run_climb(mu_override: float | None = None) -> tuple[bool, float, float, float, float]:
     model = mujoco.MjModel.from_xml_path(str(XML_PATH))
+    if mu_override is not None:
+        model.geom_friction[:, 0] = mu_override
     data = mujoco.MjData(model)
 
     wheel_ids = [mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, n) for n in WHEEL_BODIES]
@@ -89,15 +92,24 @@ def main() -> None:
     climbed_m = z_end - z_start
     crossed_weld = z_end > 0.60
     passed = (not detached) and climbed_m > 0.35 and crossed_weld
+    return passed, climbed_m, min_pull, max_gap_mm, max_rocker_deg
 
-    print("=== MuJoCo 90° Vertical Hull Climb Telemetry (NDT-01 UNIBODY) ===")
-    print(f"Duration          : {DURATION_S:.1f} s ({steps} steps @ {model.opt.timestep*1000:.0f} ms)")
-    print(f"Start Z -> End Z  : {z_start:.3f} m -> {z_end:.3f} m (climbed {climbed_m:.3f} m)")
-    print(f"Crossed 6mm weld  : {'YES' if crossed_weld else 'NO'} (weld @ Z = 0.550 m)")
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--wet-paint", action="store_true", help="Run mu=0.35 wet-paint stress test")
+    args = ap.parse_args()
+
+    passed, climbed_m, min_pull, max_gap_mm, max_rocker_deg = run_climb(0.35 if args.wet_paint else None)
+    label = "WET-PAINT (mu=0.35)" if args.wet_paint else "DRY/TACKY (baseline)"
+    print(f"=== MuJoCo 90° Vertical Hull Climb Telemetry [{label}] ===")
+    print(f"Climbed Z         : {climbed_m:.3f} m (target > 0.350 m)")
     print(f"Min Wheel Pull    : {min_pull:.1f} N (max air gap lift: {max_gap_mm:.2f} mm)")
     print(f"Max Rocker Angle  : {max_rocker_deg:.2f} deg (hard stop: ±10.0 deg)")
+    if args.wet_paint:
+        print(f"Wet-Paint Margin  : {'PASS' if passed else 'WARN — slip/stall under mu=0.35'}")
+        return
     print(f"Result            : {'PASS — ZERO DETACHMENT' if passed else 'FAIL'}")
-
     if not passed:
         raise SystemExit(1)
 
