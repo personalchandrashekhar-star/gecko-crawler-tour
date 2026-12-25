@@ -37,7 +37,7 @@ const { r: renderer, isWebGPU, name: gpuName } = await createRenderer();
 renderer.setClearColor(0x000000, 1);
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 viewport.appendChild(renderer.domElement);
-backendLabel.textContent = `// REV 5 · ${gpuName}`;
+backendLabel && (backendLabel.textContent = `// REV 5 · ${gpuName}`);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x000000);
@@ -181,7 +181,7 @@ loader.load(
       m.userData.explodeDir = dir.normalize().multiplyScalar(0.14);
     });
 
-    statsEl.textContent = `REV 5 // ${solids} SOLIDS // ${Math.round(tris).toLocaleString()} TRIS // 380×310×115 MM`;
+    if (statsEl) statsEl.textContent = `REV 5 // ${solids} SOLIDS // ${Math.round(tris).toLocaleString()} TRIS // 380×310×115 MM`;
     loadingEl.hidden = true;
   },
   undefined,

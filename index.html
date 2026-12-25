@@ -249,17 +249,14 @@
   <div id="brand">
     <span class="dot"></span>
     <span>NDT-01</span>
-    <span class="sub" id="backend-label">// REV 5</span>
   </div>
 
   <nav id="modes" aria-label="Presentation mode">
-    <button class="pill" data-mode="wire" aria-pressed="true">Wireframe</button>
+    <button class="pill" data-mode="wire" aria-pressed="true">Wire</button>
     <button class="pill" data-mode="solid" aria-pressed="false">Solid</button>
     <button class="pill" data-mode="render" aria-pressed="false">Render</button>
-    <button class="pill" id="drawer-btn" aria-pressed="false">Spec &amp; Files</button>
+    <button class="pill" id="drawer-btn" aria-pressed="false">BOM &amp; CAD</button>
   </nav>
-
-  <div id="stats">REV 5 // LOADING B-REP…</div>
 
   <div id="controls">
     <div class="ctrl">
@@ -274,54 +271,40 @@
     </div>
   </div>
 
-  <aside id="drawer" hidden aria-label="Engineering specifications and fabrication files">
+  <aside id="drawer" hidden aria-label="BOM and CAD files">
     <div class="d-head">
-      <h2>NDT-01 // Spec &amp; Fab Pack</h2>
+      <h2>BOM &amp; CAD</h2>
       <button class="pill" id="drawer-close">Close</button>
     </div>
 
     <div class="d-sec">
-      <h3>Rev 5 Screw-Level CAD Downloads</h3>
+      <h3>CAD (Rev 5)</h3>
       <div class="d-links">
-        <a href="cad/cots_v3_assembly.step" download><span>Full B-Rep Assembly</span><span>.STEP ↓</span></a>
-        <a href="cad/cots_v3_unibody_plate.dxf" download><span>6061-T6 Truss Plate (1:1)</span><span>.DXF ↓</span></a>
-        <a href="cad/cots_v3_rocker_plate.dxf" download><span>SS Rocker Plate (1:1)</span><span>.DXF ↓</span></a>
-        <a href="cad/cots_v3_fab_sheet.svg" download><span>Orthographic Shop Sheet</span><span>.SVG ↓</span></a>
-        <a href="cad/cots_v3_petg_parts.3mf" download><span>PETG Print Pack</span><span>.3MF ↓</span></a>
-        <a href="assets/cots_v2_cad.glb" download><span>Tessellated Mesh</span><span>.GLB ↓</span></a>
+        <a href="cad/cots_v3_assembly.step" download><span>Assembly</span><span>.STEP ↓</span></a>
+        <a href="cad/cots_v3_unibody_plate.dxf" download><span>6061 Plate (1:1)</span><span>.DXF ↓</span></a>
+        <a href="cad/cots_v3_rocker_plate.dxf" download><span>Rocker Plate (1:1)</span><span>.DXF ↓</span></a>
+        <a href="cad/cots_v3_fab_sheet.svg" download><span>Shop Sheet</span><span>.SVG ↓</span></a>
+        <a href="cad/cots_v3_petg_parts.3mf" download><span>PETG Pack</span><span>.3MF ↓</span></a>
+        <a href="assets/cots_v2_cad.glb" download><span>Mesh</span><span>.GLB ↓</span></a>
       </div>
     </div>
 
     <div class="d-sec">
-      <h3>Indian COTS v2 BOM (Working Draft)</h3>
+      <h3>Buy Links (India)</h3>
       <table>
         <tbody>
-          <tr><td>5 mm 6061-T6 Truss Plate + Lug</td><td class="r">₹1,700</td></tr>
-          <tr><td>4× Flux-Shunted N52 Wheels (76 mm)</td><td class="r">₹9,000</td></tr>
-          <tr><td>2× 24V 50W Worm Motors + Encoders</td><td class="r">₹5,400</td></tr>
-          <tr><td>Raspberry Pi 5 (4 GB) + Cooler + SD</td><td class="r">₹6,800</td></tr>
-          <tr><td>Cytron MDD10A + 48V Buck + BNO085</td><td class="r">₹3,800</td></tr>
-          <tr><td>48V 5A PSU + 30 m 16 AWG Tether</td><td class="r">₹4,300</td></tr>
-          <tr><td>500 mL/min Pump + GX16 + IP65 Box</td><td class="r">₹2,200</td></tr>
-          <tr><td>Pod A: UT Probe + Pulser (ASME V)</td><td class="r">₹6,500</td></tr>
-          <tr><td>Pod B: 1080p USB Cam + LED Bar</td><td class="r">₹1,800</td></tr>
-          <tr class="total"><td>Total Prototype Estimate</td><td class="r">₹41,500</td></tr>
+          <tr><td><a href="https://dir.indiamart.com/search.mp?ss=6061+aluminum+plate+5mm+laser+cutting" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">6061-T6 Plate (5 mm) ↗</a></td><td class="r">₹1,700</td></tr>
+          <tr><td><a href="https://dir.indiamart.com/search.mp?ss=N52+neodymium+ring+magnet+60mm" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">4× N52 Ring Magnets ↗</a></td><td class="r">₹9,000</td></tr>
+          <tr><td><a href="https://robu.in/?s=24v+worm+gear+motor&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">2× 24V Worm Motors ↗</a></td><td class="r">₹5,400</td></tr>
+          <tr><td><a href="https://robu.in/?s=raspberry+pi+5+4gb&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">Raspberry Pi 5 (4GB) ↗</a></td><td class="r">₹6,800</td></tr>
+          <tr><td><a href="https://robu.in/?s=cytron+mdd10a&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">Cytron MDD10A + IMU ↗</a></td><td class="r">₹3,800</td></tr>
+          <tr><td><a href="https://robu.in/?s=48v+smps+power+supply&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">48V PSU + 16AWG Tether ↗</a></td><td class="r">₹4,300</td></tr>
+          <tr><td><a href="https://robu.in/?s=peristaltic+pump+12v&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">Pump + GX16 + IP65 + KFL002 ↗</a></td><td class="r">₹2,200</td></tr>
+          <tr><td><a href="https://dir.indiamart.com/search.mp?ss=ultrasonic+thickness+gauge+probe" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">UT Probe + Pulser ↗</a></td><td class="r">₹6,500</td></tr>
+          <tr><td><a href="https://robu.in/?s=1080p+usb+camera+module&amp;post_type=product" target="_blank" rel="noopener" style="color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,0.28);">1080p USB Cam + LED ↗</a></td><td class="r">₹1,800</td></tr>
+          <tr class="total"><td>Total</td><td class="r">₹41,500</td></tr>
         </tbody>
       </table>
-    </div>
-
-    <div class="d-sec">
-      <h3>Standards &amp; Patent Clean-Room</h3>
-      <p class="d-note">Built procedurally via <code>build123d</code> on OpenCASCADE with full ISO metric fastener stacks (SHCS + washers + nyloc nuts). Aligned with Indian Navy iDEX / SPRINT / MIP, ISO 9712, ASME Sec V, API 653, and IRS / IACS UR Z. Verify IPO InPASS before commercial launch.</p>
-    </div>
-
-    <div class="d-sec">
-      <h3>References</h3>
-      <div class="d-links">
-        <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/BRIEF.md" target="_blank" rel="noopener"><span>Working Brief (BRIEF.md)</span><span>↗</span></a>
-        <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_crawler.py" target="_blank" rel="noopener"><span>Parametric Source</span><span>build_crawler.py ↗</span></a>
-        <a href="cots.html"><span>Payload Swapper Simulator</span><span>cots.html →</span></a>
-      </div>
     </div>
   </aside>
 
