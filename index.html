@@ -359,9 +359,14 @@
   <header id="topbar">
     <div id="brand">
       <span class="dot"></span>
-      <span>&gt; NDT-01 // REV 5</span>
+      <span id="brand-name">&gt; NDT-01 // UNIBODY · 91/100</span>
       <span id="live-hud">PULL <b id="hud-pull">411 N</b> · SF <b id="hud-sf">3.9×</b> · 48V</span>
     </div>
+    <nav id="concepts" aria-label="Skunk Works concepts" style="display:flex;gap:10px;">
+      <button class="tab-btn" data-concept="unibody" aria-pressed="true">01 Unibody</button>
+      <button class="tab-btn" data-concept="spine" aria-pressed="false">02 Spine</button>
+      <button class="tab-btn" data-concept="track" aria-pressed="false">03 Track</button>
+    </nav>
     <nav id="modes" aria-label="Viewport mode">
       <button class="tab-btn" data-mode="wire" aria-pressed="true">Wire</button>
       <button class="tab-btn" data-mode="solid" aria-pressed="false">Solid</button>
@@ -461,12 +466,12 @@
       <div class="sec">
         <div class="sec-h">│ Rev 5 Fab Pack <span>OPEN CASCADE</span></div>
         <div class="dl-grid">
-          <a href="cad/cots_v3_assembly.step" download><span>Assembly</span><strong>.STEP</strong></a>
+          <a id="active-step-dl" href="cad/cots_v3_assembly.step" download><span>Active STEP</span><strong>.STEP</strong></a>
           <a href="cad/cots_v3_unibody_plate.dxf" download><span>6061 Plate</span><strong>.DXF</strong></a>
           <a href="cad/cots_v3_rocker_plate.dxf" download><span>Rocker</span><strong>.DXF</strong></a>
           <a href="cad/cots_v3_fab_sheet.svg" download><span>Drawing</span><strong>.SVG</strong></a>
           <a href="cad/cots_v3_petg_parts.3mf" download><span>PETG</span><strong>.3MF</strong></a>
-          <a href="assets/cots_v2_cad.glb" download><span>Mesh</span><strong>.GLB</strong></a>
+          <a id="active-glb-dl" href="assets/cots_v2_cad.glb" download><span>Active GLB</span><strong>.GLB</strong></a>
         </div>
       </div>
 
@@ -491,6 +496,19 @@
 
     <!-- TAB 3: USABILITY, FMEA & COMPLIANCE -->
     <div class="pane" id="tab-usability" hidden>
+      <div class="sec">
+        <div class="sec-h">│ Skunk Works 5-Team Bake-Off <span>/100 PTS</span></div>
+        <table>
+          <thead><tr><th>Concept</th><th>BOM</th><th class="r">Score</th></tr></thead>
+          <tbody>
+            <tr><td><strong>01 Unibody</strong> (Beta · Winner)</td><td>₹41.5k</td><td class="r" style="color:var(--accent);font-weight:700;">91</td></tr>
+            <tr><td>02 Spine (Gamma · Ø600 pipe)</td><td>₹44.8k</td><td class="r">84</td></tr>
+            <tr><td>03 Track (Alpha · 530 N tank)</td><td>₹48.4k</td><td class="r">81</td></tr>
+            <tr><td>04 Tri-Wheel (Delta · servo risk)</td><td>₹38.5k</td><td class="r" style="color:var(--dim);">76</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="sec">
         <div class="sec-h">│ Field Operations <span>EST.</span></div>
         <div class="kpi-grid">
