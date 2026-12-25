@@ -42,6 +42,7 @@
     <div id="volume">
       <canvas tabindex="0" id="view" aria-label="3D model of Gecko Robotics TOKA 4. Drag to rotate, scroll to zoom, click a numbered pin to inspect a subsystem."></canvas>
       <div id="pins" aria-label="Part markers"></div>
+      <div id="step-pill" hidden></div>
 
       <div id="hud-scan" hidden>
         <div class="hud-title">LIVE RUG TELEMETRY · CANTILEVER FEED</div>
@@ -89,10 +90,14 @@
       <div id="list"></div>
     </div>
     <div id="tour" hidden>
-      <div id="tour-steps"></div>
+      <div class="tour-meta">
+        <span id="tour-counter">STEP 1 OF 5</span>
+        <button id="tour-replay" class="link-btn">Replay</button>
+      </div>
+      <div id="tour-progress" class="tour-progress"></div>
+      <div id="tour-active" class="tour-active"></div>
       <div class="tour-nav">
         <button id="tour-prev">Previous</button>
-        <span id="tour-counter">1 / 5</span>
         <button id="tour-next" class="primary">Next step</button>
       </div>
     </div>

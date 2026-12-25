@@ -275,7 +275,18 @@ grid.position.y = 0.004;
 grid.material.opacity = 0.22;
 grid.material.transparent = true;
 wallGroup.add(grid);
+wallGroup.visible = false;
 scene.add(wallGroup);
+
+// Soft studio shadow catcher for clean CAD default view
+const shadowFloor = new THREE.Mesh(
+  new THREE.PlaneGeometry(10, 10),
+  new THREE.ShadowMaterial({ opacity: 0.14 })
+);
+shadowFloor.rotation.x = -Math.PI / 2;
+shadowFloor.position.y = 0.001;
+shadowFloor.receiveShadow = true;
+scene.add(shadowFloor);
 
 // --- Build Gecko Robotics TOKA 4 Crawler ---
 const robot = new THREE.Group();
@@ -499,6 +510,16 @@ const gTether = makePartGroup('tether');
   gTether.add(cable);
 }
 
+// --- Add Crisp Technical CAD Edge Outlines ---
+const edgeMat = new THREE.LineBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.38 });
+robot.traverse((obj) => {
+  if (obj.isMesh && obj.geometry && obj.geometry.type !== 'RingGeometry') {
+    const edges = new THREE.EdgesGeometry(obj.geometry, 26);
+    const line = new THREE.LineSegments(edges, edgeMat);
+    obj.add(line);
+  }
+});
+
 // --- Ultrasonic Sound Pulse Rings (visible during Play Inspection) ---
 const pulseGroup = new THREE.Group();
 const pulses = [];
@@ -587,23 +608,35 @@ function selectPart(id, moveCamera = false) {
   }
 }
 
-// Build Tour
-const tourStepsEl = document.getElementById('tour-steps');
-const tourCards = [];
+// Build Tour (Segmented Progress + Floating Step Pill)
+const tourProgressEl = document.getElementById('tour-progress');
+const tourActiveEl = document.getElementById('tour-active');
+const stepPillEl = document.getElementById('step-pill');
+const tourNextBtn = document.getElementById('tour-next');
+const tourSegs = [];
+
 TOUR.forEach((step, idx) => {
-  const c = document.createElement('div');
-  c.className = 'tour-card';
-  c.innerHTML = `<h3>${step.title}</h3><p>${step.body}</p>`;
-  c.addEventListener('click', () => setTourStep(idx));
-  tourStepsEl.appendChild(c);
-  tourCards.push(c);
+  const seg = document.createElement('div');
+  seg.className = 'tour-seg';
+  seg.title = step.title;
+  seg.addEventListener('click', () => setTourStep(idx));
+  tourProgressEl.appendChild(seg);
+  tourSegs.push(seg);
 });
 
 function setTourStep(idx) {
-  currentTour = (idx + TOUR.length) % TOUR.length;
+  currentTour = Math.max(0, Math.min(TOUR.length - 1, idx));
   const step = TOUR[currentTour];
-  tourCards.forEach((c, i) => c.classList.toggle('active', i === currentTour));
-  document.getElementById('tour-counter').textContent = `${currentTour + 1} / ${TOUR.length}`;
+  tourSegs.forEach((s, i) => {
+    s.classList.toggle('done', i < currentTour);
+    s.classList.toggle('active', i === currentTour);
+  });
+  document.getElementById('tour-counter').textContent = `STEP ${currentTour + 1} OF ${TOUR.length}`;
+  tourActiveEl.innerHTML = `<h3>${step.title.replace(/^\d+\.\s*/, '')}</h3><p>${step.body}</p>`;
+  stepPillEl.textContent = `${step.title.replace(/^\d+\.\s*/, '')} · Step ${currentTour + 1} of ${TOUR.length}`;
+  stepPillEl.hidden = false;
+  tourNextBtn.textContent = currentTour === TOUR.length - 1 ? 'Explore parts' : 'Next step';
+
   flyTo(step.cam, step.target);
   selectPart(step.part, false);
   setExplode(step.explode);
@@ -616,12 +649,15 @@ const tourTab = document.getElementById('tour-tab');
 const partsPane = document.getElementById('parts');
 const tourPane = document.getElementById('tour');
 
-partsTab.addEventListener('click', () => {
+function openPartsTab() {
   partsTab.setAttribute('aria-pressed', 'true');
   tourTab.setAttribute('aria-pressed', 'false');
   partsPane.hidden = false;
   tourPane.hidden = true;
-});
+  stepPillEl.hidden = true;
+}
+
+partsTab.addEventListener('click', openPartsTab);
 tourTab.addEventListener('click', () => {
   partsTab.setAttribute('aria-pressed', 'false');
   tourTab.setAttribute('aria-pressed', 'true');
@@ -631,7 +667,15 @@ tourTab.addEventListener('click', () => {
 });
 
 document.getElementById('tour-prev').addEventListener('click', () => setTourStep(currentTour - 1));
-document.getElementById('tour-next').addEventListener('click', () => setTourStep(currentTour + 1));
+tourNextBtn.addEventListener('click', () => {
+  if (currentTour === TOUR.length - 1) {
+    openPartsTab();
+    setExplode(false);
+  } else {
+    setTourStep(currentTour + 1);
+  }
+});
+document.getElementById('tour-replay').addEventListener('click', () => setTourStep(currentTour));
 
 // Toolbar controls
 const playBtn = document.getElementById('play');
@@ -641,6 +685,7 @@ function setScanning(val) {
   playBtn.setAttribute('aria-pressed', String(val));
   playBtn.querySelector('span').textContent = val ? 'Pause inspection' : 'Play inspection';
   hudScan.hidden = !val;
+  wallGroup.visible = val && !isUnderside;
   if (val && scanProgress >= 0.98) scanProgress = 0;
 }
 playBtn.addEventListener('click', () => setScanning(!isScanning));

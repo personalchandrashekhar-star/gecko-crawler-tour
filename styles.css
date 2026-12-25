@@ -125,7 +125,7 @@ main {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  background: radial-gradient(circle at 48% 45%, #ffffff 0%, #edf2f7 68%, #e2e8f0 100%);
+  background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f5f7f9 72%, #eef2f5 100%);
 }
 
 .intro {
@@ -413,45 +413,90 @@ aside nav button {
   font-weight: 500;
 }
 
-.tour-card {
+#step-pill {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 10px;
-  background: #fff;
-  cursor: pointer;
-}
-.tour-card.active {
-  border-color: var(--accent);
-  background: #fff7ed;
-}
-.tour-card h3 {
-  margin: 0 0 6px;
-  font-size: 14px;
-}
-.tour-card p {
-  margin: 0;
+  padding: 7px 16px;
+  border-radius: 10px;
   font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--muted);
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+  z-index: 8;
+  white-space: nowrap;
 }
-.tour-nav {
+
+.tour-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
-  margin-top: 8px;
-}
-.tour-nav button.primary {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  margin-bottom: 10px;
 }
 #tour-counter {
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--muted);
+}
+.link-btn {
+  border: none;
+  background: none;
+  color: var(--accent-dark);
+  padding: 2px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.link-btn:hover { background: none; text-decoration: underline; }
+
+.tour-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.tour-seg {
+  height: 4px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.tour-seg.done { background: #0f766e; }
+.tour-seg.active { background: var(--accent); }
+
+.tour-active h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.tour-active p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #334155;
+}
+.tour-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding-top: 10px;
+}
+.tour-nav button {
+  justify-content: center;
+  padding: 11px 14px;
+  font-size: 13.5px;
+}
+.tour-nav button.primary {
+  background: #0f766e;
+  color: #fff;
+  border-color: #0f766e;
+}
+.tour-nav button.primary:hover {
+  background: #115e59;
 }
 
 @media (max-width: 900px) {
