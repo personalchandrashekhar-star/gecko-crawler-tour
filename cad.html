@@ -229,23 +229,30 @@
     <button class="btn" data-shade="wire" aria-pressed="false">Wire</button>
   </div>
 
+  <div class="sec-title">Exploded View</div>
+  <div class="slider-row"><span>Explode</span><strong id="exp-val">0%</strong></div>
+  <input id="exp-slider" type="range" min="0" max="100" value="0" step="2" style="margin-bottom:10px;">
+
   <div class="sec-title">Section Cut (X-Plane)</div>
   <div class="slider-row"><span>Slice</span><strong id="clip-val">OFF</strong></div>
   <input id="clip-slider" type="range" min="-180" max="180" value="180" step="2">
 
   <div class="dl-list">
-    <div class="sec-title" style="margin:0;">Manufacturable B-Rep CAD</div>
-    <a class="btn dl" href="cad/cots_v2_assembly.step" download><span>Assembly</span><strong>.STEP ↓</strong></a>
-    <a class="btn dl" href="cad/cots_v2_unibody_plate.step" download><span>6061-T6 Plate</span><strong>.STEP ↓</strong></a>
-    <a class="btn" href="assets/cots_v2_cad.glb" download><span>Tessellated Mesh</span><strong>.GLB ↓</strong></a>
+    <div class="sec-title" style="margin:0;">Rev 3 Shop-Floor Fab Pack</div>
+    <a class="btn dl" href="cad/cots_v3_assembly.step" download><span>Assembly</span><strong>.STEP ↓</strong></a>
+    <a class="btn dl" href="cad/cots_v3_unibody_plate.dxf" download><span>6061 Plate 1:1</span><strong>.DXF ↓</strong></a>
+    <a class="btn dl" href="cad/cots_v3_rocker_plate.dxf" download><span>Rocker Plate 1:1</span><strong>.DXF ↓</strong></a>
+    <a class="btn" href="cad/cots_v3_fab_sheet.svg" download><span>Shop Drawing</span><strong>.SVG ↓</strong></a>
+    <a class="btn" href="cad/cots_v3_petg_parts.3mf" download><span>PETG Print Pack</span><strong>.3MF ↓</strong></a>
   </div>
 </div>
 
 <div id="hud-specs">
+  <div><strong>REV:</strong> REV 3 · DFM AUDITED</div>
   <div><strong>KERNEL:</strong> OpenCASCADE (build123d)</div>
   <div><strong>ENVELOPE:</strong> 380 × 310 × 115 mm</div>
-  <div><strong>PLATE:</strong> 5 mm 6061-T6 Unibody</div>
-  <div><strong>WHEELS:</strong> 4× Ø80 mm Flux-Shunt N52</div>
+  <div><strong>WHEELS:</strong> 76 mm Flux Cheek (2 mm tread)</div>
+  <div><strong>DRIVE:</strong> Ø40 mm 50W Worm 2WD · KFL002</div>
   <div id="mesh-stats"><strong>PARTS:</strong> loading…</div>
 </div>
 

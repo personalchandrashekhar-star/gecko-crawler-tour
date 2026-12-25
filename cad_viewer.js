@@ -184,6 +184,17 @@ loader.load(
     camera.position.set(size.x * 1.25, size.y * 1.85, size.z * 1.15);
     controls.update();
 
+    // Store home positions & outward explode directions for each solid
+    allMeshes.forEach((m) => {
+      m.updateWorldMatrix(true, false);
+      const wp = new THREE.Vector3();
+      m.getWorldPosition(wp);
+      m.userData.homePos = m.position.clone();
+      const dir = wp.sub(modelCenter);
+      if (dir.lengthSq() < 1) dir.set(0, 1, 0);
+      m.userData.explodeDir = dir.normalize().multiplyScalar(0.14); // local meters (x1000 = 140 mm)
+    });
+
     statsEl.innerHTML = `<strong>PARTS:</strong> ${meshCount} solids · ${Math.round(triCount).toLocaleString()} tris`;
     loadingEl.hidden = true;
   },
@@ -225,6 +236,21 @@ shadeBtns.forEach((b) => {
     allMeshes.forEach((m) => { m.material.wireframe = mode === 'wire'; });
   });
 });
+
+// Exploded view slider (0-100%)
+const expSlider = document.getElementById('exp-slider');
+const expVal = document.getElementById('exp-val');
+if (expSlider) {
+  expSlider.addEventListener('input', () => {
+    const pct = parseFloat(expSlider.value) / 100.0;
+    expVal.textContent = `${Math.round(pct * 100)}%`;
+    allMeshes.forEach((m) => {
+      if (m.userData.homePos && m.userData.explodeDir) {
+        m.position.copy(m.userData.homePos).addScaledVector(m.userData.explodeDir, pct);
+      }
+    });
+  });
+}
 
 // Section cut slider
 const clipSlider = document.getElementById('clip-slider');
