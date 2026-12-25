@@ -4,10 +4,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const viewport = document.getElementById('viewport');
-const badgeEl = document.getElementById('renderer-badge');
+const backendLabel = document.getElementById('backend-label');
+const statsEl = document.getElementById('stats');
 const loadingEl = document.getElementById('loading');
-const statsEl = document.getElementById('mesh-stats');
-const treeEl = document.getElementById('part-tree');
 
 async function createRenderer() {
   if ('gpu' in navigator) {
@@ -15,167 +14,147 @@ async function createRenderer() {
       const adapter = await navigator.gpu.requestAdapter();
       if (adapter) {
         const wg = await import('three/webgpu');
-        const r = new wg.WebGPURenderer({ antialias: true, alpha: true });
+        const r = new wg.WebGPURenderer({ antialias: true });
         await r.init();
         r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
         r.toneMapping = THREE.ACESFilmicToneMapping;
-        r.toneMappingExposure = 1.18;
-        return { r, isWebGPU: true, label: 'WebGPU Native' };
+        r.toneMappingExposure = 1.15;
+        return { r, isWebGPU: true, name: 'WEBGPU' };
       }
     } catch (err) {
       console.warn('WebGPU fallback to WebGL2:', err);
     }
   }
-  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  const r = new THREE.WebGLRenderer({ antialias: true });
   r.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
   r.toneMapping = THREE.ACESFilmicToneMapping;
-  r.toneMappingExposure = 1.14;
+  r.toneMappingExposure = 1.12;
   r.localClippingEnabled = true;
-  return { r, isWebGPU: false, label: 'WebGL2 PBR' };
+  return { r, isWebGPU: false, name: 'WEBGL2' };
 }
 
-const { r: renderer, isWebGPU, label } = await createRenderer();
+const { r: renderer, isWebGPU, name: gpuName } = await createRenderer();
+renderer.setClearColor(0x000000, 1);
 renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 viewport.appendChild(renderer.domElement);
-badgeEl.textContent = label;
+backendLabel.textContent = `// REV 5 · ${gpuName}`;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
-camera.position.set(360, 240, 390);
+scene.background = new THREE.Color(0x000000);
+
+const camera = new THREE.PerspectiveCamera(34, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
+camera.position.set(360, 215, 390);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.07;
-controls.minDistance = 100;
+controls.dampingFactor = 0.06;
+controls.minDistance = 90;
 controls.maxDistance = 1400;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.45;
+renderer.domElement.addEventListener('pointerdown', () => { controls.autoRotate = false; }, { once: true });
 
+// Environment & lighting for Solid PBR mode
 try {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.78;
+  scene.environmentIntensity = 0.72;
 } catch {
-  // Fallback directional lighting covers builds without PMREMGenerator
+  // Fallback directional lights cover builds without PMREMGenerator
 }
 
-scene.add(new THREE.HemisphereLight(0xf1f5f9, 0x1e293b, 0.92));
+scene.add(new THREE.HemisphereLight(0xf8fafc, 0x111827, 0.85));
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
 keyLight.position.set(420, 620, 380);
-if (!isWebGPU) {
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.camera.near = 50;
-  keyLight.shadow.camera.far = 1600;
-  keyLight.shadow.camera.left = -320;
-  keyLight.shadow.camera.right = 320;
-  keyLight.shadow.camera.top = 320;
-  keyLight.shadow.camera.bottom = -320;
-  keyLight.shadow.bias = -0.0005;
-}
 scene.add(keyLight);
-
-const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.2);
-rimLight.position.set(-420, 260, -400);
+const rimLight = new THREE.DirectionalLight(0xdbeafe, 1.15);
+rimLight.position.set(-420, 240, -380);
 scene.add(rimLight);
 
-const fillLight = new THREE.DirectionalLight(0xfed7aa, 0.6);
-fillLight.position.set(-320, -100, 320);
-scene.add(fillLight);
-
-const grid = new THREE.GridHelper(640, 32, 0x334155, 0x1e293b);
-scene.add(grid);
+// Subtle pitch-black technical floor crosshair lines (Phonon aesthetic)
+const floorGrid = new THREE.GridHelper(680, 34, 0x262626, 0x141414);
+scene.add(floorGrid);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
-const edgeMat = new THREE.LineBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.48 });
-const bpMat = new THREE.MeshBasicMaterial({ color: 0x0c2d57, transparent: true, opacity: 0.52, depthWrite: false });
 
-const allMeshes = [];
-const edgeLines = [];
-const origMats = new Map();
-const treeBuckets = {
-  'Unibody Plate (6061-T6)': [],
-  'Flux-Shunted Wheels (4×)': [],
-  'Worm Drives & KFL002': [],
-  'Front Rocker Axle': [],
-  'IP65 Lid & Gasket': [],
-  'RPi 5 / MDD10A / Buck': [],
-  'UT Pod / GX16 / Shackle': []
-};
+// Phonon AI hidden-line occlusion material (matte pure black + razor-sharp white feature edges)
+const matWireOcc = new THREE.MeshBasicMaterial({
+  color: 0x030303,
+  polygonOffset: true,
+  polygonOffsetFactor: 1,
+  polygonOffsetUnits: 1
+});
+const matWireEdge = new THREE.LineBasicMaterial({
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.90
+});
 
-function classifyPart(name) {
-  const n = name.toLowerCase();
-  if (n.includes('unibody_plate')) return 'Unibody Plate (6061-T6)';
-  if (n.includes('wheel_')) return 'Flux-Shunted Wheels (4×)';
-  if (n.includes('worm_')) return 'Worm Drives & KFL002';
-  if (n.includes('rocker_')) return 'Front Rocker Axle';
-  if (n.includes('ip65_clear') || n.includes('ip65_gasket') || n.includes('ip65_base') || n.includes('ip65_m5')) return 'IP65 Lid & Gasket';
-  if (n.includes('elec_')) return 'RPi 5 / MDD10A / Buck';
-  return 'UT Pod / GX16 / Shackle';
+if (!isWebGPU) {
+  matWireOcc.clippingPlanes = [clipPlane];
 }
 
-const loader = new GLTFLoader();
-const modelCenter = new THREE.Vector3(0, 45, 0);
+const allMeshes = [];
+const allEdges = [];
+const solidMats = new Map();
+const modelCenter = new THREE.Vector3(0, 46, 0);
 
+const loader = new GLTFLoader();
 loader.load(
   './assets/cots_v2_cad.glb',
   (gltf) => {
     const model = gltf.scene;
-    let meshCount = 0;
-    let triCount = 0;
+    let solids = 0;
+    let tris = 0;
 
     model.traverse((child) => {
       if (!child.isMesh) return;
-      meshCount++;
+      solids++;
       const idx = child.geometry.index;
-      triCount += idx ? idx.count / 3 : (child.geometry.attributes.position?.count || 0) / 3;
+      tris += idx ? idx.count / 3 : (child.geometry.attributes.position?.count || 0) / 3;
 
+      // Build tuned PBR material for "Solid" mode
       const mat = child.material.clone();
-      const name = (child.name || child.parent?.name || '').toLowerCase();
-      if (name.includes('clear') || mat.opacity < 0.85) {
+      const n = (child.name || child.parent?.name || '').toLowerCase();
+      if (n.includes('clear') || mat.opacity < 0.85) {
         mat.transparent = true;
-        mat.opacity = 0.28;
+        mat.opacity = 0.24;
         mat.roughness = 0.08;
-        mat.metalness = 0.14;
+        mat.metalness = 0.16;
         mat.depthWrite = false;
-      } else if (name.includes('tire') || name.includes('gasket') || name.includes('gland')) {
+      } else if (n.includes('tire') || n.includes('gasket') || n.includes('gland')) {
         mat.roughness = 0.88;
         mat.metalness = 0.06;
-      } else if (name.includes('plate') || name.includes('bolt') || name.includes('shackle') || name.includes('cooler') || name.includes('gx16') || name.includes('bnc')) {
+      } else if (n.includes('plate') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('cooler') || n.includes('bnc')) {
         mat.roughness = 0.22;
         mat.metalness = 0.90;
-      } else if (name.includes('n52') || name.includes('brass') || name.includes('transducer') || name.includes('buck')) {
+      } else if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck')) {
         mat.roughness = 0.25;
         mat.metalness = 0.92;
-      } else if (name.includes('cheek') || name.includes('steel') || name.includes('rocker') || name.includes('motor')) {
+      } else if (n.includes('cheek') || n.includes('steel') || n.includes('rocker') || n.includes('motor')) {
         mat.roughness = 0.30;
         mat.metalness = 0.84;
       } else {
         mat.roughness = 0.36;
         mat.metalness = 0.28;
       }
-
       if (!isWebGPU) {
         mat.clippingPlanes = [clipPlane];
         mat.side = THREE.DoubleSide;
-        child.castShadow = true;
-        child.receiveShadow = true;
       }
-      child.material = mat;
-      origMats.set(child, mat);
+      solidMats.set(child, mat);
+
+      // Default to Phonon AI pitch-black + white wireframe presentation mode
+      child.material = matWireOcc;
       allMeshes.push(child);
 
-      const groupKey = classifyPart(child.name || child.parent?.name || '');
-      treeBuckets[groupKey].push(child);
-
-      const edges = new THREE.EdgesGeometry(child.geometry, 28);
-      const line = new THREE.LineSegments(edges, edgeMat);
-      line.visible = false;
+      const edges = new THREE.EdgesGeometry(child.geometry, 24);
+      const line = new THREE.LineSegments(edges, matWireEdge);
       child.add(line);
-      edgeLines.push(line);
+      allEdges.push(line);
     });
 
-    // Scale OpenCASCADE meters back to exact CAD millimeters
+    // Restore OpenCASCADE meters back to exact CAD millimeters
     model.scale.setScalar(1000);
     model.updateMatrixWorld(true);
     scene.add(model);
@@ -188,9 +167,9 @@ loader.load(
     model.position.y -= box.min.y;
     model.updateMatrixWorld(true);
 
-    modelCenter.set(0, size.y * 0.48, 0);
+    modelCenter.set(0, size.y * 0.46, 0);
     controls.target.copy(modelCenter);
-    camera.position.set(size.x * 1.22, size.y * 1.85, size.z * 1.12);
+    camera.position.set(size.x * 1.18, size.y * 1.78, size.z * 1.08);
     controls.update();
 
     allMeshes.forEach((m) => {
@@ -202,61 +181,44 @@ loader.load(
       m.userData.explodeDir = dir.normalize().multiplyScalar(0.14);
     });
 
-    // Populate interactive Part-Tree visibility toggles
-    Object.entries(treeBuckets).forEach(([groupName, meshes]) => {
-      if (!meshes.length) return;
-      const row = document.createElement('div');
-      row.className = 'tree-row';
-      const id = `tree-${groupName.replace(/\W+/g, '-')}`;
-      row.innerHTML = `<label for="${id}"><input type="checkbox" id="${id}" checked><span>${groupName}</span></label><span class="tree-count">${meshes.length}</span>`;
-      row.querySelector('input').addEventListener('change', (e) => {
-        meshes.forEach((m) => { m.visible = e.target.checked; });
-      });
-      treeEl.appendChild(row);
-    });
-
-    statsEl.innerHTML = `<strong>SOLIDS:</strong> ${meshCount} · ${Math.round(triCount).toLocaleString()} tris`;
+    statsEl.textContent = `REV 5 // ${solids} SOLIDS // ${Math.round(tris).toLocaleString()} TRIS // 380×310×115 MM`;
     loadingEl.hidden = true;
   },
   undefined,
   (err) => {
-    loadingEl.innerHTML = `<div style="color:#f87171">Failed to load GLB: ${err.message || err}</div>`;
+    loadingEl.textContent = `LOAD ERROR: ${err.message || err}`;
   }
 );
 
-// Camera presets
-const PRESETS = {
-  iso:   [380, 230, 410],
-  top:   [0, 560, 10],
-  side:  [500, 65, 0],
-  front: [0, 80, 500],
-  rear:  [0, 90, -500],
-  under: [220, -280, 260]
-};
-let camAnim = null;
-document.querySelectorAll('[data-cam]').forEach((b) => {
-  b.addEventListener('click', () => {
-    const p = PRESETS[b.dataset.cam];
-    if (p) camAnim = { start: camera.position.clone(), end: new THREE.Vector3(...p), t: 0 };
+// Minimalist mode toggles (Wireframe / Solid / Render)
+const modeBtns = document.querySelectorAll('#modes button[data-mode]');
+const renderOverlay = document.getElementById('render-overlay');
+
+modeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.mode;
+    modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+    renderOverlay.hidden = mode !== 'render';
+    if (mode === 'wire') {
+      allMeshes.forEach((m) => { m.material = matWireOcc; });
+      allEdges.forEach((l) => { l.visible = true; });
+    } else if (mode === 'solid') {
+      allMeshes.forEach((m) => { m.material = solidMats.get(m); });
+      allEdges.forEach((l) => { l.visible = false; });
+    }
   });
 });
 
-// Shading modes (PBR / Edges / Wire / Blueprint)
-const shadeBtns = document.querySelectorAll('[data-shade]');
-shadeBtns.forEach((b) => {
-  b.addEventListener('click', () => {
-    const mode = b.dataset.shade;
-    shadeBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    const isBP = mode === 'bp';
-    document.body.classList.toggle('blueprint', isBP);
-    grid.visible = !isBP;
-    allMeshes.forEach((m) => {
-      m.material = isBP ? bpMat : origMats.get(m);
-      if (!isBP) m.material.wireframe = mode === 'wire';
-    });
-    edgeLines.forEach((l) => { l.visible = mode === 'edges' || isBP; });
-  });
-});
+// Slide-over drawer
+const drawer = document.getElementById('drawer');
+const drawerBtn = document.getElementById('drawer-btn');
+function setDrawer(open) {
+  drawer.hidden = !open;
+  drawerBtn.setAttribute('aria-pressed', String(open));
+}
+drawerBtn.addEventListener('click', () => setDrawer(drawer.hidden));
+document.getElementById('drawer-close').addEventListener('click', () => setDrawer(false));
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) setDrawer(false); });
 
 // Explode slider
 const expSlider = document.getElementById('exp-slider');
@@ -285,67 +247,13 @@ clipSlider.addEventListener('input', () => {
   }
 });
 
-// Sidebar tabs
-const tabBtns = document.querySelectorAll('aside nav button[data-tab]');
-const panes = {
-  cad: document.getElementById('tab-cad'),
-  bom: document.getElementById('tab-bom'),
-  std: document.getElementById('tab-std')
-};
-function setTab(name) {
-  if (!panes[name]) return;
-  tabBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === name)));
-  Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== name; });
-  history.replaceState(null, '', `#${name}`);
-}
-tabBtns.forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
-if (location.hash) {
-  const h = location.hash.slice(1);
-  if (h === 'brief' || h === 'bom') setTab('bom');
-  else if (panes[h]) setTab(h);
-}
-
-// Photoreal render overlay & 2D Blueprint modal
-const renderBtn = document.getElementById('render-btn');
-const renderOverlay = document.getElementById('render-overlay');
-renderBtn.addEventListener('click', () => {
-  const show = renderOverlay.hidden;
-  renderOverlay.hidden = !show;
-  renderBtn.setAttribute('aria-pressed', String(show));
-});
-
-const bpModal = document.getElementById('bp-modal');
-document.getElementById('bp-modal-btn').addEventListener('click', () => { bpModal.hidden = false; });
-document.getElementById('bp-close').addEventListener('click', () => { bpModal.hidden = true; });
-bpModal.addEventListener('click', (e) => { if (e.target === bpModal) bpModal.hidden = true; });
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !bpModal.hidden) bpModal.hidden = true; });
-
-document.getElementById('share-btn').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText(window.location.href);
-    badgeEl.textContent = 'Link Copied!';
-    setTimeout(() => { badgeEl.textContent = label; }, 1600);
-  } catch {
-    // ignore clipboard error
-  }
-});
-
 window.addEventListener('resize', () => {
   camera.aspect = viewport.clientWidth / Math.max(viewport.clientHeight, 1);
   camera.updateProjectionMatrix();
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
 });
 
-const clock = new THREE.Clock();
 function animate() {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  if (camAnim) {
-    camAnim.t = Math.min(1, camAnim.t + dt * 2.5);
-    const k = 1 - Math.pow(1 - camAnim.t, 3);
-    camera.position.lerpVectors(camAnim.start, camAnim.end, k);
-    controls.target.lerp(modelCenter, k * 0.25);
-    if (camAnim.t >= 1) camAnim = null;
-  }
   controls.update();
   renderer.render(scene, camera);
 }
