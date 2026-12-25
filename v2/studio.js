@@ -400,7 +400,7 @@ loader.load(
 
     contactShadow.scale.set(size.x * 1.45, size.z * 1.45, 1);
 
-    const target = new THREE.Vector3(window.innerWidth > 920 ? 55 : 0, size.y * 0.48, 0);
+    const target = new THREE.Vector3(0, size.y * 0.48, 0);
     controls.target.copy(target);
     camera.position.set(size.x * 1.25 + 65, size.y * 1.85, size.z * 1.15);
     controls.update();
@@ -581,7 +581,7 @@ renderer.domElement.addEventListener('pointerleave', () => {
 // --- 1-Click Camera View Presets ---
 const CAM_PRESETS = {
   iso:   [410, 225, 435],
-  top:   [55, 580, 12],
+  top:   [0, 580, 12],
   side:  [520, 75, 0],
   under: [230, -290, 270]
 };

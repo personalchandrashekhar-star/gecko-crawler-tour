@@ -32,7 +32,7 @@
     }
 
     /* Full-bleed viewport under translucent rail */
-    #viewport { position: fixed; inset: 0; background: #000; }
+    #viewport { position: fixed; top: 0; left: 0; bottom: 0; right: 390px; background: #000; }
     #viewport canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
     #viewport canvas:active { cursor: grabbing; }
 
@@ -422,7 +422,7 @@
 
     @media (max-width: 920px) {
       body { overflow-y: auto; }
-      #viewport { position: relative; height: 58vh; }
+      #viewport { position: relative; right: 0; height: 58vh; }
       #topbar { right: 0; }
       #live-hud, .reticle { display: none; }
       #controls { position: absolute; bottom: auto; top: calc(58vh - 46px); left: 10px; right: 10px; justify-content: space-between; gap: 10px; }
