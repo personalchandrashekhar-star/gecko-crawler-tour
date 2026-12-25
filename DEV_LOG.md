@@ -104,3 +104,15 @@
   - Parsed `40` samples from `/tmp/ndt01_cscan_dryrun.csv`: `min_thickness_mm = 9.80 mm`, `mean_thickness_mm = 11.96 mm`, `pitting_count = 4` (`< 10.5 mm`).
 - **Console Physics Sync (`studio.js`):**
   - Updated live wheel pull formula to `Fw = 156.45 * Math.exp(-0.31 * (paintGap - 1.5))`; verified with `node --input-type=module --check < studio.js`.
+
+
+---
+
+## 8. Sprint 4 Rev 6 Stiffener-Rib CAD & Master CI (`sim/verify_all.py`)
+
+- **Rev 6 B-Rep CAD (`cad/build_crawler.py` → `assets/cots_v2_cad.glb`):**
+  - Added `2× 20×20×3 mm` bolted aluminum L-angle side stiffener ribs (`X = ±95 mm`, `Y = -140..+120 mm`, `Z = 49 mm`) on top of the `5 mm` 6061-T6 unibody plate (`1.624 → 0.149 mm` deflection).
+  - Added dark `thermal_pad` interface sheet (`136×150×1.5 mm`) between the IP65 base / buck / MDD10A and the 6061 plate (`57.82 °C`).
+  - Rebuilt `assets/cots_v2_cad.glb` (`3,578,644` bytes / `3.5 MB`) with `linear_deflection=0.8, angular_deflection=0.45`.
+- **Master CI Suite (`sim/verify_all.py`):**
+  - **16/16 PASSED** (`7` `py_compile` checks, `6` script/sim runs including MuJoCo climb + dry-run firmware, `elec/netlist.json`, `sim/ndt01_world.sdf`, and `sim/ndt01_unibody.urdf` 4 continuous joints).

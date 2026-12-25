@@ -369,6 +369,24 @@ def make_electronics_box() -> tuple[list, list]:
     items = []
     petg = []
 
+    # Dark thermal_pad interface sheet between IP65 base / buck / MDD10A and 6061 plate (57.8 C)
+    thermal_pad = Pos(0, -22.0, PLATE_Z + PLATE_T - 0.5) * Box(
+        136.0, 150.0, 1.5, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
+    thermal_pad.label = "thermal_pad"
+    thermal_pad.color = C_DARK
+    items.append(thermal_pad)
+
+    # 2x 20x20x3 mm bolted Al L-angle side stiffener ribs (X = +-95 mm, Y = -140..+120 mm, Z = 49 mm)
+    for side_idx, sx in enumerate((-95.0, 95.0)):
+        horiz_leg = Pos(sx, -10.0, 49.0) * Box(20.0, 260.0, 3.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        vert_x = sx - 8.5 if sx < 0 else sx + 8.5
+        vert_leg = Pos(vert_x, -10.0, 52.0) * Box(3.0, 260.0, 17.0, align=(Align.CENTER, Align.CENTER, Align.MIN))
+        rib = horiz_leg + vert_leg
+        rib.label = f"stiffener_rib_L_{side_idx + 1}"
+        rib.color = C_ALU
+        items.append(rib)
+
     base = fillet(
         (Pos(0, -22.0, PLATE_Z + PLATE_T) * Box(142.0, 156.0, 8.0, align=(Align.CENTER, Align.CENTER, Align.MIN))).edges().filter_by(Axis.Z),
         radius=6.0,
