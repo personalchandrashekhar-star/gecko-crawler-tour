@@ -180,33 +180,78 @@ controls.target.set(0, 0.35, 0);
 const hemi = new THREE.HemisphereLight(0xffffff, 0xdbe4ee, 0.95);
 scene.add(hemi);
 
-const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+const keyLight = new THREE.DirectionalLight(0xffffff, 1.65);
 keyLight.position.set(5, 8.5, 6);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(1024, 1024);
+keyLight.shadow.mapSize.set(2048, 2048);
 keyLight.shadow.camera.near = 1;
 keyLight.shadow.camera.far = 22;
 keyLight.shadow.camera.left = -4;
 keyLight.shadow.camera.right = 4;
 keyLight.shadow.camera.top = 4;
 keyLight.shadow.camera.bottom = -4;
-keyLight.shadow.bias = -0.0005;
+keyLight.shadow.bias = -0.0003;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.65);
+const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.75);
 rimLight.position.set(-5, 3.5, -5);
 scene.add(rimLight);
 
+// Procedural Carbon-Fiber & Silkscreen Top-Plate Textures
+function makeCarbonTex() {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#1e242c'; x.fillRect(0, 0, 128, 128);
+  for (let y = 0; y < 128; y += 8) {
+    for (let i = 0; i < 128; i += 8) {
+      x.fillStyle = ((i + y) / 8) % 2 === 0 ? '#27303b' : '#181e26';
+      x.fillRect(i, y, 7, 7);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 6);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeDaqLabelTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#2d3748'; x.fillRect(0, 0, 512, 512);
+  // Subtle brushed metal lines
+  x.strokeStyle = 'rgba(255,255,255,0.04)';
+  for (let i = 0; i < 512; i += 4) { x.beginPath(); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
+  // Orange industrial stripe
+  x.fillStyle = '#f97316'; x.fillRect(28, 34, 456, 18);
+  // Silkscreened badge
+  x.fillStyle = '#f8fafc'; x.font = 'bold 46px sans-serif'; x.fillText('GECKO', 32, 114);
+  x.fillStyle = '#f97316'; x.font = 'bold 46px sans-serif'; x.fillText('TOKA 4', 216, 114);
+  x.fillStyle = '#94a3b8'; x.font = '600 20px monospace'; x.fillText('32-CH AUT · RUG CRAWLER · IP65', 32, 152);
+  // Caution hatch bottom
+  x.fillStyle = '#f97316';
+  for (let i = 0; i < 14; i++) x.fillRect(32 + i * 32, 456, 16, 16);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 // Materials
-const matCarbon = new THREE.MeshStandardMaterial({ color: 0x222933, roughness: 0.38, metalness: 0.42 });
-const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.32, metalness: 0.78 });
-const matAluminum = new THREE.MeshStandardMaterial({ color: 0xb0becd, roughness: 0.24, metalness: 0.88 });
-const matGeckoOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.32, metalness: 0.22 });
-const matRubber = new THREE.MeshStandardMaterial({ color: 0x161c24, roughness: 0.82, metalness: 0.08 });
-const matCyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6, roughness: 0.2 });
-const matLens = new THREE.MeshStandardMaterial({ color: 0x09101a, roughness: 0.05, metalness: 0.95 });
-const matBrass = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.28, metalness: 0.85 });
-const matHose = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.4, metalness: 0.1 });
+const carbonTex = makeCarbonTex();
+const matCarbon = new THREE.MeshStandardMaterial({ map: carbonTex, roughness: 0.36, metalness: 0.35 });
+const matFender = new THREE.MeshStandardMaterial({ map: carbonTex, roughness: 0.36, metalness: 0.35, side: THREE.DoubleSide });
+const matDarkMetal = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.30, metalness: 0.80 });
+const matDaqTop = new THREE.MeshStandardMaterial({ map: makeDaqLabelTex(), roughness: 0.34, metalness: 0.65 });
+const matAluminum = new THREE.MeshStandardMaterial({ color: 0xb8c5d4, roughness: 0.22, metalness: 0.90 });
+const matGeckoOrange = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.30, metalness: 0.22 });
+const matRubber = new THREE.MeshStandardMaterial({ color: 0x161c24, roughness: 0.84, metalness: 0.06 });
+const matCyanGlow = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.18 });
+const matLens = new THREE.MeshStandardMaterial({ color: 0x070d16, roughness: 0.04, metalness: 0.96 });
+const matBrass = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.26, metalness: 0.88 });
+const matHose = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.38, metalness: 0.12 });
+const matHarness = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.45, metalness: 0.1 });
 
 // --- Steel Wall Plate with Procedural C-Scan Heatmap ---
 const heatmapCanvas = document.createElement('canvas');
@@ -348,6 +393,33 @@ const gChassis = makePartGroup('chassis');
   rearHandle.position.set(0, 0.56, -0.84);
   rearHandle.rotation.x = -0.25;
   gChassis.add(rearHandle);
+
+  // Curved wheel fenders / mudguards over all 4 wheels
+  const fenderGeo = new THREE.CylinderGeometry(0.41, 0.41, 0.31, 24, 1, true, -Math.PI * 0.36, Math.PI * 0.72);
+  const fenderCoords = [
+    [-1.14, 0.34, 0.84], [1.14, 0.34, 0.84],
+    [-1.14, 0.34, -0.84], [1.14, 0.34, -0.84]
+  ];
+  for (const [fx, fy, fz] of fenderCoords) {
+    const fender = new THREE.Mesh(fenderGeo, matFender);
+    fender.rotation.z = Math.PI / 2;
+    fender.rotation.x = -Math.PI / 2;
+    fender.position.set(fx, fy, fz);
+    fender.castShadow = true;
+    gChassis.add(fender);
+  }
+
+  // Routed orange armored cable harnesses along chassis deck
+  const harnessPaths = [
+    [[0.38, 0.66, -0.1], [0.58, 0.58, 0.42], [0.46, 0.56, 0.82]],
+    [[-0.38, 0.66, -0.1], [-0.58, 0.58, 0.42], [-0.46, 0.56, 0.82]],
+    [[0.44, 0.60, -0.52], [0.64, 0.48, -0.78], [0.86, 0.38, -0.84]]
+  ];
+  for (const pts of harnessPaths) {
+    const c = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(c, 16, 0.022, 8, false), matHarness);
+    gChassis.add(tube);
+  }
 }
 
 // 2. Permanent Magnetic Wheels (4x with treads + 6-bolt hub pattern)
@@ -422,10 +494,18 @@ const gAut = makePartGroup('aut-bar');
     boom.castShadow = true;
     gAut.add(boom);
 
-    // Spring-loaded compliance cylinder
-    const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.24, 12), matGeckoOrange);
+    // Spring-loaded compliance cylinder + helical coil spring
+    const shock = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.25, 12), matAluminum);
     shock.position.set(sx, 0.24, 1.44);
     gAut.add(shock);
+
+    const coilPts = [];
+    for (let k = 0; k <= 36; k++) {
+      const a = (k / 36) * Math.PI * 10;
+      coilPts.push(new THREE.Vector3(sx + Math.cos(a) * 0.048, 0.14 + (k / 36) * 0.19, 1.44 + Math.sin(a) * 0.048));
+    }
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(coilPts), 40, 0.009, 6, false), matGeckoOrange);
+    gAut.add(coil);
   }
 
   const bar = new THREE.Mesh(new THREE.BoxGeometry(1.74, 0.14, 0.28), matDarkMetal);
@@ -507,15 +587,28 @@ const gCameras = makePartGroup('cameras');
 // 6. Onboard DAQ & Cantilever Node
 const gDaq = makePartGroup('daq');
 {
-  const box = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.26, 1.16), matDarkMetal);
+  const daqMats = [matDarkMetal, matDarkMetal, matDaqTop, matDarkMetal, matDarkMetal, matDarkMetal];
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.26, 1.16), daqMats);
   box.position.set(0, 0.70, -0.18);
   box.castShadow = true;
   gDaq.add(box);
 
+  // Corner hex bolts on DAQ enclosure
+  for (const bx of [-0.46, 0.46]) {
+    for (const bz of [-0.68, 0.32]) {
+      const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.03, 6), matAluminum);
+      bolt.position.set(bx, 0.84, bz);
+      gDaq.add(bolt);
+    }
+  }
+
+  // Side heat-sink cooling fins
   for (let i = -3; i <= 3; i++) {
-    const fin = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.038, 0.042), matAluminum);
-    fin.position.set(0, 0.84, -0.18 + i * 0.135);
-    gDaq.add(fin);
+    for (const sx of [-0.56, 0.56]) {
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.16, 0.035), matAluminum);
+      fin.position.set(sx, 0.70, -0.18 + i * 0.135);
+      gDaq.add(fin);
+    }
   }
 
   const statusLed = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.025, 0.06), matCyanGlow);
