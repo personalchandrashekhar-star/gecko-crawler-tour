@@ -8,7 +8,10 @@
 
 ## 1. Peenya / Bhosari Machine-Shop RFQ Specs
 
-Send `cad/cots_v3_unibody_plate.dxf`, `cad/cots_v3_rocker_plate.dxf`, and `cad/cots_v3_fab_sheet.svg` with the notes below:
+> [!WARNING]
+> **Rev 6 CAD Files vs Rev 7 Spec:** The existing `cad/cots_v3_unibody_plate.dxf`, `cad/cots_v3_rocker_plate.dxf`, and `cad/cots_v3_fab_sheet.svg` files in `cad/` reflect **Rev 6 (`280 mm` track / `80 mm` OD wheels)**. Before sending to Peenya/Bhosari, update the `KFL001` mounting hole centers to **`246.0 mm` track × `212.0 mm` wheelbase** for **Rev 7 (`100 mm` OD wheels)**.
+
+Send the updated DXF/SVG files with the notes below:
 
 | Part | Material | Qty | Critical Spec & Tolerance | Notes |
 | :--- | :--- | :-: | :--- | :--- |
@@ -46,7 +49,7 @@ Send `cad/cots_v3_unibody_plate.dxf`, `cad/cots_v3_rocker_plate.dxf`, and `cad/c
 2. **Stiffener Ribs:** Bolt `2× 20×20×3 mm` L-angles at `X = ±95 mm` using `M4×16` SHCS + nyloc (**`3.0 N·m`** + Loctite 243).
 3. **Bearings & Axles:** Mount `4× KFL001` (`12 mm` ID) at `246.0 mm` track × `212.0 mm` wheelbase using `M6×20` SHCS + nyloc (**`9.5 N·m`**). Slide `Ø12 h6` shafts + `DIN 6799` E-clips. Verify zero binding by hand.
 4. **N52 Magnetic Wheels (`100 mm` OD):** Wear thick leather gloves & keep steel tools `> 30 cm` away. Assemble `1× 75×16 mm` N52 ring between `2× Ø96 mm` nickel/epoxy-sealed 1018 cheeks, slip bolted `2 mm` 80A PU tread over OD, and install `4×` PTFE wipers at **`0.5 mm`** clearance.
-5. **HTD-5M 4WD Sync Belts:** Press `4× HTD-5M-24T` pulleys onto `Ø12 h6` keyed shafts (Loctite 243 on grub screws). Route `2× HTD-5M-545 (109T)` belts left and right; tension to **`3–4 mm` deflection** under `5 N` thumb force at mid-span.
+5. **HTD-5M 4WD Sync Belts (Rocker Lock Required):** Press `4× HTD-5M-24T` flanged pulleys onto `Ø12 h6` keyed shafts (Loctite 243 on grub screws). **Lock the front rocker at `0°`** (pin/bolt through the `±10°` slot) when running the `15 mm` HTD-5M-545 (`109T`) belts—a `±10°` out-of-plane shaft tilt will derail a `15 mm` timing belt. Route belts left and right; tension to **`3–4 mm` deflection** under `5 N` thumb force at mid-span.
 6. **NMRV030 Worm Motors:** Couple rear left/right `24V 50W NMRV030` gearboxes (`M5×16` SHCS, **`5.5 N·m`**). Confirm worm-gear self-lock (wheel will not back-drive under `10 kg` static pull).
 7. **IP65 Thermal Stack:** Lay `136×150×1.5 mm` (`3.0 W/mK`) silicone thermal pad flat on the `6061-T6` plate. Mount IP65 base with `4× M5×60` through-bolts (**`4.0 N·m`**) compressing pad uniformly (`59.9 °C` max at `45 °C` ambient).
 8. **Rear Fall-Arrest & Tether:** Attach `SS316` D-shackle to `Ø14 mm` lug (`21.0 mm` edge distance, `SF_tearout = 45.45` @ `490.5 N`). Clamp `16 AWG` umbilical in `PG9` gland + strain-relief boot tie.

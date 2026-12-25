@@ -16,7 +16,7 @@
 | 6 | **Operator Twin & Reporting** | 30% | **65%** | +35% | Upgraded `fw/ut_cscan_parser.py` to 2D `(X, Y)` gridded C-scan SVG heatmap + ASME Sec V Art. 5 / API 653 `Tmin` summary; no live 3D Cantilever hull twin. |
 | 7 | **Tether & Power** | 60% | **70%** | +10% | 48V DC over 30 m 16 AWG tether (4.3% drop) + simplified 2-rail buck (48→24V, 24→5/12V) + topside 24V E-stop + mechanical strain relief. |
 | 8 | **Field Serviceability** | 40% | **55%** | +15% | Bolted replaceable 80A PU treads, quick-swap dovetail + GX16-6 pod, plus stocked spare N52 wheel/tread in the `< ₹1L` kit. |
-| — | **Unweighted Average** | **36.3%** | **61.3%** | **+25.0%** | **Exceeds ≥ 60% TOKA 4 target at ₹93,000 landed.** |
+| — | **Unweighted Average** | **36.3%** | **61.3%** | **+25.0%** | **Exceeds ≥ 60% TOKA 4 target at ₹96,600 landed (Rev 7).** |
 
 ---
 
