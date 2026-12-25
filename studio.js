@@ -543,7 +543,8 @@ const tabBtns = document.querySelectorAll('#rail-nav button[data-tab]');
 const panes = {
   physics: document.getElementById('tab-physics'),
   cost: document.getElementById('tab-cost'),
-  usability: document.getElementById('tab-usability')
+  usability: document.getElementById('tab-usability'),
+  lab: document.getElementById('tab-lab')
 };
 tabBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -552,6 +553,21 @@ tabBtns.forEach((btn) => {
     Object.entries(panes).forEach(([k, el]) => { el.hidden = k !== t; });
   });
 });
+
+// --- Lab SVG Click-to-Zoom Lightbox ---
+const lightbox = document.getElementById('svg-lightbox');
+const lightboxImg = document.getElementById('svg-lightbox-img');
+document.querySelectorAll('img[data-zoom]').forEach((img) => {
+  img.addEventListener('click', () => {
+    lightboxImg.src = img.currentSrc || img.src;
+    lightboxImg.alt = img.alt;
+    lightboxImg.classList.toggle('invert-svg', img.classList.contains('invert-svg'));
+    lightbox.hidden = false;
+  });
+});
+const closeLightbox = () => { lightbox.hidden = true; lightboxImg.removeAttribute('src'); };
+lightbox.addEventListener('click', closeLightbox);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lightbox.hidden) closeLightbox(); });
 
 // --- Intuitive Hover Tooltip Raycasting ---
 const raycaster = new THREE.Raycaster();

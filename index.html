@@ -192,7 +192,7 @@
     }
     #rail-nav {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border);
       padding: 0 10px;
       flex-shrink: 0;
@@ -349,6 +349,61 @@
       letter-spacing: 0.06em;
     }
 
+    .preview-card {
+      border: 1px solid rgba(82, 97, 109, 0.5);
+      background: #070b0f;
+      padding: 6px;
+    }
+    .preview-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #070b0f;
+      cursor: zoom-in;
+    }
+    .preview-card img.invert-svg {
+      filter: invert(1);
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 9.8px;
+      color: var(--dim);
+    }
+    .preview-meta a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .preview-meta a:hover { color: var(--accent); }
+
+    #svg-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 5, 8, 0.90);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    #svg-lightbox[hidden] { display: none !important; }
+    #svg-lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border);
+      background: #070b0f;
+    }
+    #svg-lightbox img.invert-svg {
+      filter: invert(1);
+      background: #f8f9fa;
+    }
+
     #loading {
       position: fixed;
       inset: 0;
@@ -372,7 +427,62 @@
       #live-hud, .reticle { display: none; }
       #controls { position: absolute; bottom: auto; top: calc(58vh - 46px); left: 10px; right: 10px; justify-content: space-between; gap: 10px; }
       #rail { position: relative; width: 100%; border-left: none; border-top: 1px solid var(--border); }
-      #loading { right: 0; height: 58vh; }
+      .preview-card {
+      border: 1px solid rgba(82, 97, 109, 0.5);
+      background: #070b0f;
+      padding: 6px;
+    }
+    .preview-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #070b0f;
+      cursor: zoom-in;
+    }
+    .preview-card img.invert-svg {
+      filter: invert(1);
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 9.8px;
+      color: var(--dim);
+    }
+    .preview-meta a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .preview-meta a:hover { color: var(--accent); }
+
+    #svg-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 5, 8, 0.90);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    #svg-lightbox[hidden] { display: none !important; }
+    #svg-lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border);
+      background: #070b0f;
+    }
+    #svg-lightbox img.invert-svg {
+      filter: invert(1);
+      background: #f8f9fa;
+    }
+
+    #loading { right: 0; height: 58vh; }
     }
   </style>
 </head>
@@ -424,6 +534,7 @@
       <button class="tab-btn" data-tab="physics" aria-pressed="true">Physics</button>
       <button class="tab-btn" data-tab="cost" aria-pressed="false">Cost &amp; CAD</button>
       <button class="tab-btn" data-tab="usability" aria-pressed="false">Usability</button>
+      <button class="tab-btn" data-tab="lab" aria-pressed="false">Lab</button>
     </nav>
 
     <!-- TAB 1: LIVE PHYSICS & ADHESION SIMULATOR -->
@@ -588,7 +699,59 @@
         </div>
       </div>
     </div>
+
+    <!-- TAB 4: LAB SNEAK-PEEK (LAZY SVG PREVIEWS & VERIFICATION MATRIX) -->
+    <div class="pane" id="tab-lab" hidden>
+      <div class="sec">
+        <div class="sec-h">│ Verification Matrix <span>18/18 CI PASS</span></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">MuJoCo 90° Climb</div><div class="v hi">0.30→0.66m</div></div>
+          <div class="kpi"><div class="k">Magnetics (1.5mm)</div><div class="v hi">156.5 N/w</div></div>
+          <div class="kpi"><div class="k">Plate FEA (Ribbed)</div><div class="v">0.149 mm</div></div>
+          <div class="kpi"><div class="k">Thermal (45°C amb)</div><div class="v">59.9 °C</div></div>
+          <div class="kpi"><div class="k">Gazebo / ROS 2</div><div class="v hi">0 URDF err</div></div>
+          <div class="kpi"><div class="k">Procurement CSV</div><div class="v">22 rows</div></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ UT C-Scan Heatmap <span>CLICK TO ZOOM</span></div>
+        <div class="preview-card">
+          <img src="fw/sample_cscan_heatmap.svg" alt="UT C-Scan thickness heatmap" loading="lazy" data-zoom>
+          <div class="preview-meta">
+            <span>min 9.80 mm · 4 pitting hits</span>
+            <a href="fw/sample_cscan_heatmap.svg" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ 48V Electrical Harness <span>NETLIST SVG</span></div>
+        <div class="preview-card">
+          <img src="elec/harness_diagram.svg" alt="48V electrical power and signal harness diagram" loading="lazy" data-zoom>
+          <div class="preview-meta">
+            <span>48V→24/12/5V · GX16 6-pin</span>
+            <a href="elec/harness_diagram.svg" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ 2D Shop Fab Sheet <span>1:1 DXF/SVG</span></div>
+        <div class="preview-card">
+          <img class="invert-svg" src="cad/cots_v3_fab_sheet.svg" alt="2D orthographic shop fabrication drawing" loading="lazy" data-zoom>
+          <div class="preview-meta">
+            <span>5 mm 6061-T6 · Rev 6</span>
+            <a href="cad/cots_v3_fab_sheet.svg" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </aside>
+
+  <div id="svg-lightbox" hidden aria-label="Zoomed engineering preview">
+    <img id="svg-lightbox-img" alt="Zoomed preview">
+  </div>
 
   <div id="loading">LOADING B-REP…</div>
 
@@ -600,6 +763,6 @@
     }
   }
   </script>
-  <script type="module" src="studio.js?v=8"></script>
+  <script type="module" src="studio.js?v=9"></script>
 </body>
 </html>
