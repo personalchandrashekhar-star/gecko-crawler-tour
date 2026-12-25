@@ -272,7 +272,7 @@ function updatePhysics() {
   const m = 4.85 + payload;
   const W = m * 9.81;
   const totalGap = 2.0 + paintGap;
-  const Fw = 195 * Math.exp(-0.32 * (paintGap - 1.5));
+  const Fw = 156.45 * Math.exp(-0.31 * (paintGap - 1.5));
   const Ftotal = 4 * Fw;
   const sfSlip = (0.5 * Ftotal) / W;
   const sfPeel = (2 * Fw * 0.212) / (W * 0.055);

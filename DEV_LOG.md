@@ -90,3 +90,17 @@
   - `(c)` **`5.0 mm` 6061-T6 + `2× 20×20×3 mm` bolted Al L-angle side stiffeners**: `45.03 MPa`, `SF = 6.13`, `deflect = 0.149 mm` (**PASS** both `<= 0.5 mm` and `SF >= 3.0`).
 - **Wiring Harness Vector Schematic (`elec/harness_diagram.svg`):**
   - Self-contained `6.8 KB` SVG generated from `elec/netlist.json` showing 48V Mean Well PSU, 30 m 16 AWG tether, IP65 box, 48→24/12/5V bucks, Cytron MDD10A, 2× NMRV030 motors, RPi 5, BNO085, couplant pump, and IP67 GX16 6-pin pod bus.
+
+
+---
+
+## 7. Sprint 3 Thermal, UT C-Scan & Console Physics Sync
+
+- **IP65 Thermal Check (`sim/thermal_check.py`):**
+  - `45 °C` Indian shipyard ambient, `25.5 W` total internal load (`RPi 5 = 9 W`, `48→24V buck = 10.5 W`, `24→5/12V = 2.5 W`, `MDD10A = 3.5 W`).
+  - Bare sealed polycarbonate (`142×156×42 mm`): **`88.27 °C`** (`> 80 °C` -> **OVERHEAT FAIL**).
+  - Bolted to `5 mm` 6061-T6 unibody plate heatsink: **`57.82 °C`** (`<= 65 °C` -> **PASS**).
+- **UT C-Scan Parser & Heatmap (`fw/ut_cscan_parser.py` → `fw/sample_cscan_heatmap.svg`):**
+  - Parsed `40` samples from `/tmp/ndt01_cscan_dryrun.csv`: `min_thickness_mm = 9.80 mm`, `mean_thickness_mm = 11.96 mm`, `pitting_count = 4` (`< 10.5 mm`).
+- **Console Physics Sync (`studio.js`):**
+  - Updated live wheel pull formula to `Fw = 156.45 * Math.exp(-0.31 * (paintGap - 1.5))`; verified with `node --input-type=module --check < studio.js`.
