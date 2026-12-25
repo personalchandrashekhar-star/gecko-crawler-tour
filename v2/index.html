@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>NDT-02 // Articulated Spine · V2</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --rail: rgba(4, 8, 10, 0.76);
+      --accent: #A6D875;
+      --fg: #59E177;
+      --dim: #669F74;
+      --border: rgba(82, 97, 109, 0.62);
+      --cyan: #72C7CE;
+      --amber: #D8C46A;
+      --err: #D97961;
+      --ok: #83CB75;
+      --label: #e1e8ed;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Full-bleed viewport under translucent rail */
+    #viewport { position: fixed; inset: 0; background: #000; }
+    #viewport canvas { display: block; width: 100%; height: 100%; outline: none; cursor: grab; }
+    #viewport canvas:active { cursor: grabbing; }
+
+    /* Top tactical bar */
+    #topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 390px;
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0) 100%);
+      z-index: 20;
+      gap: 12px;
+    }
+    #brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    #brand .dot {
+      width: 6px;
+      height: 6px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(166, 216, 117, 0.8);
+    }
+    #live-hud {
+      color: var(--label);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      opacity: 0.88;
+      white-space: nowrap;
+    }
+    #live-hud b { color: var(--accent); font-weight: 600; }
+
+    #modes {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .tab-btn {
+      font: inherit;
+      font-size: 10.5px;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--dim);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 2px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--label); border-bottom-color: var(--border); }
+    .tab-btn[aria-pressed="true"] {
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent);
+    }
+
+    /* Bottom viewport slider bar */
+    #controls {
+      position: fixed;
+      bottom: 16px;
+      left: 18px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(4, 8, 10, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .ctrl { display: flex; align-items: center; gap: 8px; }
+    input[type="range"] {
+      appearance: none;
+      height: 1px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 8px;
+      height: 11px;
+      background: var(--accent);
+      border: none;
+    }
+    #controls input[type="range"] { width: 74px; }
+    .ctrl strong { color: var(--amber); min-width: 34px; text-align: right; font-weight: 600; }
+    .cam-pills { display: flex; gap: 6px; padding-right: 12px; border-right: 1px solid rgba(82, 97, 109, 0.45); }
+    .cam-pills button {
+      font: inherit; font-size: 9.8px; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--dim); background: transparent; border: none; padding: 3px 4px; cursor: pointer;
+    }
+    .cam-pills button:hover { color: var(--accent); }
+
+    #part-tooltip {
+      position: fixed;
+      bottom: 64px;
+      left: 18px;
+      z-index: 22;
+      background: rgba(4, 8, 10, 0.88);
+      backdrop-filter: blur(12px);
+      border-left: 2px solid var(--accent);
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 10.8px;
+      color: var(--label);
+      pointer-events: none;
+      max-width: 420px;
+    }
+    #part-tooltip strong { color: var(--accent); display: block; margin-bottom: 2px; letter-spacing: 0.06em; text-transform: uppercase; font-size: 10px; }
+    #part-tooltip[hidden] { display: none !important; }
+
+    /* Subtle corner targeting reticle ticks (Anduril touch) */
+    .reticle {
+      position: fixed;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(166, 216, 117, 0.42);
+      border-style: solid;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .reticle.tl { top: 52px; left: 16px; border-width: 1px 0 0 1px; }
+    .reticle.bl { bottom: 60px; left: 16px; border-width: 0 0 1px 1px; }
+
+    /* Persistent translucent right rail */
+    #rail {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 390px;
+      background: var(--rail);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-left: 1px solid var(--border);
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+    }
+    #rail-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      padding: 0 10px;
+      flex-shrink: 0;
+    }
+    #rail-nav .tab-btn {
+      text-align: center;
+      padding: 13px 4px;
+      font-size: 10.5px;
+    }
+    .pane {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .pane[hidden] { display: none !important; }
+
+    .sec {
+      border-top: 1px solid rgba(82, 97, 109, 0.45);
+      padding-top: 10px;
+    }
+    .sec:first-child { border-top: none; padding-top: 0; }
+    .sec-h {
+      font-size: 9.8px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-h span { color: var(--dim); }
+
+    /* Interactive physics sliders */
+    .sim-row {
+      margin-bottom: 10px;
+    }
+    .sim-row:last-child { margin-bottom: 0; }
+    .sim-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.8px;
+      color: var(--label);
+      margin-bottom: 5px;
+    }
+    .sim-label strong { color: var(--amber); }
+    .sim-row input[type="range"] { width: 100%; }
+
+    /* Telemetry readout bars */
+    .metric { margin-bottom: 9px; }
+    .metric:last-child { margin-bottom: 0; }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.8px;
+      margin-bottom: 4px;
+    }
+    .metric-top .k { color: var(--label); }
+    .metric-top .v { font-weight: 700; color: var(--ok); }
+    .metric-top .v.warn { color: var(--amber); }
+    .metric-top .v.fail { color: var(--err); }
+    .bar-track {
+      height: 5px;
+      background: rgba(82, 97, 109, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 50%;
+      background: var(--ok);
+      transition: width 0.15s ease, background 0.15s ease;
+    }
+    .bar-fill.warn { background: var(--amber); }
+    .bar-fill.fail { background: var(--err); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      border: 1px solid rgba(82, 97, 109, 0.5);
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .kpi .k { font-size: 9.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.08em; }
+    .kpi .v { font-size: 15px; font-weight: 700; color: var(--label); margin-top: 2px; }
+    .kpi .v.hi { color: var(--accent); }
+
+    /* Cost bars */
+    .cost-row { margin-bottom: 7px; font-size: 10.5px; }
+    .cost-top { display: flex; justify-content: space-between; margin-bottom: 3px; color: var(--label); }
+    .cost-top span:last-child { color: var(--amber); }
+    .cost-track { height: 4px; background: rgba(82, 97, 109, 0.28); }
+    .cost-fill { height: 100%; background: var(--cyan); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 10.8px; }
+    td, th {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(82, 97, 109, 0.38);
+      vertical-align: top;
+      text-align: left;
+    }
+    th {
+      font-size: 9.5px;
+      color: var(--dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+    td { color: var(--label); }
+    td a {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(114, 199, 206, 0.3);
+    }
+    td a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+    td.r { text-align: right; color: var(--amber); white-space: nowrap; }
+    tr.total td {
+      border-bottom: none;
+      border-top: 1px solid var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+      padding-top: 8px;
+    }
+
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .dl-grid a {
+      text-decoration: none;
+      color: var(--cyan);
+      border: 1px solid rgba(82, 97, 109, 0.55);
+      padding: 7px 9px;
+      font-size: 10.5px;
+      display: flex;
+      justify-content: space-between;
+      background: rgba(0, 0, 0, 0.35);
+    }
+    .dl-grid a:hover { border-color: var(--accent); color: var(--accent); }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tags span {
+      font-size: 9.5px;
+      color: var(--cyan);
+      border: 1px solid rgba(114, 199, 206, 0.4);
+      padding: 3px 7px;
+      letter-spacing: 0.06em;
+    }
+
+    .preview-card {
+      border: 1px solid rgba(82, 97, 109, 0.5);
+      background: #070b0f;
+      padding: 6px;
+    }
+    .preview-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #070b0f;
+      cursor: zoom-in;
+    }
+    .preview-card img.invert-svg {
+      filter: invert(1);
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 9.8px;
+      color: var(--dim);
+    }
+    .preview-meta a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .preview-meta a:hover { color: var(--accent); }
+
+    #svg-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 5, 8, 0.90);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    #svg-lightbox[hidden] { display: none !important; }
+    #svg-lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border);
+      background: #070b0f;
+    }
+    #svg-lightbox img.invert-svg {
+      filter: invert(1);
+      background: #f8f9fa;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      right: 390px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      z-index: 18;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    #loading[hidden] { display: none !important; }
+
+    @media (max-width: 920px) {
+      body { overflow-y: auto; }
+      #viewport { position: relative; height: 58vh; }
+      #topbar { right: 0; }
+      #live-hud, .reticle { display: none; }
+      #controls { position: absolute; bottom: auto; top: calc(58vh - 46px); left: 10px; right: 10px; justify-content: space-between; gap: 10px; }
+      #rail { position: relative; width: 100%; border-left: none; border-top: 1px solid var(--border); }
+      .preview-card {
+      border: 1px solid rgba(82, 97, 109, 0.5);
+      background: #070b0f;
+      padding: 6px;
+    }
+    .preview-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #070b0f;
+      cursor: zoom-in;
+    }
+    .preview-card img.invert-svg {
+      filter: invert(1);
+    }
+    .preview-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 9.8px;
+      color: var(--dim);
+    }
+    .preview-meta a {
+      color: var(--cyan);
+      text-decoration: none;
+    }
+    .preview-meta a:hover { color: var(--accent); }
+
+    #svg-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 5, 8, 0.90);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    #svg-lightbox[hidden] { display: none !important; }
+    #svg-lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      border: 1px solid var(--border);
+      background: #070b0f;
+    }
+    #svg-lightbox img.invert-svg {
+      filter: invert(1);
+      background: #f8f9fa;
+    }
+
+    #loading { right: 0; height: 58vh; }
+    }
+  </style>
+</head>
+<body>
+  <div id="viewport" aria-label="NDT-01 Rev 5 B-Rep tactical CAD viewport"></div>
+
+  <div class="reticle tl"></div>
+  <div class="reticle bl"></div>
+
+  <header id="topbar">
+    <div id="brand">
+      <span class="dot"></span>
+      <span>&gt; NDT-02 // ARTICULATED SPINE · V2</span>
+      <span id="live-hud">PULL <b id="hud-pull">840 N</b> · SF <b id="hud-sf">6.5×</b> · 48V</span>
+    </div>
+    <nav id="modes" aria-label="Viewport mode">
+      <a class="tab-btn" href="../" style="text-decoration:none;color:var(--cyan);">← V1 Unibody</a>
+      <button class="tab-btn" data-mode="solid" aria-pressed="true">Solid</button>
+      <button class="tab-btn" data-mode="wire" aria-pressed="false">Blueprint</button>
+      <button class="tab-btn" id="wall-btn" aria-pressed="false">90° Wall</button>
+    </nav>
+  </header>
+
+  <div id="part-tooltip" hidden>
+    <strong id="tt-title">Hover any part</strong>
+    <span id="tt-spec">Real OpenCASCADE B-Rep assembly</span>
+  </div>
+
+  <div id="controls">
+    <div class="cam-pills" role="group" aria-label="Camera views">
+      <button data-cam="iso">Iso</button>
+      <button data-cam="top">Top</button>
+      <button data-cam="side">Side</button>
+      <button data-cam="under">Under</button>
+    </div>
+    <div class="ctrl">
+      <span>Explode</span>
+      <input id="exp-slider" type="range" min="0" max="100" value="0" step="2">
+      <strong id="exp-val">0%</strong>
+    </div>
+    <div class="ctrl">
+      <span>Section</span>
+      <input id="clip-slider" type="range" min="-180" max="180" value="180" step="2">
+      <strong id="clip-val">OFF</strong>
+    </div>
+  </div>
+
+  <aside id="rail" aria-label="Engineering console">
+    <nav id="rail-nav" aria-label="Console tabs">
+      <button class="tab-btn" data-tab="physics" aria-pressed="true">Physics</button>
+      <button class="tab-btn" data-tab="cost" aria-pressed="false">Cost &amp; CAD</button>
+      <button class="tab-btn" data-tab="usability" aria-pressed="false">V1 vs V2</button>
+      <button class="tab-btn" data-tab="lab" aria-pressed="false">Lab</button>
+    </nav>
+
+    <!-- TAB 1: LIVE PHYSICS & ADHESION SIMULATOR -->
+    <div class="pane" id="tab-physics">
+      <div class="sec">
+        <div class="sec-h">│ Operating Envelope <span>LIVE SOLVER</span></div>
+        <div class="sim-row">
+          <div class="sim-label"><span>Paint / Rust Gap</span><strong id="lbl-gap">1.5 mm</strong></div>
+          <input id="sim-gap" type="range" min="0.5" max="3.0" step="0.1" value="1.5">
+        </div>
+        <div class="sim-row">
+          <div class="sim-label"><span>NDT Payload Mass</span><strong id="lbl-pay">1.2 kg</strong></div>
+          <input id="sim-pay" type="range" min="0.5" max="4.0" step="0.1" value="1.2">
+        </div>
+        <div class="sim-row">
+          <div class="sim-label"><span>48V Tether Length (16 AWG)</span><strong id="lbl-tether">30 m</strong></div>
+          <input id="sim-tether" type="range" min="10" max="60" step="5" value="30">
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ Margins &amp; Limits <span>μ = 0.50</span></div>
+        <div class="metric">
+          <div class="metric-top"><span class="k">Total Magnetic Pull (4× N52)</span><span class="v" id="val-pull">411 N</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar-pull"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="k">Vertical Slip Safety Factor</span><span class="v" id="val-slip">3.9×</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar-slip"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="k">Peel-Off Safety Factor</span><span class="v" id="val-peel">15.0×</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar-peel"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="k">Torque / Motor (vs 4.5 N·m)</span><span class="v" id="val-torque">1.56 N·m</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar-torque"></div></div>
+        </div>
+        <div class="metric">
+          <div class="metric-top"><span class="k">48V Loop Voltage Drop</span><span class="v" id="val-vdrop">2.1 V (4.3%)</span></div>
+          <div class="bar-track"><div class="bar-fill" id="bar-vdrop"></div></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ System Constants <span>REV 5 CAD</span></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">Dry + Payload</div><div class="v" id="kpi-mass">5.4 kg</div></div>
+          <div class="kpi"><div class="k">Air Gap Total</div><div class="v" id="kpi-gap">3.5 mm</div></div>
+          <div class="kpi"><div class="k">Peak Current</div><div class="v" id="kpi-amps">2.6 A</div></div>
+          <div class="kpi"><div class="k">Climb Speed</div><div class="v hi">6–9 m/m</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: COST BREAKDOWN, BUY LINKS & CAD -->
+    <div class="pane" id="tab-cost" hidden>
+      <div class="sec">
+        <div class="sec-h">│ Unit Economics <span>INR</span></div>
+        <div class="kpi-grid" style="margin-bottom:10px;">
+          <div class="kpi"><div class="k">V2 Landed (&lt;₹1L)</div><div class="v hi">₹99,500</div></div>
+          <div class="kpi"><div class="k">Target vs TOKA 4</div><div class="v hi">~67% Est.</div></div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">
+          Articulated dual-pod spine + 4× independent motors (branch <code>v2-spine</code>):
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/tree/v2-spine" target="_blank" rel="noopener" style="color:#38bdf8;">v2-spine ↗</a> ·
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/BUILD_MANUAL.md" target="_blank" rel="noopener" style="color:#38bdf8;">V1 Manual</a>
+        </div>
+        <div class="cost-row"><div class="cost-top"><span>Magnets &amp; Steel Cheeks</span><span>22%</span></div><div class="cost-track"><div class="cost-fill" style="width:22%"></div></div></div>
+        <div class="cost-row"><div class="cost-top"><span>RPi 5 Compute &amp; Drivers</span><span>26%</span></div><div class="cost-track"><div class="cost-fill" style="width:26%"></div></div></div>
+        <div class="cost-row"><div class="cost-top"><span>UT Probe + RVI Optics</span><span>20%</span></div><div class="cost-track"><div class="cost-fill" style="width:20%"></div></div></div>
+        <div class="cost-row"><div class="cost-top"><span>Worm-Gear 2WD Drive</span><span>13%</span></div><div class="cost-track"><div class="cost-fill" style="width:13%"></div></div></div>
+        <div class="cost-row"><div class="cost-top"><span>48V PSU + Tether + Arrest</span><span>10%</span></div><div class="cost-track"><div class="cost-fill" style="width:10%"></div></div></div>
+        <div class="cost-row"><div class="cost-top"><span>6061 Plate + KFL002 + IP65</span><span>9%</span></div><div class="cost-track"><div class="cost-fill" style="width:9%"></div></div></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ V2 Spine CAD &amp; Shared Sim Stack <span>NDT-02</span></div>
+        <div class="dl-grid">
+          <a href="../cad/ndt02_spine.step" download><span>V2 Spine</span><strong>.STEP</strong></a>
+          <a href="../assets/ndt02_spine.glb" download><span>V2 Mesh</span><strong>.GLB</strong></a>
+          <a href="../sim/curvature_check.py" download><span>Curvature</span><strong>.PY</strong></a>
+          <a href="../sim/ndt01_unibody.xml" download><span>Base MJCF</span><strong>.XML</strong></a>
+          <a href="../fw/ndt01_climb_node.py" download><span>EKF Node</span><strong>.PY</strong></a>
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_concepts.py" target="_blank" rel="noopener"><span>Spine CAD</span><strong>↗</strong></a>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ Buy Links <span>INDIA COTS</span></div>
+        <table>
+          <tbody>
+            <tr><td><a href="https://dir.indiamart.com/search.mp?ss=6061+aluminum+plate+5mm+laser+cutting" target="_blank" rel="noopener">6061-T6 Plate (5 mm) ↗</a></td><td class="r">₹1,700</td></tr>
+            <tr><td><a href="https://dir.indiamart.com/search.mp?ss=N52+neodymium+ring+magnet+60mm" target="_blank" rel="noopener">4× N52 Ring Magnets ↗</a></td><td class="r">₹9,000</td></tr>
+            <tr><td><a href="https://robu.in/?s=24v+worm+gear+motor&amp;post_type=product" target="_blank" rel="noopener">2× 24V 50W Worm Motors ↗</a></td><td class="r">₹5,400</td></tr>
+            <tr><td><a href="https://robu.in/?s=raspberry+pi+5+4gb&amp;post_type=product" target="_blank" rel="noopener">Raspberry Pi 5 (4GB) ↗</a></td><td class="r">₹6,800</td></tr>
+            <tr><td><a href="https://robu.in/?s=cytron+mdd10a&amp;post_type=product" target="_blank" rel="noopener">Cytron MDD10A + Buck + IMU ↗</a></td><td class="r">₹3,800</td></tr>
+            <tr><td><a href="https://robu.in/?s=48v+smps+power+supply&amp;post_type=product" target="_blank" rel="noopener">48V PSU + 16AWG Tether ↗</a></td><td class="r">₹4,300</td></tr>
+            <tr><td><a href="https://robu.in/?s=peristaltic+pump+12v&amp;post_type=product" target="_blank" rel="noopener">Pump + GX16 + IP65 + KFL002 ↗</a></td><td class="r">₹2,200</td></tr>
+            <tr><td><a href="https://dir.indiamart.com/search.mp?ss=ultrasonic+thickness+gauge+probe" target="_blank" rel="noopener">UT Probe + Pulser ↗</a></td><td class="r">₹6,500</td></tr>
+            <tr><td><a href="https://robu.in/?s=1080p+usb+camera+module&amp;post_type=product" target="_blank" rel="noopener">1080p USB Cam + LED ↗</a></td><td class="r">₹1,800</td></tr>
+            <tr class="total"><td>Total (Ex-GST / Ship)</td><td class="r">₹41,500</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: V1 vs V2 COMPARISON -->
+    <div class="pane" id="tab-usability" hidden>
+      <div class="sec">
+        <div class="sec-h">│ Anti-Sycophancy Pivot <span>V1 → V2</span></div>
+        <table>
+          <thead><tr><th>Spec</th><th>V1 Unibody</th><th>V2 Spine</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Frame</strong></td><td>Rigid 5 mm plate</td><td style="color:var(--accent);">±15° dual-pod U-joint</td></tr>
+            <tr><td><strong>4WD Drive</strong></td><td>2 motors + HTD-5M belt</td><td style="color:var(--accent);">4× independent motors</td></tr>
+            <tr><td><strong>Front Rocker</strong></td><td>Locked 0° (belt twist!)</td><td style="color:var(--accent);">Live ±15° roll/pitch</td></tr>
+            <tr><td><strong>Ø600 mm Circ</strong></td><td>WARN (109 N, 26 mm sag)</td><td style="color:var(--accent);">PASS (4.2 mm eff. sag)</td></tr>
+            <tr><td><strong>Compound Welds</strong></td><td>Rigid frame bridge</td><td style="color:var(--accent);">Full twist compliance</td></tr>
+            <tr><td><strong>TOKA 4 Score</strong></td><td>61.3% (verified)</td><td style="color:var(--accent);">~67% (est.)</td></tr>
+            <tr><td><strong>Landed BOM</strong></td><td>₹96,600</td><td style="color:var(--amber);">₹99,500 (&lt;₹1L)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ Status Before GD&amp;T Freeze <span>HONEST</span></div>
+        <table>
+          <tbody>
+            <tr><td>Spine B-Rep</td><td class="r" style="color:var(--ok);">Concept STEP/GLB live</td></tr>
+            <tr><td>Threaded GD&amp;T CAD</td><td class="r" style="color:var(--amber);">Pending design freeze</td></tr>
+            <tr><td>MuJoCo Spine Twin</td><td class="r" style="color:var(--amber);">Next after freeze</td></tr>
+            <tr><td>Shared Electronics</td><td class="r" style="color:var(--ok);">48V / RPi 5 / GX16-6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: LAB SNEAK-PEEK (LAZY SVG PREVIEWS & VERIFICATION MATRIX) -->
+    <div class="pane" id="tab-lab" hidden>
+      <div class="sec">
+        <div class="sec-h">│ Verification Matrix <span>21/21 CI PASS</span></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">MuJoCo Dry 90°</div><div class="v hi">0.30→0.98m</div></div>
+          <div class="kpi"><div class="k">Wet-Paint (μ=0.40)</div><div class="v hi">4WD PASS</div></div>
+          <div class="kpi"><div class="k">Magnetics (100mm)</div><div class="v hi">210 N/w</div></div>
+          <div class="kpi"><div class="k">Plate FEA (Ribbed)</div><div class="v">0.149 mm</div></div>
+          <div class="kpi"><div class="k">Thermal (45°C amb)</div><div class="v">59.9 °C</div></div>
+          <div class="kpi"><div class="k">Curvature Gate</div><div class="v hi">Ø600 Ax PASS</div></div>
+          <div class="kpi"><div class="k">Gazebo / ROS 2</div><div class="v hi">0 URDF err</div></div>
+          <div class="kpi"><div class="k">Procurement CSV</div><div class="v">25 rows</div></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ Gecko TOKA 4 Benchmark <span>~67% EST. AT ₹99.5K</span></div>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k">V1 → V2 Target</div><div class="v hi">61.3% → ~67%</div></div>
+          <div class="kpi"><div class="k">Landed V2 BOM</div><div class="v hi">₹99,500 (&lt;₹1L)</div></div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px;">
+          Branch &amp; V1 benchmark:
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/tree/v2-spine" target="_blank" rel="noopener" style="color:#38bdf8;">v2-spine ↗</a> ·
+          <a href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/GECKO_BENCHMARK.md" target="_blank" rel="noopener" style="color:#38bdf8;">GECKO_BENCHMARK.md</a>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ UT C-Scan Heatmap <span>CLICK TO ZOOM</span></div>
+        <div class="preview-card">
+          <img src="../fw/sample_cscan_heatmap.svg" alt="UT C-Scan thickness heatmap" loading="lazy" data-zoom>
+          <div class="preview-meta">
+            <span>min 9.80 mm · 4 pitting hits</span>
+            <a href="../fw/sample_cscan_heatmap.svg" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-h">│ 48V Electrical Harness <span>NETLIST SVG</span></div>
+        <div class="preview-card">
+          <img src="../elec/harness_diagram.svg" alt="48V electrical power and signal harness diagram" loading="lazy" data-zoom>
+          <div class="preview-meta">
+            <span>48V→24/12/5V · GX16 6-pin</span>
+            <a href="../elec/harness_diagram.svg" target="_blank" rel="noopener">Open ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div id="svg-lightbox" hidden aria-label="Zoomed engineering preview">
+    <img id="svg-lightbox-img" alt="Zoomed preview">
+  </div>
+
+  <div id="loading">LOADING B-REP…</div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="./studio.js?v=1"></script>
+</body>
+</html>
