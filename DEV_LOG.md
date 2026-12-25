@@ -162,3 +162,11 @@
   - `fw/ndt01_climb_node.py`: Added `set_echo_ok()` echo-gated couplant PID boost (`+15%` PWM on weak backwall echo).
   - `fw/ut_cscan_parser.py`: Upgraded SVG heatmap title/metrics to 2D `(X,Y)` UT C-Scan with `Tmin` & ASME Sec V Art. 5 / API 653 summary.
 - **Deletions:** Cut 1080p USB cam + LED, 3-rail buck clutter, `KFL002` mismatch, PMW3901 optical flow, and YF-S401 Hall flow sensor.
+
+---
+
+## 9. Council Cycles 1–3 (Odometry, Curvature Gate & Console Integration)
+
+- **Cycle 1 (`0e0ef8d`):** Added `EKFLiteOdometry` `(x, y, yaw)` + wheel-slip flag + ASME Sec V Art. 5 CSV logger (`timestamp,x_m,y_m,yaw_deg,thickness_mm,echo_ok,slip_flag,couplant_pwm`) to `fw/ndt01_climb_node.py`, updated `fw/ut_cscan_parser.py`, and purged phantom `PMW3901`/`YF-S401`/`₹96,000` drift from `GECKO_BENCHMARK.md` (`18/18 PASSED`).
+- **Cycle 2 (`a1c7ead`):** Added `--wet-paint` (`μ=0.35`) stress-test mode to `sim/run_mujoco_climb.py` (honest `WARN — slip/stall under mu=0.35`), created `sim/curvature_check.py` (Flat + Ø2000 mm tank PASS, Ø1200 mm WARN, Ø600 mm pipe FAIL on belly clearance), and wired into `sim/verify_all.py` (`20/20 PASSED`).
+- **Cycle 3:** Integrated `20/20 CI PASS`, Curvature/Wet-Paint KPIs, Gecko TOKA 4 benchmark card (`63.1%`), and `₹41,500` base vs `₹93,000` landed BOM into `index.html`.

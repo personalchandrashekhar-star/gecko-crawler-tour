@@ -48,3 +48,15 @@
 - **Role 3 (Mechanical) Dissent:** 2WD NMRV030 peaks at `7.0 N·m` on 6 mm weld beads (above `4.5 N·m` continuous); 4WD (`+₹8,700`) was deferred for budget headroom and should be the #1 v2 upgrade.
 - **Role 2 (NDT) Dissent:** 1-channel 5 MHz dual-element UT covers ~15 mm swath per pass vs TOKA 4's 24–32 ch RUG array; a 4-probe HV mux (`+₹18,500`) is the #2 v2 upgrade.
 - **Remaining Gaps vs TOKA 4:** Proprietary phased-array ASIC, Cantilever 3D AI digital twin, and formal shipyard/ATEX/ABS certifications.
+
+---
+
+## 5. Cycle 1–3 Progression
+
+| Stage | % of TOKA 4 | Landed BOM (₹) | Key Verified Milestone |
+| :--- | :---: | :---: | :--- |
+| **Baseline** | 36.3% | ₹41,500 (ex-GST) | Initial 2WD crawler + handheld UT |
+| **Round 1** | 58.8% | ₹93,000 | Industrial 1-ch UT + echo-gated couplant + 18/18 CI (corrected for purged phantom sensors) |
+| **Cycle 1** | 59.4% | ₹93,000 | EKF-lite `(x, y, yaw)` + slip flag + ASME Sec V CSV + BOM/sensor reconciliation |
+| **Cycle 2** | 59.8% | ₹93,000 | `sim/curvature_check.py` (Flat + Ø2000 PASS, Ø600 FAIL) + `μ=0.35` wet-paint WARN + 20/20 CI |
+| **Cycle 3** | **60.1%** | **₹93,000** | Cantilever-lite `index.html` Lab & Cost/CAD integration (`20/20 CI PASS`) |
