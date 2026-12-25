@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 const viewport = document.getElementById('viewport');
 const loadingEl = document.getElementById('loading');
@@ -33,9 +39,11 @@ function makeStudioBackdropTex() {
 
 const studioBackdropTex = makeStudioBackdropTex();
 const blackBg = new THREE.Color(0x000000);
+const studioFog = new THREE.Fog(0x06080b, 850, 2100);
 
 const scene = new THREE.Scene();
 scene.background = studioBackdropTex;
+scene.fog = studioFog;
 
 const camera = new THREE.PerspectiveCamera(28, viewport.clientWidth / Math.max(viewport.clientHeight, 1), 1, 4000);
 camera.position.set(410, 225, 435);
@@ -83,7 +91,22 @@ function buildStudioEnv(pmremGen) {
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = buildStudioEnv(pmrem);
-scene.environmentIntensity = 1.35;
+scene.environmentIntensity = 1.45;
+
+// Upgrade asynchronously to real photographic studio HDRI (Poly Haven CC0)
+new RGBELoader()
+  .setCrossOrigin('anonymous')
+  .load(
+    'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_09_1k.hdr',
+    (hdrTex) => {
+      const envMap = pmrem.fromEquirectangular(hdrTex).texture;
+      hdrTex.dispose();
+      scene.environment = envMap;
+      scene.environmentIntensity = 1.45;
+    },
+    undefined,
+    () => {} // keep procedural softbox envMap seamlessly on offline/CDN failure
+  );
 
 // Dramatic 3-point industrial studio lighting
 scene.add(new THREE.HemisphereLight(0xdce4ee, 0x0b0f14, 0.42));
@@ -91,7 +114,7 @@ scene.add(new THREE.HemisphereLight(0xdce4ee, 0x0b0f14, 0.42));
 const keyLight = new THREE.DirectionalLight(0xfff5ea, 2.4);
 keyLight.position.set(380, 560, 340);
 keyLight.castShadow = true;
-keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.mapSize.set(4096, 4096);
 keyLight.shadow.camera.near = 60;
 keyLight.shadow.camera.far = 1500;
 keyLight.shadow.camera.left = -280;
@@ -250,8 +273,8 @@ function makeDeckMaps() {
   xB.strokeStyle = '#383838'; xB.lineWidth = 3;
   xB.strokeRect(0, 0, 512, 512);
   return {
-    map: prepTex(cMap, 6, 6, true),
-    bump: prepTex(cBump, 6, 6, false)
+    map: prepTex(cMap, 16, 16, true),
+    bump: prepTex(cBump, 16, 16, false)
   };
 }
 
@@ -269,7 +292,7 @@ floorGrid.visible = false;
 scene.add(floorGrid);
 
 const studioFloor = new THREE.Mesh(
-  new THREE.PlaneGeometry(1400, 1400),
+  new THREE.PlaneGeometry(4200, 4200),
   new THREE.MeshStandardMaterial({
     map: deckMaps.map,
     bumpMap: deckMaps.bump,
@@ -397,31 +420,38 @@ function buildIndustrialMaterial(name) {
     });
   }
   if (n.includes('plate') || n.includes('cooler') || n.includes('shcs') || n.includes('bolt') || n.includes('nut') || n.includes('washer') || n.includes('shackle') || n.includes('bnc') || n.includes('gx16_connector')) {
-    return new THREE.MeshStandardMaterial({
+    return new THREE.MeshPhysicalMaterial({
       ...base, map: aluMaps.map, bumpMap: aluMaps.bump, bumpScale: 0.0012, roughnessMap: aluMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.88
+      color: 0xffffff, roughness: 1.0, metalness: 0.90,
+      clearcoat: 0.22, clearcoatRoughness: 0.28, envMapIntensity: 1.55
     });
   }
   if (n.includes('cheek') || n.includes('rocker') || n.includes('motor') || n.includes('steel') || n.includes('shaft') || n.includes('coupler') || n.includes('pin')) {
-    return new THREE.MeshStandardMaterial({
+    return new THREE.MeshPhysicalMaterial({
       ...base, map: steelMaps.map, bumpMap: steelMaps.bump, bumpScale: 0.0015, roughnessMap: steelMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.86
+      color: 0xffffff, roughness: 1.0, metalness: 0.88,
+      clearcoat: 0.18, clearcoatRoughness: 0.34, envMapIntensity: 1.55
     });
   }
   if (n.includes('n52') || n.includes('brass') || n.includes('transducer') || n.includes('buck') || n.includes('encoder') || n.includes('key')) {
-    return new THREE.MeshStandardMaterial({
+    return new THREE.MeshPhysicalMaterial({
       ...base, map: brassMaps.map, bumpMap: brassMaps.bump, bumpScale: 0.001, roughnessMap: brassMaps.rough,
-      color: 0xffffff, roughness: 1.0, metalness: 0.92
+      color: 0xffffff, roughness: 1.0, metalness: 0.94,
+      clearcoat: 0.26, clearcoatRoughness: 0.22, envMapIntensity: 1.55
     });
   }
   if (n.includes('orange') || n.includes('hub') || n.includes('spring') || n.includes('collar') || n.includes('boot')) {
-    return new THREE.MeshStandardMaterial({
-      ...base, bumpMap: steelMaps.bump, bumpScale: 0.0008, color: 0xa44114, roughness: 0.36, metalness: 0.58
+    return new THREE.MeshPhysicalMaterial({
+      ...base, bumpMap: steelMaps.bump, bumpScale: 0.0008, color: 0xa44114,
+      roughness: 0.34, metalness: 0.58,
+      clearcoat: 0.38, clearcoatRoughness: 0.24, envMapIntensity: 1.55
     });
   }
   if (n.includes('kfl') || n.includes('dovetail') || n.includes('clamp')) {
-    return new THREE.MeshStandardMaterial({
-      ...base, bumpMap: steelMaps.bump, bumpScale: 0.001, color: 0x13544e, roughness: 0.38, metalness: 0.62
+    return new THREE.MeshPhysicalMaterial({
+      ...base, bumpMap: steelMaps.bump, bumpScale: 0.001, color: 0x13544e,
+      roughness: 0.36, metalness: 0.62,
+      clearcoat: 0.30, clearcoatRoughness: 0.26, envMapIntensity: 1.55
     });
   }
   if (n.includes('pcb')) {
@@ -447,13 +477,8 @@ function isDensePart(rawName) {
 }
 
 function applyEdgeState(line, isSolid) {
-  if (isSolid) {
-    line.visible = !line.userData.isDense;
-    line.material = matEdgeSolidCrease;
-  } else {
-    line.visible = true;
-    line.material = line.userData.baseMat;
-  }
+  line.visible = !isSolid;
+  if (!isSolid) line.material = line.userData.baseMat;
 }
 
 const loader = new GLTFLoader();
@@ -665,6 +690,7 @@ modeBtns.forEach((btn) => {
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
     const isSolid = activeMode === 'solid';
     scene.background = isSolid ? studioBackdropTex : blackBg;
+    scene.fog = isSolid ? studioFog : null;
     studioFloor.visible = isSolid && !isWall;
     contactShadow.visible = isSolid && !isWall;
     floorGrid.visible = !isSolid && !isWall;
@@ -794,10 +820,39 @@ document.getElementById('clip-slider').addEventListener('input', (e) => {
   else { clipPlane.constant = v; document.getElementById('clip-val').textContent = `${v}mm`; }
 });
 
+// Real-time KeyShot Post-Processing (GTAO contact AO + subtle specular bloom + ACES output)
+const initW = viewport.clientWidth || window.innerWidth;
+const initH = Math.max(viewport.clientHeight || window.innerHeight, 1);
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+composer.setSize(initW, initH);
+composer.addPass(new RenderPass(scene, camera));
+
+const gtaoPass = new GTAOPass(scene, camera, initW, initH);
+gtaoPass.output = GTAOPass.OUTPUT.Default;
+gtaoPass.blendIntensity = 0.72;
+gtaoPass.updateGtaoMaterial({
+  radius: 18,
+  distanceExponent: 1.8,
+  thickness: 24,
+  scale: 1.1,
+  samples: 16
+});
+composer.addPass(gtaoPass);
+
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(initW, initH), 0.16, 0.35, 0.92);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
 window.addEventListener('resize', () => {
-  camera.aspect = viewport.clientWidth / Math.max(viewport.clientHeight, 1);
+  const w = viewport.clientWidth;
+  const h = Math.max(viewport.clientHeight, 1);
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+  renderer.setSize(w, h);
+  composer.setSize(w, h);
+  gtaoPass.setSize(w, h);
+  bloomPass.setSize(w, h);
 });
 
 const clock = new THREE.Clock();
@@ -811,5 +866,6 @@ renderer.setAnimationLoop(() => {
   }
   rigGroup.rotation.x = THREE.MathUtils.lerp(rigGroup.rotation.x, isWall ? -Math.PI / 2 : 0, dt * 5);
   controls.update();
-  renderer.render(scene, camera);
+  if (activeMode === 'solid') composer.render();
+  else renderer.render(scene, camera);
 });
