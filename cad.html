@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <title>CAD / WebGPU Studio — India COTS v2 NDT Crawler</title>
+  <meta name="description" content="Real OpenCASCADE B-Rep parametric CAD model of the India COTS v2 magnetic NDT crawler rendered via Three.js WebGPU with live section cut, camera presets, and downloadable STEP/GLB files.">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: rgba(16, 22, 31, 0.88);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #38bdf8;
+      --orange: #f97316;
+      --teal: #14b8a6;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 42%, #1d2633 0%, #111722 58%, #090d13 100%);
+      color: var(--text);
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 56px;
+      padding: 0 18px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .brand span { color: var(--accent); }
+    .badge {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .nav-links {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn, a.btn {
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      text-decoration: none;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover, a.btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .btn[aria-pressed="true"] {
+      background: rgba(20, 184, 166, 0.22);
+      border-color: var(--teal);
+      color: #99f6e4;
+    }
+    .btn.dl { background: rgba(249, 115, 22, 0.16); border-color: rgba(249, 115, 22, 0.5); color: #fed7aa; }
+    .btn.dl:hover { background: rgba(249, 115, 22, 0.28); }
+
+    #viewport {
+      position: fixed;
+      inset: 56px 0 0 0;
+    }
+    #viewport canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    #hud-left {
+      position: fixed;
+      left: 18px;
+      top: 72px;
+      width: 248px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      z-index: 10;
+    }
+    .sec-title {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 7px;
+    }
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .btn-grid.two { grid-template-columns: repeat(2, 1fr); }
+    .btn-grid .btn { justify-content: center; padding: 6px 4px; font-size: 11px; }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .dl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .dl-list .btn { justify-content: space-between; }
+
+    #hud-specs {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--muted);
+      z-index: 10;
+    }
+    #hud-specs strong { color: var(--text); }
+
+    #loading {
+      position: fixed;
+      inset: 56px 0 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(9, 13, 19, 0.85);
+      z-index: 30;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    #loading[hidden] { display: none; }
+    .spinner {
+      width: 28px; height: 28px;
+      border: 3px solid rgba(56, 189, 248, 0.25);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 720px) {
+      #hud-left { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; }
+      #hud-specs { display: none; }
+      .nav-links .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <a class="brand" href="cad.html">CAD <span>Studio</span> · COTS v2</a>
+  <span class="badge" id="renderer-badge">Initializing…</span>
+  <div class="nav-links">
+    <a class="btn hide-sm" href="cots.html">← COTS Sim</a>
+    <a class="btn hide-sm" href="index.html">TOKA 4 Ref</a>
+    <a class="btn" href="https://github.com/personalchandrashekhar-star/gecko-crawler-tour/blob/main/cad/build_crawler.py" target="_blank" rel="noopener">build_crawler.py ↗</a>
+  </div>
+</header>
+
+<div id="viewport"></div>
+
+<div id="hud-left">
+  <div class="sec-title">Camera Views</div>
+  <div class="btn-grid">
+    <button class="btn" data-cam="iso">Iso</button>
+    <button class="btn" data-cam="top">Top</button>
+    <button class="btn" data-cam="side">Side</button>
+    <button class="btn" data-cam="front">Front</button>
+    <button class="btn" data-cam="under">Under</button>
+    <button class="btn" data-cam="rear">Rear</button>
+  </div>
+
+  <div class="sec-title">Shading Mode</div>
+  <div class="btn-grid">
+    <button class="btn" data-shade="pbr" aria-pressed="true">PBR</button>
+    <button class="btn" data-shade="edges" aria-pressed="false">Edges</button>
+    <button class="btn" data-shade="wire" aria-pressed="false">Wire</button>
+  </div>
+
+  <div class="sec-title">Section Cut (X-Plane)</div>
+  <div class="slider-row"><span>Slice</span><strong id="clip-val">OFF</strong></div>
+  <input id="clip-slider" type="range" min="-180" max="180" value="180" step="2">
+
+  <div class="dl-list">
+    <div class="sec-title" style="margin:0;">Manufacturable B-Rep CAD</div>
+    <a class="btn dl" href="cad/cots_v2_assembly.step" download><span>Assembly</span><strong>.STEP ↓</strong></a>
+    <a class="btn dl" href="cad/cots_v2_unibody_plate.step" download><span>6061-T6 Plate</span><strong>.STEP ↓</strong></a>
+    <a class="btn" href="assets/cots_v2_cad.glb" download><span>Tessellated Mesh</span><strong>.GLB ↓</strong></a>
+  </div>
+</div>
+
+<div id="hud-specs">
+  <div><strong>KERNEL:</strong> OpenCASCADE (build123d)</div>
+  <div><strong>ENVELOPE:</strong> 380 × 310 × 115 mm</div>
+  <div><strong>PLATE:</strong> 5 mm 6061-T6 Unibody</div>
+  <div><strong>WHEELS:</strong> 4× Ø80 mm Flux-Shunt N52</div>
+  <div id="mesh-stats"><strong>PARTS:</strong> loading…</div>
+</div>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div>Loading OpenCASCADE B-Rep GLB into WebGPU Studio…</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/webgpu": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.webgpu.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="cad_viewer.js"></script>
+</body>
+</html>
