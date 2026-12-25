@@ -117,12 +117,18 @@ rigGroup.add(hullPlane);
 
 const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 999);
 
-// Instant GPU-native Phosphor wireframe
-const matWire = new THREE.MeshBasicMaterial({
-  color: 0xA6D875,
-  wireframe: true,
+// Crisp black-and-white CAD Blueprint mode (pure-black occlusion + white B-Rep feature edges only)
+const matBlueprintOcc = new THREE.MeshBasicMaterial({
+  color: 0x030303,
+  polygonOffset: true,
+  polygonOffsetFactor: 1,
+  polygonOffsetUnits: 1,
+  clippingPlanes: [clipPlane]
+});
+const matBlueprintEdge = new THREE.LineBasicMaterial({
+  color: 0xffffff,
   transparent: true,
-  opacity: 0.70,
+  opacity: 0.92,
   clippingPlanes: [clipPlane]
 });
 
@@ -176,6 +182,7 @@ function buildIndustrialMaterial(name) {
 }
 
 const allMeshes = [];
+const allEdges = [];
 const solidMats = new Map();
 let activeMode = 'wire';
 
@@ -191,8 +198,14 @@ loader.load(
       solidMats.set(child, mat);
       child.castShadow = true;
       child.receiveShadow = true;
-      child.material = activeMode === 'wire' ? matWire : mat;
+      child.material = activeMode === 'wire' ? matBlueprintOcc : mat;
       allMeshes.push(child);
+
+      const edges = new THREE.EdgesGeometry(child.geometry, 32);
+      const line = new THREE.LineSegments(edges, matBlueprintEdge);
+      line.visible = activeMode === 'wire';
+      child.add(line);
+      allEdges.push(line);
     });
 
     model.scale.setScalar(1000);
@@ -293,7 +306,8 @@ modeBtns.forEach((btn) => {
     const isSolid = activeMode === 'solid';
     studioFloor.visible = isSolid && !isWall;
     floorGrid.visible = !isSolid && !isWall;
-    allMeshes.forEach((m) => { m.material = isSolid ? solidMats.get(m) : matWire; });
+    allMeshes.forEach((m) => { m.material = isSolid ? solidMats.get(m) : matBlueprintOcc; });
+    allEdges.forEach((l) => { l.visible = !isSolid; });
   });
 });
 
