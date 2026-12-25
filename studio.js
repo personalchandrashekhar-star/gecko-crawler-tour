@@ -346,6 +346,89 @@ loader.load(
     model.position.y -= box.min.y;
     model.updateMatrixWorld(true);
 
+    // 3D 48V Umbilical Tether + Fall-Arrest Safety Wire anchored to CAD rear boot & shackle
+    const findNamedCenter = (substr, fallback) => {
+      const m = allMeshes.find((obj) => (obj.name || obj.parent?.name || '').toLowerCase().includes(substr));
+      if (!m) return fallback.clone();
+      return new THREE.Box3().setFromObject(m).getCenter(new THREE.Vector3());
+    };
+    const bootPos = findNamedCenter('tether_boot', new THREE.Vector3(18, 45, 190));
+    const shacklePos = findNamedCenter('fall_arrest_shackle', new THREE.Vector3(-24, 45, 190));
+    const rearSign = bootPos.z >= 0 ? 1 : -1;
+
+    const registerTetherPart = (mesh, name, mat, dense = false) => {
+      mesh.name = name;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      solidMats.set(mesh, mat);
+      mesh.material = activeMode === 'wire' ? matBlueprintOcc : mat;
+      rigGroup.add(mesh);
+      allMeshes.push(mesh);
+
+      const edges = new THREE.EdgesGeometry(mesh.geometry, 35);
+      const line = new THREE.LineSegments(edges, dense ? matEdgeDetail : matEdgePrimary);
+      line.userData.isDense = dense;
+      line.userData.baseMat = dense ? matEdgeDetail : matEdgePrimary;
+      applyEdgeState(line, activeMode === 'solid');
+      mesh.add(line);
+      mesh.userData.edgeLine = line;
+      allEdges.push(line);
+    };
+
+    const umbilicalCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(bootPos.x, bootPos.y, bootPos.z + rearSign * 6),
+      new THREE.Vector3(bootPos.x, bootPos.y - 2, bootPos.z + rearSign * 38),
+      new THREE.Vector3(bootPos.x + 8, Math.max(18, bootPos.y * 0.42), bootPos.z + rearSign * 78),
+      new THREE.Vector3(bootPos.x + 18, 6.5, bootPos.z + rearSign * 115),
+      new THREE.Vector3(bootPos.x - 10, 6.5, bootPos.z + rearSign * 215),
+      new THREE.Vector3(bootPos.x + 28, 6.5, bootPos.z + rearSign * 340)
+    ]);
+    const umbilicalMat = new THREE.MeshStandardMaterial({
+      color: 0x171c22, roughness: 0.58, metalness: 0.15, clippingPlanes: [clipPlane]
+    });
+    const tetherMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(umbilicalCurve, 48, 6.0, 14, false),
+      umbilicalMat
+    );
+    registerTetherPart(tetherMesh, 'tether_umbilical_cable', umbilicalMat, false);
+
+    const safetyCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(shacklePos.x, shacklePos.y, shacklePos.z + rearSign * 2),
+      new THREE.Vector3(shacklePos.x + 4, shacklePos.y - 4, shacklePos.z + rearSign * 36),
+      new THREE.Vector3(bootPos.x - 6, Math.max(16, bootPos.y * 0.40), bootPos.z + rearSign * 80),
+      new THREE.Vector3(bootPos.x + 8, 5.2, bootPos.z + rearSign * 115),
+      new THREE.Vector3(bootPos.x - 19, 5.2, bootPos.z + rearSign * 215),
+      new THREE.Vector3(bootPos.x + 18, 5.2, bootPos.z + rearSign * 340)
+    ]);
+    const safetyMat = new THREE.MeshStandardMaterial({
+      color: 0xa4aeb8, roughness: 0.34, metalness: 0.88, clippingPlanes: [clipPlane]
+    });
+    const safetyMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(safetyCurve, 40, 2.2, 8, false),
+      safetyMat
+    );
+    registerTetherPart(safetyMesh, 'tether_safety_wire', safetyMat, true);
+
+    const tieMat = new THREE.MeshStandardMaterial({
+      color: 0x9e3c10, roughness: 0.35, metalness: 0.5, clippingPlanes: [clipPlane]
+    });
+    const tieGeo = new THREE.TorusGeometry(9.6, 1.8, 8, 24);
+    [0.25, 0.55, 0.82].forEach((t, idx) => {
+      const pU = umbilicalCurve.getPoint(t);
+      const pS = safetyCurve.getPoint(t);
+      const mid = new THREE.Vector3().addVectors(pU, pS).multiplyScalar(0.5);
+      const tangent = umbilicalCurve.getTangent(t).normalize();
+      const xAxis = new THREE.Vector3().subVectors(pU, pS);
+      xAxis.addScaledVector(tangent, -xAxis.dot(tangent)).normalize();
+      const yAxis = new THREE.Vector3().crossVectors(tangent, xAxis).normalize();
+      const tie = new THREE.Mesh(tieGeo, tieMat);
+      tie.position.copy(mid);
+      tie.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xAxis, yAxis, tangent));
+      const span = pU.distanceTo(pS);
+      tie.scale.set(Math.max(1.05, (span + 12) / 19.2), 0.78, 1.5);
+      registerTetherPart(tie, `tether_boot_tie_${idx + 1}`, tieMat, true);
+    });
+
     contactShadow.scale.set(size.x * 1.45, size.z * 1.45, 1);
 
     const target = new THREE.Vector3(window.innerWidth > 920 ? 55 : 0, size.y * 0.48, 0);
