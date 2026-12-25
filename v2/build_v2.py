@@ -59,10 +59,13 @@ def build_crawler() -> Compound:
     floor = Box(252, 132, 5, align=(Align.CENTER, Align.CENTER, Align.MIN))
     items.append(part(floor.locate(Location((0, 0, 22))), "chassis_truss_floor", C_ALU_DARK))
 
-    # Left & Right machined/folded 6061-T6 side flanges (256 x 6 x 46 mm)
+    # Left & Right machined/folded 6061-T6 side flanges (256 x 6 x 46 mm) with axle bores
     for side, sy in [("left", 68), ("right", -68)]:
-        flange = Box(256, 6, 46, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        items.append(part(flange.locate(Location((0, sy, 22))), f"chassis_flange_{side}", C_ALU))
+        flange = Box(256, 6, 46, align=(Align.CENTER, Align.CENTER, Align.MIN)).locate(Location((0, sy, 22)))
+        for ax in (82, -82):
+            bore = Cylinder(7.5, 10, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(Axis.X, 90).locate(Location((ax, sy, 50)))
+            flange = flange - bore
+        items.append(part(flange, f"chassis_flange_{side}", C_ALU))
 
         # Visible ISO SHCS bolt stack along each side flange
         for bx in (-112, -82, -52, -22, 8, 38, 68, 98):
@@ -77,26 +80,26 @@ def build_crawler() -> Compound:
     # ------------------------------------------------------------------
     # 2. RECESSED IP65 ELECTRONICS BAY + SMOKED POLYCARBONATE LID
     # ------------------------------------------------------------------
-    # Recessed aluminum bay tub & internal PCB stack
-    pcb = Box(140, 104, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    items.append(part(pcb.locate(Location((-6, 0, 32))), "electronics_pcb", C_PCB))
+    # Recessed aluminum bay tub & internal PCB stack (narrowed to clear inboard motors)
+    pcb = Box(140, 56, 3, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    items.append(part(pcb.locate(Location((0, 0, 32))), "electronics_pcb", C_PCB))
 
     # Heat-sinked motor driver modules on PCB
     for mx in (-42, -14, 14, 42):
         drv = Box(20, 26, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
         items.append(part(drv.locate(Location((mx, 0, 35))), f"motor_driver_{mx}", C_ALU_DARK))
 
-    # IP65 perimeter gasket
-    gasket = Box(168, 122, 2.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    items.append(part(gasket.locate(Location((-6, 0, 65.5))), "ip65_gasket", C_RUBBER))
+    # IP65 perimeter gasket (cleared of inboard gearboxes)
+    gasket = Box(150, 58, 2.5, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    items.append(part(gasket.locate(Location((0, 0, 65.5))), "ip65_gasket", C_RUBBER))
 
     # Smoked polycarbonate lid (Z = 68..72 mm, flush low profile)
-    lid = Box(166, 120, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    items.append(part(lid.locate(Location((-6, 0, 68))), "ip65_smoked_lid", C_SMOKED))
+    lid = Box(148, 56, 4, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    items.append(part(lid.locate(Location((0, 0, 68))), "ip65_smoked_lid", C_SMOKED))
 
     # Perimeter SHCS bolts on smoked lid
-    for lx in (-80, -40, 0, 40, 68):
-        for ly in (-53, 53):
+    for lx in (-64, -32, 0, 32, 64):
+        for ly in (-24, 24):
             items.append(shcs_bolt(lx, ly, 72.5, axis=Axis.Z, r=2.2, h=2.5, name=f"lid_bolt_{lx}_{ly}"))
 
     # ------------------------------------------------------------------
@@ -112,15 +115,16 @@ def build_crawler() -> Compound:
     for tag, wx, wy in wheel_positions:
         sgn = 1 if wy > 0 else -1
 
-        # Inboard 24V worm-gear motor (body + gearbox + encoder cap)
+        # Inboard 24V worm-gear motor (body + gearbox + encoder cap, mirrored inward)
+        motor_dir = -1 if wx > 0 else 1
         gearbox = Box(34, 28, 34, align=(Align.CENTER, Align.CENTER, Align.CENTER))
         items.append(part(gearbox.locate(Location((wx, sgn * 50, 50))), f"worm_gearbox_{tag}", C_ALU_DARK))
 
         motor_body = Cylinder(16, 48, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(Axis.Y, 90)
-        items.append(part(motor_body.locate(Location((wx - 34, sgn * 46, 50))), f"worm_motor_{tag}", C_DARK))
+        items.append(part(motor_body.locate(Location((wx + motor_dir * 34, sgn * 46, 50))), f"worm_motor_{tag}", C_DARK))
 
         enc_cap = Cylinder(15, 10, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(Axis.Y, 90)
-        items.append(part(enc_cap.locate(Location((wx - 62, sgn * 46, 50))), f"encoder_cap_{tag}", C_ORANGE))
+        items.append(part(enc_cap.locate(Location((wx + motor_dir * 62, sgn * 46, 50))), f"encoder_cap_{tag}", C_ORANGE))
 
         # Direct drive axle (no timing belts!)
         axle = Cylinder(7, 46, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(Axis.X, 90)
@@ -157,10 +161,10 @@ def build_crawler() -> Compound:
                 )
             )
 
-        # Slotted PTFE swarf wiper (just ahead/behind wheel at Z = 4..14 mm)
-        wiper_x = wx + (52 if wx > 0 else -52)
+        # Slotted PTFE swarf wiper (just ahead/behind wheel at Z = 0.5..10.5 mm, 4 mm wheel clearance)
+        wiper_x = wx + (58 if wx > 0 else -58)
         wiper = Box(8, 26, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
-        items.append(part(wiper.locate(Location((wiper_x, wy, 4))), f"ptfe_wiper_{tag}", C_PTFE))
+        items.append(part(wiper.locate(Location((wiper_x, wy, 0.5))), f"ptfe_wiper_{tag}", C_PTFE))
 
     # ------------------------------------------------------------------
     # 4. PROTECTED FRONT UT PROBE SLED + ANTI-SNAG BUMPER
@@ -177,7 +181,7 @@ def build_crawler() -> Compound:
     items.append(part(sled_yoke.locate(Location((146, 0, 10))), "ut_gimbal_yoke", C_ALU))
 
     ut_probe = Cylinder(13, 22, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    items.append(part(ut_probe.locate(Location((150, 0, 2))), "ut_probe_sled", C_ORANGE))
+    items.append(part(ut_probe.locate(Location((150, 0, 0.5))), "ut_probe_sled", C_ORANGE))
 
     couplant_manifold = Box(14, 24, 10, align=(Align.CENTER, Align.CENTER, Align.MIN))
     items.append(part(couplant_manifold.locate(Location((136, 26, 38))), "couplant_manifold", C_ALU))
@@ -188,9 +192,10 @@ def build_crawler() -> Compound:
     # ------------------------------------------------------------------
     # 5. CLEAN REAR ANCHOR: SS316 D-SHACKLE + 48V TETHER STRAIN-RELIEF BOOT
     # ------------------------------------------------------------------
-    # SS316 D-shackle fall-arrest lug (with >= 21 mm edge distance)
-    lug = Box(26, 24, 14, align=(Align.CENTER, Align.CENTER, Align.CENTER))
-    items.append(part(lug.locate(Location((-140, -26, 44))), "fall_arrest_shackle", C_STEEL))
+    # SS316 D-shackle fall-arrest lug (flush on rear bulkhead, with Ø14 mm pin bore)
+    lug = Box(26, 24, 14, align=(Align.CENTER, Align.CENTER, Align.CENTER)).locate(Location((-138, -26, 44)))
+    lug_hole = Cylinder(7, 20, align=(Align.CENTER, Align.CENTER, Align.CENTER)).locate(Location((-142, -26, 44)))
+    items.append(part(lug - lug_hole, "fall_arrest_shackle", C_STEEL))
 
     # 48V umbilical strain-relief boot (tether anchor)
     boot = Cylinder(10, 28, align=(Align.CENTER, Align.CENTER, Align.CENTER)).rotate(Axis.Y, 90)
