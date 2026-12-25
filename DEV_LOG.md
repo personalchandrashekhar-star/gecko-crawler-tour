@@ -56,3 +56,20 @@
 4. **FEA Structural Check:** Static check on the `5 mm` 6061-T6 triangular-truss plate under `800 N` total magnetic pull + `50 N` UT spring preload + drop-shackle `5×` fall-arrest shock load.
 5. **UT Pulser-Receiver Driver:** Integrate actual Indian COTS UT probe USB/SPI/RS-485 A-scan parser feeding `fw/ndt01_climb_node.py`.
 6. **Gazebo Spawn Launch:** Add `sim/launch_gz.launch.py` spawning `ndt01_unibody.urdf` inside `ndt01_world.sdf` with `ros2_control` diff-drive active.
+
+
+---
+
+## 5. Carry-On Robotics Verification (Gazebo Launch, Magnetics, Plate FEA)
+
+- **Gazebo Harmonic / ROS 2 Launch (`sim/launch_gz.launch.py`):**
+  - Spawns `sim/ndt01_unibody.urdf` inside `sim/ndt01_world.sdf`, starts `robot_state_publisher`, and loads `sim/ros2_controllers.yaml` (`joint_state_broadcaster` + `diff_drive_controller`).
+  - Syntax verified with `python3 -m py_compile sim/launch_gz.launch.py` (exit 0).
+- **Magnetic-Circuit Sweep (`sim/magnet_flux_sweep.py` → `sim/pull_force_curve.csv`):**
+  - Analytical reluctance sweep (`68×12 mm` N52 axial disc, `Br = 1.45 T`, twin `76×6 mm` 1018 steel cheeks, `2.0 mm` nitrile tread) across `0.5–3.5 mm` paint gaps (`2.5–5.5 mm` total gap).
+  - At `0.5 mm` paint (`2.5 mm` total): `B_gap = 2.2867 T`, `pull_1w = 1485.51 N`, `pull_4w = 5942.03 N`, `sf_slip_mu05 = 30.29`.
+  - At `1.5 mm` paint (`3.5 mm` total): `B_gap = 1.7423 T`, `pull_1w = 963.85 N`, `pull_4w = 3855.40 N`, `sf_slip_mu05 = 19.65`.
+  - At `3.5 mm` paint (`5.5 mm` total): `B_gap = 1.1803 T`, `pull_1w = 535.46 N`, `pull_4w = 2141.85 N`, `sf_slip_mu05 = 10.92`.
+- **Plate FEA & 5× Fall-Arrest Lug Check (`sim/plate_fea_check.py`):**
+  - `5 mm` 6061-T6 (`Sy = 276 MPa`, `PLATE_W = 210 mm`, `240 mm` span, `850 N` load): Bending `58.29 MPa` (`SF = 4.74`, **PASS**); Deflection `1.624 mm` (`> 1.0 mm` gate, **FAIL** — unribbed simply-supported bound).
+  - `5×` shock load (`490.50 N`) on `Ø14 mm` shackle lug (`13 mm` center-to-edge): Bearing `7.01 MPa` (`SF = 39.39`, **PASS**), Tear-out shear `8.18 MPa` (`SF = 19.48`, **PASS**), Net tension `0.50 MPa` (`SF = 551.44`, **PASS**).
